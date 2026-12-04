@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { classMenuEntries } from "@/lib/class-menu";
-import ClassRow from "./_frame/class-row";
+import { topicMenuEntries } from "@/lib/topic-menu";
+import TopicRow from "./_frame/topic-row";
 import SitePage from "./_frame/site-page";
-import { CLASSES_HREF, HOME_HREF } from "@/lib/site-nav";
+import { TOPICS_HREF, HOME_HREF } from "@/lib/site-nav";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -14,18 +14,18 @@ export default function NotFound() {
         <div>
           <p className="eyebrow">Error 404</p>
           <h1>We can’t find that page</h1>
-          <p className="not-found-lede">The address may be mistyped, or the page may have moved. Nothing is lost: every Class and Lesson is one step from here.</p>
+          <p className="not-found-lede">The address may be mistyped, or the page may have moved. Nothing is lost: every Topic and Lesson is one step from here.</p>
           <div className="not-found-actions">
-            <Link className="button primary" href={CLASSES_HREF}>Browse the Classes</Link>
+            <Link className="button primary" href={TOPICS_HREF}>Browse the Topics</Link>
             <Link className="button" href={HOME_HREF}>Go to the home page</Link>
           </div>
         </div>
-        <section className="not-found-classes" aria-labelledby="not-found-classes-title">
-          <h2 id="not-found-classes-title">Or go straight to a Class</h2>
+        <section className="not-found-topics" aria-labelledby="not-found-topics-title">
+          <h2 id="not-found-topics-title">Or go straight to a Topic</h2>
           <ul>
-            {classMenuEntries().map((entry) => (
+            {topicMenuEntries().map((entry) => (
               <li key={entry.href}>
-                <ClassRow entry={entry} />
+                <TopicRow entry={entry} />
               </li>
             ))}
           </ul>

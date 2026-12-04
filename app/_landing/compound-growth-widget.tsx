@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { ClassLink } from "@/lib/site-nav";
+import type { TopicLink } from "@/lib/site-nav";
 import { compoundGrowth, formatPercent, formatRupees0, growthOnGrowth } from "@/lib/widget-maths";
 import { KeyResult, LandingWidgetShell, RangeField, ResultPanel } from "./widget-parts";
 
@@ -9,7 +9,7 @@ const PRINCIPAL_RUPEES = 1_00_000;
 const START_RATE_BPS = 800;
 const START_YEARS = 10;
 
-export default function CompoundGrowthWidget({ classLink }: { classLink: ClassLink }) {
+export default function CompoundGrowthWidget({ topicLink }: { topicLink: TopicLink }) {
   const id = useId();
   const [rateBps, setRateBps] = useState(START_RATE_BPS);
   const [years, setYears] = useState(START_YEARS);
@@ -24,7 +24,7 @@ export default function CompoundGrowthWidget({ classLink }: { classLink: ClassLi
   return (
     <LandingWidgetShell
       titleId={`${id}-title`}
-      classLink={classLink}
+      topicLink={topicLink}
       title="Growth earns growth, and it snowballs"
       description={<>Put {principal} away and let it grow. Each year’s growth is added to the pot, so the next year grows on a bigger amount.</>}
       takeaway={<>{formatRupees0(growthOnGrowth(PRINCIPAL_RUPEES, rateBps, years))} of the growth is growth on earlier growth, and that share rises the longer you wait. Example amount, growth added once a year, before tax and fees.</>}

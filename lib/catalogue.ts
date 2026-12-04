@@ -1,4 +1,4 @@
-// The Class catalogue: the single source for every Class and Lesson.
+// The Topic catalogue: the single source for every Topic and Lesson.
 // To add a Lesson, add one entry to `content` below. Numbers come from position, so nothing else changes.
 
 export type LessonStatus = 'Available' | 'In progress';
@@ -13,39 +13,39 @@ export type LessonEntry = {
   /** Each goal completes the sentence "You'll be able to…". */
   readonly goals: readonly [string, string, string];
   readonly keyIdeas: readonly [string, ...string[]];
-  /** Position within its Class, starting at 1. */
+  /** Position within its Topic, starting at 1. */
   readonly number: number;
-  readonly classSlug: string;
-  readonly classNumber: number;
-  readonly classTitle: string;
+  readonly topicSlug: string;
+  readonly topicNumber: number;
+  readonly topicTitle: string;
 };
 
-export type ClassEntry = {
+export type TopicEntry = {
   /** Position in the catalogue, starting at 1. */
   readonly number: number;
   readonly slug: string;
   readonly title: string;
-  /** Two or three sentences on what the Class covers and why it matters. */
+  /** Two or three sentences on what the Topic covers and why it matters. */
   readonly description: string;
   /** Each outcome completes the sentence "You'll be able to…". */
   readonly outcomes: readonly [string, ...string[]];
   readonly lessons: readonly LessonEntry[];
 };
 
-/** Every Class in order, each with its number and its numbered Lessons. */
-export function listClasses(): readonly ClassEntry[] {
-  return classes;
+/** Every Topic in order, each with its number and its numbered Lessons. */
+export function listTopics(): readonly TopicEntry[] {
+  return topics;
 }
 
-export function findClass(classSlug: string): ClassEntry | undefined {
-  return classes.find(({ slug }) => slug === classSlug);
+export function findTopic(topicSlug: string): TopicEntry | undefined {
+  return topics.find(({ slug }) => slug === topicSlug);
 }
 
-export function findLesson(classSlug: string, lessonSlug: string): LessonEntry | undefined {
-  return findClass(classSlug)?.lessons.find(({ slug }) => slug === lessonSlug);
+export function findLesson(topicSlug: string, lessonSlug: string): LessonEntry | undefined {
+  return findTopic(topicSlug)?.lessons.find(({ slug }) => slug === lessonSlug);
 }
 
-/** The Lessons just before and just after this one on the whole path, crossing Class boundaries. */
+/** The Lessons just before and just after this one on the whole path, crossing Topic boundaries. */
 export function previousAndNext(lesson: LessonEntry): { previous: LessonEntry | undefined; next: LessonEntry | undefined } {
   const position = positionOf(lesson);
   return { previous: path[position - 1], next: path[position + 1] };
@@ -57,8 +57,8 @@ export function nextAvailableLesson(lesson: LessonEntry): LessonEntry | undefine
   return path.slice(position + 1).find(({ status }) => status === 'Available');
 }
 
-export function availableLessonCount(classEntry: ClassEntry): number {
-  return classEntry.lessons.filter(({ status }) => status === 'Available').length;
+export function availableLessonCount(topicEntry: TopicEntry): number {
+  return topicEntry.lessons.filter(({ status }) => status === 'Available').length;
 }
 
 /** The closest Available Lesson along the path. An Available Lesson is its own nearest; a tie goes to the earlier Lesson. */
@@ -73,19 +73,19 @@ export function nearestAvailableLesson(lesson: LessonEntry): LessonEntry | undef
 
 function positionOf(lesson: LessonEntry): number {
   const position = path.findIndex(({ id }) => id === lesson.id);
-  if (position < 0) throw new Error(`Lesson "${lesson.id}" is not in the Class catalogue.`);
+  if (position < 0) throw new Error(`Lesson "${lesson.id}" is not in the Topic catalogue.`);
   return position;
 }
 
-type LessonContent = Omit<LessonEntry, 'number' | 'classSlug' | 'classNumber' | 'classTitle'>;
-type ClassContent = Omit<ClassEntry, 'number' | 'lessons'> & { readonly lessons: readonly LessonContent[] };
+type LessonContent = Omit<LessonEntry, 'number' | 'topicSlug' | 'topicNumber' | 'topicTitle'>;
+type TopicContent = Omit<TopicEntry, 'number' | 'lessons'> & { readonly lessons: readonly LessonContent[] };
 
-const content: readonly ClassContent[] = [
+const content: readonly TopicContent[] = [
   {
     slug: 'numbers-and-stats',
     title: 'Numbers and stats',
     description:
-      'Finance runs on a handful of number ideas: percentages, growth that feeds on itself, chance, averages, and how things move together. This Class makes each one familiar, using everyday amounts in rupees. Every later Class leans on them.',
+      'Finance runs on a handful of number ideas: percentages, growth that feeds on itself, chance, averages, and how things move together. This Topic makes each one familiar, using everyday amounts in rupees. Every later Topic leans on them.',
     outcomes: [
       'Read a percentage, a growth rate or a chance and say what it means in rupees',
       'Describe a set of results by its typical value and by how widely it spreads',
@@ -194,7 +194,7 @@ const content: readonly ClassContent[] = [
     slug: 'basics-of-finance',
     title: 'Basics of finance',
     description:
-      'Finance starts with one question: what is money that arrives later worth today? This Class answers it, then adds risk, bonds, and the statements companies use to show where their money went. By the end, the basic language of money will make sense.',
+      'Finance starts with one question: what is money that arrives later worth today? This Topic answers it, then adds risk, bonds, and the statements companies use to show where their money went. By the end, the basic language of money will make sense.',
     outcomes: [
       'Work out what a future payment, or a whole series of them, is worth today',
       'Explain why a riskier investment has to offer a higher expected return',
@@ -303,7 +303,7 @@ const content: readonly ClassContent[] = [
     slug: 'corporate-finance-and-valuation',
     title: 'Corporate finance and valuation',
     description:
-      'Every business keeps making three choices: what to invest in, how to pay for it, and what to do with the cash it earns. This Class works through each choice, then uses them to answer a bigger question: what is the whole business worth? You will build a valuation from cash flows and check it against market prices.',
+      'Every business keeps making three choices: what to invest in, how to pay for it, and what to do with the cash it earns. This Topic works through each choice, then uses them to answer a bigger question: what is the whole business worth? You will build a valuation from cash flows and check it against market prices.',
     outcomes: [
       'Judge whether a project is worth more than it costs',
       'Explain how a company pays for its plans, and what that money costs it',
@@ -428,7 +428,7 @@ const content: readonly ClassContent[] = [
     slug: 'diversification',
     title: 'Diversification',
     description:
-      'Diversification means spreading money across investments that do not all rise and fall together. This Class shows, with numbers you can move yourself, why a mix can be steadier than any one of its parts. It is where the whole path has been heading.',
+      'Diversification means spreading money across investments that do not all rise and fall together. This Topic shows, with numbers you can move yourself, why a mix can be steadier than any one of its parts. It is where the whole path has been heading.',
     outcomes: [
       'Work out the return and the risk of a mix of investments',
       'Explain why spreading money across investments that move differently lowers risk',
@@ -553,7 +553,7 @@ const content: readonly ClassContent[] = [
     slug: 'money-in-the-real-world',
     title: 'Money in the real world',
     description:
-      'Finance does not stay on paper. This Class connects what you have learned to the world outside: how small changes in rates are counted, where money comes from, who sets interest rates, how politics reaches markets, and how companies are kept in check. It ends with reading financial news without getting lost.',
+      'Finance does not stay on paper. This Topic connects what you have learned to the world outside: how small changes in rates are counted, where money comes from, who sets interest rates, how politics reaches markets, and how companies are kept in check. It ends with reading financial news without getting lost.',
     outcomes: [
       'Follow a news story about interest rates, inflation or policy and say what it means for money',
       'Explain where money comes from and how a central bank influences it',
@@ -648,28 +648,28 @@ const content: readonly ClassContent[] = [
         goals: [
           'Separate what happened from someone’s opinion about what happens next',
           'Put a headline number in context by asking: compared with what, and over how long?',
-          'Connect a story about rates, profits or policy to the ideas from earlier Classes',
+          'Connect a story about rates, profits or policy to the ideas from earlier Topics',
         ],
         keyIdeas: [
           'A number means little without a comparison. A market index tracks a basket of shares in one number. “The index fell 500 points” sounds dramatic until you learn it started at 80,000, which makes it a fall of about 0.6%.',
           'News explains yesterday. Prices already reflect what is widely known, so a story that everyone has read rarely tells you what happens next.',
-          'Most headlines come back to a few questions from earlier Classes: did the expected cash change, did the risk change, or did interest rates change?',
+          'Most headlines come back to a few questions from earlier Topics: did the expected cash change, did the risk change, or did interest rates change?',
         ],
       },
     ],
   },
 ];
 
-const classes: readonly ClassEntry[] = content.map((entry, classIndex) => ({
+const topics: readonly TopicEntry[] = content.map((entry, topicIndex) => ({
   ...entry,
-  number: classIndex + 1,
+  number: topicIndex + 1,
   lessons: entry.lessons.map((lesson, lessonIndex) => ({
     ...lesson,
     number: lessonIndex + 1,
-    classSlug: entry.slug,
-    classNumber: classIndex + 1,
-    classTitle: entry.title,
+    topicSlug: entry.slug,
+    topicNumber: topicIndex + 1,
+    topicTitle: entry.title,
   })),
 }));
 
-const path: readonly LessonEntry[] = classes.flatMap(({ lessons }) => lessons);
+const path: readonly LessonEntry[] = topics.flatMap(({ lessons }) => lessons);

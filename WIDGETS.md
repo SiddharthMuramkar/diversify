@@ -23,7 +23,7 @@ A Widget is an interactive teaching tool: the learner moves an input and one key
 
 ```
 ┌─ Widget shell ─────────────────────────────────────────────┐
-│ Class 2 · Basics of finance                     ← eyebrow  │
+│ Topic 2 · Basics of finance                     ← eyebrow  │
 │ When rates rise, bond prices fall               ← title    │
 │ A bond promises fixed coupons… Face value ₹1,000.  ← desc  │
 │                                                            │
@@ -75,7 +75,7 @@ Check colors in both themes, including focused controls and changing states. Sma
 
 | Element | Style |
 |---|---|
-| Eyebrow | Geist 13/21, `--muted`, sentence case: the Widget's Class, "Class N · Title", as a link (§8) |
+| Eyebrow | Geist 13/21, `--muted`, sentence case: the Widget's Topic, "Topic N · Title", as a link (§8) |
 | Title | Newsreader 30/36, weight 500 (about 26px when the Widget is narrower than 600px). The claim, not the topic. ≤ 50 characters so it fits one line at full width |
 | Description | Geist 15/24, `--muted`, `max-width: 62ch`, 1–2 sentences, ≤ 200 characters. Sets up the example |
 | Input label | Geist 14/22, `--text` |
@@ -233,7 +233,7 @@ Twelve reference concepts for future Lessons:
 
 ### 7.4 Golden values (unit-test these)
 
-The present-value Lesson (Class 2 · Lesson 1) fixes the future payment at ₹110 in one year. Present values at 10%, 20%, and 25% are ₹100, ₹91.67, and ₹88. The 10% → 20% comparison reports −₹8.33 in present value and keeps ₹110 in both scenarios. The checkpoint uses a fresh ₹240 payment, shown as ₹218.18 at 10% and ₹200 at 20% after the learner passes.
+The present-value Lesson (Topic 2 · Lesson 1) fixes the future payment at ₹110 in one year. Present values at 10%, 20%, and 25% are ₹100, ₹91.67, and ₹88. The 10% → 20% comparison reports −₹8.33 in present value and keeps ₹110 in both scenarios. The checkpoint uses a fresh ₹240 payment, shown as ₹218.18 at 10% and ₹200 at 20% after the learner passes.
 
 The landing Widgets' golden values (present value, compound growth, basis points, two-asset volatility) are in `test/widget-maths.test.ts`.
 
@@ -257,7 +257,7 @@ Reference fixtures for future Widgets:
 
 ## 8. Copy
 
-- **Eyebrow:** the Widget's Class, "Class N · Title" ("Class 2 · Basics of finance"), read from the Class catalogue and never typed into the Widget. It is a link to that Class's page: 44px tall, `--muted`, underlined in `--line`, `--text` on hover. One component draws it on the landing page and in a Lesson (`WidgetClass` in `app/widget-shell.tsx`). A Widget the Tutor opens to answer a question (the comparison) says `Your question` instead, as plain text.
+- **Eyebrow:** the Widget's Topic, "Topic N · Title" ("Topic 2 · Basics of finance"), read from the Topic catalogue and never typed into the Widget. It is a link to that Topic's page: 44px tall, `--muted`, underlined in `--line`, `--text` on hover. One component draws it on the landing page and in a Lesson (`WidgetTopic` in `app/widget-shell.tsx`). A Widget the Tutor opens to answer a question (the comparison) says `Your question` instead, as plain text.
 - **Title:** the insight as a short sentence, no full stop. ✓ "When rates rise, bond prices fall" ✗ "Bond pricing".
 - **Description:** what's going on and the example's setup ("Face value ₹1,000, coupons paid yearly"). Define jargon in plain words the first time.
 - **Labels:** nouns, sentence case, ≤ 28 characters. Clarify jargon in brackets: "Spread (standard deviation)".
@@ -348,16 +348,16 @@ Extend the catalog with a reviewed component when a Lesson needs a new interacti
 
 ## 14. Landing Widgets
 
-Four compact Widgets on the landing page let a visitor move the numbers before opening a Lesson. Each proves one idea from one Class. They follow §1 to §13 with the differences below.
+Four compact Widgets on the landing page let a visitor move the numbers before opening a Lesson. Each proves one idea from one Topic. They follow §1 to §13 with the differences below.
 
-| Widget | Class | Controls | Key number | Secondary | Visual |
+| Widget | Topic | Controls | Key number | Secondary | Visual |
 |---|---|---|---|---|---|
-| A higher rate makes future money worth less | Class 2 · Basics of finance | Discount rate, 0 to 30% in 1% steps, starts at 10% | Worth today, `inr0` | — | `barChart` with two bars on a zero baseline, as tall as the compound-growth chart so a row balances: today (`--accent`) and the ₹1,10,000 payment in one year (`--chart-2`), each labelled with its value |
-| Growth earns growth, and it snowballs | Class 1 · Numbers and stats | Yearly growth, 0 to 15% in 1% steps, starts at 8%. Years, 1 to 30, starts at 10 | Value after N years of ₹1,00,000, `inr0` | — | `barChart`, one bar per year end, the last in `--accent` |
-| A basis point is a hundredth of a percent | Class 5 · Money in the real world | Rate change, 0 to 100 bps in 1 bp steps, starts at 25. An exact field for the same change in percent (0 to 1, two decimals) | The change in percent, `pct2` | Extra interest in the first year on a ₹50,00,000 loan, `inr0` | `squares`: 100 squares make 1%, one filled per basis point |
-| Mixing assets that move differently lowers risk | Class 4 · Diversification | Share in asset A, 0 to 100% in 5% steps, starts at 50%. Correlation, −1 to 1 in 0.1 steps, starts at 0.5 | Volatility of the mix, `pct1` | The same mix at correlation 1 | `lineChart`: volatility against the share in A at the chosen correlation (`--accent`) and at correlation 1 (`--muted`, dashed), with a marker at the current share |
+| A higher rate makes future money worth less | Topic 2 · Basics of finance | Discount rate, 0 to 30% in 1% steps, starts at 10% | Worth today, `inr0` | — | `barChart` with two bars on a zero baseline, as tall as the compound-growth chart so a row balances: today (`--accent`) and the ₹1,10,000 payment in one year (`--chart-2`), each labelled with its value |
+| Growth earns growth, and it snowballs | Topic 1 · Numbers and stats | Yearly growth, 0 to 15% in 1% steps, starts at 8%. Years, 1 to 30, starts at 10 | Value after N years of ₹1,00,000, `inr0` | — | `barChart`, one bar per year end, the last in `--accent` |
+| A basis point is a hundredth of a percent | Topic 5 · Money in the real world | Rate change, 0 to 100 bps in 1 bp steps, starts at 25. An exact field for the same change in percent (0 to 1, two decimals) | The change in percent, `pct2` | Extra interest in the first year on a ₹50,00,000 loan, `inr0` | `squares`: 100 squares make 1%, one filled per basis point |
+| Mixing assets that move differently lowers risk | Topic 4 · Diversification | Share in asset A, 0 to 100% in 5% steps, starts at 50%. Correlation, −1 to 1 in 0.1 steps, starts at 0.5 | Volatility of the mix, `pct1` | The same mix at correlation 1 | `lineChart`: volatility against the share in A at the chosen correlation (`--accent`) and at correlation 1 (`--muted`, dashed), with a marker at the current share |
 
-- **Eyebrow:** the Widget's Class as a link, by the one rule in §8. Here the Class is the one whose Lesson teaches the Widget's idea (`lib/landing.ts`).
+- **Eyebrow:** the Widget's Topic as a link, by the one rule in §8. Here the Topic is the one whose Lesson teaches the Widget's idea (`lib/landing.ts`).
 - **Fixed examples:** inputs that are not controls are fixed and named as examples in the description or the takeaway: the ₹1,10,000 payment, the ₹1,00,000 sum, the ₹50,00,000 loan, and the two assets' volatilities (20% and 10% a year).
 - **Exact fields:** only the basis-points Widget has one, because converting is its point. The other sliders move in steps a keyboard reaches in a few presses, and each speaks its value with its unit ("20% a year", "10 years", "50% in A, 50% in B").
 - **Key number:** an `<output>` tied to the controls that drive it. Then a screen reader also hears the result, not only the slider's value.
@@ -365,6 +365,6 @@ Four compact Widgets on the landing page let a visitor move the numbers before o
 - **`squares` (new block):** a 10 × 10 grid, 3px gaps, 13.5rem wide at most. Filled squares in `--accent`, empty ones as a 1px `--muted` outline (3:1 on `--surface` in both themes, so all 100 can be counted), 2px corners. A caption says what one square is worth. Use it only when the idea is a part of a whole that is exactly 100.
 - **Charts:** the line chart is an SVG stretched to its plot with `vector-effect: non-scaling-stroke`. Axis labels, the legend and the marker are HTML, so text never scales below 13px. Each of the four charts has a `role="img"` summary with the current numbers, the two-bar present-value chart included.
 - **Shell:** the same Widget shell as in a Lesson (`app/widget-shell.tsx`, `<WidgetShell className="landing-widget">`): `.widget-shell` is the size container `widget`, and `.widget` draws the card with 20px 18px of padding, 28px 32px from 600px of Widget width. From 600px the controls also go side by side and the secondary result moves beside the key number. The title (22 to 30px) and the key number (36 to 44px) scale with the Widget's width (`cqi`). In a landing slot the card fills the slot's height, so takeaways line up across a row.
-- **Maths:** `lib/widget-maths.ts`, which imports nothing, so the Widgets do not bring zod or the Class catalogue into the page. Present value is the Lesson's own function, which `lib/lesson.ts` re-exports. Two-asset volatility is summed in whole units (weights in %, volatilities in bps, correlation in hundredths), so correlation −1 gives exactly 0, never `NaN`. Tested in `test/widget-maths.test.ts`.
-- **Code:** one client component per Widget in `app/_landing/`, sharing `widget-parts.tsx`. A Widget takes one prop, its Class (a `ClassLink` from `lib/site-nav.ts`: number, title and address). `lib/landing.ts` finds each slot's Class through a Lesson in the Class catalogue, on the server, and `app/_landing/landing-widgets.tsx` hands it to the Widget and picks the Widget by slot id, so a slot without a Widget fails the type check.
+- **Maths:** `lib/widget-maths.ts`, which imports nothing, so the Widgets do not bring zod or the Topic catalogue into the page. Present value is the Lesson's own function, which `lib/lesson.ts` re-exports. Two-asset volatility is summed in whole units (weights in %, volatilities in bps, correlation in hundredths), so correlation −1 gives exactly 0, never `NaN`. Tested in `test/widget-maths.test.ts`.
+- **Code:** one client component per Widget in `app/_landing/`, sharing `widget-parts.tsx`. A Widget takes one prop, its Topic (a `TopicLink` from `lib/site-nav.ts`: number, title and address). `lib/landing.ts` finds each slot's Topic through a Lesson in the Topic catalogue, on the server, and `app/_landing/landing-widgets.tsx` hands it to the Widget and picks the Widget by slot id, so a slot without a Widget fails the type check.
 - **On the landing page:** the four sit in the slots of `DESIGN.md` §5.17, two by two from `60em`. A slot is 343px wide on a 375px phone, about 470px at 1024px and 688px at 1440px and wider, so the 600px layout shows only in the two-column grid at 1440px and above, and in the one-column grid at 768px.

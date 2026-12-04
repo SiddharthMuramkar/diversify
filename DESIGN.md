@@ -3,7 +3,7 @@
 Version 1.0 · 2026-12-04
 Historical: the first prototype, https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop (boards: App screen dark, App screen light, Style guide). It predates the product's name and every page pattern in §5.12 to §5.17. Where it and this file differ, this file is right.
 
-This file is the source of truth for how Diversify looks and behaves visually. `WIDGETS.md` is its companion for Widgets. What the product does is in spec #2 (GitHub issue #2 and its tickets), and the words for it are in `GLOSSARY.md`: Class, Lesson, Lesson status, Widget and Tutor are written as they are there, capitalised, in this file and on every page. `SPEC.md` holds only an older refinement addendum; its sections that conflict with this file are marked superseded there. When code and this file disagree, this file wins until it is updated.
+This file is the source of truth for how Diversify looks and behaves visually. `WIDGETS.md` is its companion for Widgets. What the product does is in spec #2 (GitHub issue #2 and its tickets), and the words for it are in `GLOSSARY.md`: Topic, Lesson, Lesson status, Widget and Tutor are written as they are there, capitalised, in this file and on every page. `SPEC.md` holds only an older refinement addendum; its sections that conflict with this file are marked superseded there. When code and this file disagree, this file wins until it is updated.
 
 ---
 
@@ -124,7 +124,7 @@ Type sizes are `clamp()` tokens in `app/globals.css`. Use the token, never a raw
 | `--text-body` | 16 | 16 | 18 | Default UI text. `body` already has it |
 | `--text-chat` | 15 | 15 | 17 | Nav links, the learner's messages |
 | `--text-small` | 14 | 14 | 16 | Buttons, labels, footer links, tables |
-| `--text-caption` | 13 | 13 | 14.5 | Eyebrows, field labels, the line under a Class name |
+| `--text-caption` | 13 | 13 | 14.5 | Eyebrows, field labels, the line under a Topic name |
 | `--text-hero` | 36 | 64 | 68 | The tagline on the landing page (§5.17), and nothing else. Defined on `.landing`, not on `:root` |
 
 Rules:
@@ -142,11 +142,11 @@ Rules:
 
 ### 4.1 Page
 
-Every page sits inside the site frame with a skip link, the top bar (§5.1), and one `<main id="main">`. Landing, About, Classes and Lesson previews also have the footer (§5.12). An Available Lesson opens a focused workspace (§5.16).
+Every page sits inside the site frame with a skip link, the top bar (§5.1), and one `<main id="main">`. Landing, About, Topics and Lesson previews also have the footer (§5.12). An Available Lesson opens a focused workspace (§5.16).
 
 A page picks one of two containers:
 
-| Container | Class | Width |
+| Container | Topic | Width |
 |---|---|---|
 | Reading width | `page-shell` | Up to 1440px (`--page-max`), centered, with the side gutters inside that width |
 | Full width | `page-shell full-width` | The whole window, with the same side gutters. Only the page of an Available Lesson uses it (§5.16), and that page stops at `--workspace-max` |
@@ -208,21 +208,21 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 ### 5.1 Top bar
 - One row, `--bar-height` tall, `--bg` fill, 1px `--line` bottom border. It stays pinned to the top while the page scrolls. On a very short window (under about 416px tall: a phone on its side, or heavy zoom) it scrolls away with the page so it cannot cover the content.
 - Left: a home link with a `1em` square bars mark (§5.11) and the wordmark "Diversify" (Newsreader `--text-wordmark`/600, `--text`, no underline). The mark sits at the wordmark’s optical center with a `--space-8` gap. The mark is decorative, so the link’s accessible name is "Diversify". The link keeps its `--target` (44px) minimum height. The top bar reserves `--wordmark-reserved-width` (4.75em) for the text so the navigation stays in place as Newsreader loads.
-- Nav: "Classes" and "About", Geist `--text-chat`. Inactive = `--muted`, 400. Hover = `--raised` fill, `--text`.
-- **Current section** = `--text`, weight 600 and a 2px `--accent` rule under the label, so it never rests on color alone. A link to the page being shown carries `aria-current="page"`. A link or button for a section that contains it carries `aria-current="true"`. "Classes" is current on `/classes` and on every page below it.
-- **Classes menu**: "Classes" is a button with a small chevron that opens a panel under it (`--surface`, 1px `--line`, radius 12px, 8px padding). The panel lists the five Classes. Each row is the Class name over a `caption` line such as "Class 2 · 1 of 6 Lessons available", read from the catalogue. A last row, "All Classes", goes to `/classes`.
+- Nav: "Topics" and "About", Geist `--text-chat`. Inactive = `--muted`, 400. Hover = `--raised` fill, `--text`.
+- **Current section** = `--text`, weight 600 and a 2px `--accent` rule under the label, so it never rests on color alone. A link to the page being shown carries `aria-current="page"`. A link or button for a section that contains it carries `aria-current="true"`. "Topics" is current on `/topics` and on every page below it.
+- **Topics menu**: "Topics" is a button with a small chevron that opens a panel under it (`--surface`, 1px `--line`, radius 12px, 8px padding). The panel lists the five Topics. Each row is the Topic name over a `caption` line such as "Topic 2 · 1 of 6 Lessons available", read from the catalogue. A last row, "All Topics", goes to `/topics`.
   - It opens on click, Enter or Space, and also while a mouse pointer rests on it. Moving focus onto the button does not open it.
   - It closes on Escape (focus returns to the button), on a click outside, when focus leaves it, and after a link in it is followed.
   - It is a plain list of links behind a button with `aria-expanded`. Tab moves through it. No menu roles, no arrow keys.
 - Right, an icon-only theme button shows a sun in dark mode or a moon in light mode. Its accessible name describes the action. A visitor sees "Sign in" and "Sign up". A signed-in learner sees "Sign out". Display account actions only when sign-in is configured.
-- **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the lockup and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Classes with the five Classes, About), the theme toggle and the account actions, and a "Close" button at the top.
+- **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the lockup and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Topics with the five Topics, About), the theme toggle and the account actions, and a "Close" button at the top.
   - The dialog is a native modal `<dialog>`: focus stays inside it, Escape closes it and focus returns to "Menu". The page behind cannot be reached or scrolled.
   - It also closes after a link is followed, and if the window grows wide enough for the full bar.
   - The breakpoint is in `em`, so a reader with large text gets the menu sooner instead of a crowded bar.
 
 ### 5.2 Tutor pane
 - The Tutor pane shares the Lesson frame with Workspace. Its header and composer frame a scrollable body when the panes sit side by side.
-- The header shows the position line "Class N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title as the page's `h1`. The four steps (Goal, Example, Experiment, Checkpoint) sit below in one row or two at narrow widths. A 2px rule marks each step: `--accent` and weight 600 for the current step, `--chart-2` for a finished one, `--line` for one to come. The labels come from `lib/lesson-guide.ts`.
+- The header shows the position line "Topic N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title as the page's `h1`. The four steps (Goal, Example, Experiment, Checkpoint) sit below in one row or two at narrow widths. A 2px rule marks each step: `--accent` and weight 600 for the current step, `--chart-2` for a finished one, `--line` for one to come. The labels come from `lib/lesson-guide.ts`.
 - Authored step: a heading in `h3`, the Tutor's text in `prose`, one secondary button that moves to the next step, and a `caption` line saying where progress is kept.
 - Tutor message: name tag "Tutor" (`caption`, `--muted`, Geist) above serif `prose`. The tag reads "From the Lesson" over an answer that came from the authored fallback. Paragraphs inside one message separated by 10px. No bubble around Tutor text.
 - Learner message: right-aligned bubble, `max-width: 90%`, `--user` background, `--user-text` text, `chat` type, padding 9px 12px, radius `12px 12px 4px 12px`.
@@ -280,14 +280,14 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 ### 5.12 Footer
 - The footer sits below the content on browsing pages and Lesson previews, with a 1px `--line` top border, `--bg` fill, and `small` text in `--muted`.
 - Left: the same home-link lockup as the top bar (§5.1) above the tagline (Newsreader `prose`, `--muted`).
-- Right: two link lists with a `small`/600 `--text` heading each. "Classes" lists the five Classes and "All Classes". "Diversify" lists Home and About. Links are `--muted`, and `--text` with an underline on hover.
+- Right: two link lists with a `small`/600 `--text` heading each. "Topics" lists the five Topics and "All Topics". "Diversify" lists Home and About. Links are `--muted`, and `--text` with an underline on hover.
 - The bottom row pairs the note from `lib/brand.ts` with the same sun or moon theme button as the top bar.
 - Below `48em` the three parts stack.
 
 ### 5.13 Not-found page
 - Shown inside the frame for any address that has no page.
-- Left: eyebrow "Error 404" (`caption`, `--muted`), title "We can’t find that page" (`display`), one `--muted` sentence, then two buttons: "Browse the Classes" (primary, to `/classes`) and "Go to the home page" (secondary).
-- Right (below on small screens): "Or go straight to a Class" (`h3`) over the five Classes in one card, each row as in the Classes menu (one component, `app/_frame/class-row.tsx`, draws the row in all three places).
+- Left: eyebrow "Error 404" (`caption`, `--muted`), title "We can’t find that page" (`display`), one `--muted` sentence, then two buttons: "Browse the Topics" (primary, to `/topics`) and "Go to the home page" (secondary).
+- Right (below on small screens): "Or go straight to a Topic" (`h3`) over the five Topics in one card, each row as in the Topics menu (one component, `app/_frame/topic-row.tsx`, draws the row in all three places).
 - No illustration.
 
 ### 5.14 About page
@@ -297,38 +297,38 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - **Running text** is Newsreader `prose` within `--measure`, `--space-16` between paragraphs. A link inside it is `--text` with a 1px underline.
 - **How a Lesson works:** one `prose` sentence, then a pair of cards, "The Tutor explains" and "You move the Widgets": §5.4 cards with an `h3` and `body` text in `--muted`, side by side when each can be 15rem wide, stacked otherwise. Then one `prose` paragraph that names the Lesson's four steps in order: Goal, Example, Experiment and Checkpoint. The cards' headings and text and the steps' names are not written on this page. They come from `lib/lesson-guide.ts`, which the landing page (§5.17) and the Lesson's own step bar (§5.2) also read, so the three cannot disagree.
 - **Principles:** a list, not cards. Each is an `h3` over one `prose` paragraph, with a 1px `--line` rule between items.
-- **Roadmap:** one `--surface` card holding an ordered list of the five Classes. Each row is a single link to the Class page, at least 44px tall, `--raised` on hover. Left: "Class N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (2px corners, so it is a bar and not a pill; 1px `--muted` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. The card is a size container: when it is narrower than 34rem every row puts its marks under its title, and from 34rem every row keeps them on the right and a long title wraps instead. All five rows always take the same shape. A line above the card gives the total in the sentence the Classes index uses (§5.15). Under the card sits the page's one primary button, "Browse the Classes".
-- Everything in the roadmap is read from the Class catalogue (`lib/catalogue.ts`). A Class has no status word of its own: its count is its status.
+- **Roadmap:** one `--surface` card holding an ordered list of the five Topics. Each row is a single link to the Topic page, at least 44px tall, `--raised` on hover. Left: "Topic N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (2px corners, so it is a bar and not a pill; 1px `--muted` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. The card is a size container: when it is narrower than 34rem every row puts its marks under its title, and from 34rem every row keeps them on the right and a long title wraps instead. All five rows always take the same shape. A line above the card gives the total in the sentence the Topics index uses (§5.15). Under the card sits the page's one primary button, "Browse the Topics".
+- Everything in the roadmap is read from the Topic catalogue (`lib/catalogue.ts`). A Topic has no status word of its own: its count is its status.
 - **Not investment advice:** the sentence from `lib/brand.ts`, the same one as the footer (§5.12), set in Newsreader `h3` inside a `--surface` card, followed by `prose`.
-- A secondary button, at the end of "How a Lesson works", opens the first Available Lesson and names it: "Open Class 2 · Lesson 1: What is future money worth today?".
+- A secondary button, at the end of "How a Lesson works", opens the first Available Lesson and names it: "Open Topic 2 · Lesson 1: What is future money worth today?".
 - Copy rules: §8, plus short sentences, concrete claims, and no marketing voice.
 
-### 5.15 Classes index, Class page and Lesson page
-All three are reading-width pages (`page-shell page-content`) and read every Class, Lesson, number, count and link from the Class catalogue (`lib/catalogue.ts`). Adding a Lesson there changes these pages and nothing else needs editing. Titles are "Classes", the Class title and the Lesson title, each followed by "· Diversify". An address that names no Class or Lesson gets the not-found page (§5.13).
+### 5.15 Topics index, Topic page and Lesson page
+All three are reading-width pages (`page-shell page-content`) and read every Topic, Lesson, number, count and link from the Topic catalogue (`lib/catalogue.ts`). Adding a Lesson there changes these pages and nothing else needs editing. Titles are "Topics", the Topic title and the Lesson title, each followed by "· Diversify". An address that names no Topic or Lesson gets the not-found page (§5.13).
 
-**Shared pieces** (in `app/_classes/`, words in `lib/class-pages.ts`):
-- **Breadcrumbs:** Classes › Class › Lesson, above the title of a Class page and a Lesson page. A `nav` labelled "Breadcrumbs" holding an ordered list of links in `small`, `--muted`, each 44px tall, underlined on hover. The last link is the page itself: `--text`, weight 600, `aria-current="page"`. The "›" between steps is drawn in CSS and is not read out. A long trail wraps; nothing is cut short.
+**Shared pieces** (in `app/_topics/`, words in `lib/topic-pages.ts`):
+- **Breadcrumbs:** Topics › Topic › Lesson, above the title of a Topic page and a Lesson page. A `nav` labelled "Breadcrumbs" holding an ordered list of links in `small`, `--muted`, each 44px tall, underlined on hover. The last link is the page itself: `--text`, weight 600, `aria-current="page"`. The "›" between steps is drawn in CSS and is not read out. A long trail wraps; nothing is cut short.
 - **Lesson status tag:** the exact word "Available" or "In progress" and no other. `caption`, 1px border, 4px corners, 2px by 8px padding. Not a pill, and never green or red: `--gain` and `--loss` are for signed numbers. "In progress" is `--muted` at 400 with a `--line` border. "Available" is `--text` at 600 with a `--muted` border. The word carries the meaning, not the colour.
-- **Position line:** "Class N · Lesson M" (`small`, `--muted`, tabular) with the Lesson status tag beside it, directly above a Lesson's title.
-- **Previous and next** appear below In progress Lesson previews. Each bordered link shows the position above the Lesson title. They follow the catalogue order across Classes. At the ends of the path, show only the link that exists. From `40em` they sit side by side with next on the right. Below that they stack.
-- **Class list:** an ordered list of the five Classes, one §5.4 card each: "Class N" (`caption`, `--muted`), the title (Newsreader `h2`, or `h3` under a section heading), the description (`body`, `--muted`, within `--measure`) and "N of M Lessons available" (`small`, tabular). The title is the link and its hit area covers the card. On hover the border turns `--muted` and the title is underlined; the focus ring goes round the whole card. From `60em` the count moves to the card's top right. The landing page uses the same list.
+- **Position line:** "Topic N · Lesson M" (`small`, `--muted`, tabular) with the Lesson status tag beside it, directly above a Lesson's title.
+- **Previous and next** appear below In progress Lesson previews. Each bordered link shows the position above the Lesson title. They follow the catalogue order across Topics. At the ends of the path, show only the link that exists. From `40em` they sit side by side with next on the right. Below that they stack.
+- **Topic list:** an ordered list of the five Topics, one §5.4 card each: "Topic N" (`caption`, `--muted`), the title (Newsreader `h2`, or `h3` under a section heading), the description (`body`, `--muted`, within `--measure`) and "N of M Lessons available" (`small`, tabular). The title is the link and its hit area covers the card. On hover the border turns `--muted` and the title is underlined; the focus ring goes round the whole card. From `60em` the count moves to the card's top right. The landing page uses the same list.
 
 **Page intro.** The three pages open the same way: the title (`display`) over `prose` in `--muted`, as the About header and the landing hero set theirs.
 
-**Classes index** (`/classes`): "Classes" (`display`), one `prose` paragraph on how the path runs, the total ("1 of 32 Lessons available across 5 Classes", `small`, `--muted`), then the Class list. The total is one sentence built in one place, `catalogueAvailability()` in `lib/class-menu.ts`; the landing page and the About roadmap show the same sentence.
+**Topics index** (`/topics`): "Topics" (`display`), one `prose` paragraph on how the path runs, the total ("1 of 32 Lessons available across 5 Topics", `small`, `--muted`), then the Topic list. The total is one sentence built in one place, `catalogueAvailability()` in `lib/topic-menu.ts`; the landing page and the About roadmap show the same sentence.
 
-**Class page** (`/classes/<class>`): breadcrumbs, "Class N" (`caption`, `--muted`), the title (`display`), the description (`prose`). Then a 1px `--line` rule and two parts, side by side from `60em` in the same 4 to 8 split as the About page (§5.14) and stacked below it:
-- "What you’ll be able to do" (`h2`) over the Class's outcomes as a bulleted list in `body`.
-- "Lessons" (`h2`) with the Class's count on the same line, over one `--surface` card listing every Lesson in order. A row is "Lesson N" (`caption`, `--muted`), the title (Newsreader `h3`) and the Lesson status tag. The whole row links to the Lesson's page, whatever its status, and is `--raised` on hover. Below `40em` the number and tag sit above the title.
+**Topic page** (`/topics/<topic>`): breadcrumbs, "Topic N" (`caption`, `--muted`), the title (`display`), the description (`prose`). Then a 1px `--line` rule and two parts, side by side from `60em` in the same 4 to 8 split as the About page (§5.14) and stacked below it:
+- "What you’ll be able to do" (`h2`) over the Topic's outcomes as a bulleted list in `body`.
+- "Lessons" (`h2`) with the Topic's count on the same line, over one `--surface` card listing every Lesson in order. A row is "Lesson N" (`caption`, `--muted`), the title (Newsreader `h3`) and the Lesson status tag. The whole row links to the Lesson's page, whatever its status, and is `--raised` on hover. Below `40em` the number and tag sit above the title.
 
-**Lesson page** (`/classes/<class>/<lesson>`): breadcrumbs, the position line, the title (`display`), one `prose` sentence. Then the rule and the same two-part split:
+**Lesson page** (`/topics/<topic>/<lesson>`): breadcrumbs, the position line, the title (`display`), one `prose` sentence. Then the rule and the same two-part split:
 - "You’ll be able to" (`h2`) over the Lesson's three goals as a bulleted list.
 - "Key ideas" (`h2`) over the key ideas in `prose`, with a 1px `--line` rule between them.
-- **In progress Lesson:** the sentence says the Lesson is still being built. Under the key ideas a `--surface` card, "A Lesson you can take now", names the nearest Available Lesson (position and Class in `caption`, title in Newsreader `h3`) with the page's one primary button, "Go to Class 2 · Lesson 1". So an In progress Lesson is never a dead end.
+- **In progress Lesson:** the sentence says the Lesson is still being built. Under the key ideas a `--surface` card, "A Lesson you can take now", names the nearest Available Lesson (position and Topic in `caption`, title in Newsreader `h3`) with the page's one primary button, "Go to Topic 2 · Lesson 1". So an In progress Lesson is never a dead end.
 - **Available Lesson:** opens the Lesson workspace (§5.16), with breadcrumbs and the position line. The Tutor introduces and teaches the Lesson.
 
 ### 5.16 Lesson workspace page and pane divider
-The page of an Available Lesson (`/classes/<class>/<lesson>`) contains the top bar, breadcrumbs back to the Class, and one shared Lesson frame. The frame spans the available width up to `--workspace-max` (§4.2). The position line and Lesson title sit in the Tutor pane's header. The completion step may offer a compact "Next Lesson" link to the next Available Lesson in catalogue order. Leave the footer and Previous/Next cards to browsing pages.
+The page of an Available Lesson (`/topics/<topic>/<lesson>`) contains the top bar, breadcrumbs back to the Topic, and one shared Lesson frame. The frame spans the available width up to `--workspace-max` (§4.2). The position line and Lesson title sit in the Tutor pane's header. The completion step may offer a compact "Next Lesson" link to the next Available Lesson in catalogue order. Leave the footer and Previous/Next cards to browsing pages.
 
 The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). Every Available Lesson uses `SplitWorkspace` (`app/split-workspace.tsx`) for the frame, divider, reset, and narrow-screen layout. Author the Lesson's Tutor steps, Widgets and progress inside that frame. The Present Value workspace is the example.
 
@@ -342,22 +342,22 @@ The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). Every A
 **Reset split** is the only visible split button. Its target is at least 44px tall. The divider and reset disappear together when the panes stack.
 
 ### 5.17 Landing page
-At `/`, title "Diversify" alone (the page shares the root segment with the layout, so it takes the layout's default title). A reading-width `page-shell` with the class `landing`; it sets its own space above and below, so no `page-content`. Which Class comes first, which Lesson can be taken now, the five Classes, their counts and each Widget's Class are read from the Class catalogue through `lib/landing.ts`. No link on the page is a hard-coded slug.
+At `/`, title "Diversify" alone (the page shares the root segment with the layout, so it takes the layout's default title). A reading-width `page-shell` with the class `landing`; it sets its own space above and below, so no `page-content`. Which Topic comes first, which Lesson can be taken now, the five Topics, their counts and each Widget's Topic are read from the Topic catalogue through `lib/landing.ts`. No link on the page is a hard-coded slug.
 
 It has five parts in this order. The order is the argument: what this is, proof that you learn by doing, the whole path, how one Lesson goes, where to start.
 
 - **Hero.** One `h1` holding the name ("Diversify", Newsreader 600 at `--text-wordmark`) over the tagline (Newsreader 500 at `--text-hero`, line height 1.04, tracking −0.02em), each sentence of the tagline starting its own line. Then one `prose` sentence in `--muted` saying you learn by moving the numbers yourself, the two calls to action, and a row of in-page links under a 1px `--line` rule.
-  - Primary button: "Start with Class 1", to the first Class in the catalogue. Secondary button: "Take a Lesson now", to the Available Lesson nearest the start of the path; it is left out when no Lesson is Available. Both are `chat` size with 18px side padding.
-  - In-page links ("Try the Widgets", "See the Classes", "How a Lesson works"): `small`, `--muted`, 44px tall, underlined on hover, each followed by a "↓" drawn in CSS and not read out. A `nav` labelled "On this page".
+  - Primary button: "Start with Topic 1", to the first Topic in the catalogue. Secondary button: "Take a Lesson now", to the Available Lesson nearest the start of the path; it is left out when no Lesson is Available. Both are `chat` size with 18px side padding.
+  - In-page links ("Try the Widgets", "See the Topics", "How a Lesson works"): `small`, `--muted`, 44px tall, underlined on hover, each followed by a "↓" drawn in CSS and not read out. A `nav` labelled "On this page".
   - Below `72em` the hero is one column. From `72em` the tagline takes the width of its longer sentence, with one sentence to a line, and the rest sits beside it, aligned to its last line.
   - No picture, no band, no gradient. The type is the hero; the Widgets, directly below, are the pictures.
 - **Section.** The three middle parts share one shape: a 1px `--line` rule, `--space-56` of padding above and below, then a head and the content. The head is an `h2` at `--text-display` and one `prose` paragraph in `--muted`; from `60em` they sit side by side (5 of 12 and 7 of 12). The `id` an in-page link points at is on the `h2`.
-- **Widgets** (`#widgets`): the four slots, placed by one component, `LandingWidgets` in `app/_landing/landing-widgets.tsx`. The page never names a Widget. One column below `60em`, two by two from there. Each slot is a list item and a size container named `landing-widget`, so a Widget lays itself out by its slot's width (`WIDGETS.md` §3). Order: present value, compound growth, basis points, two-asset diversification, ending on the idea the product is named for. Each slot holds a compact landing Widget (`WIDGETS.md` §14) in the shared Widget shell: its Class as a link above a claim-style title (the eyebrow of every Widget, `WIDGETS.md` §8), one or two sliders, one key number, a small chart and a one-line takeaway with its assumptions. The Widget fills its slot's height, so the takeaways of two Widgets in a row line up. The slot reveals as it scrolls in (§7); the Widget's own parts never animate in.
-- **Classes** (`#classes`): the Class list from §5.15 with `h3` titles. From `60em` the head stays in the left column, pinned below the bar while the five cards run down the right, and each card keeps its count under its description. A line under the head's paragraph gives the total ("1 of 32 Lessons available across 5 Classes", `small`, tabular).
+- **Widgets** (`#widgets`): the four slots, placed by one component, `LandingWidgets` in `app/_landing/landing-widgets.tsx`. The page never names a Widget. One column below `60em`, two by two from there. Each slot is a list item and a size container named `landing-widget`, so a Widget lays itself out by its slot's width (`WIDGETS.md` §3). Order: present value, compound growth, basis points, two-asset diversification, ending on the idea the product is named for. Each slot holds a compact landing Widget (`WIDGETS.md` §14) in the shared Widget shell: its Topic as a link above a claim-style title (the eyebrow of every Widget, `WIDGETS.md` §8), one or two sliders, one key number, a small chart and a one-line takeaway with its assumptions. The Widget fills its slot's height, so the takeaways of two Widgets in a row line up. The slot reveals as it scrolls in (§7); the Widget's own parts never animate in.
+- **Topics** (`#topics`): the Topic list from §5.15 with `h3` titles. From `60em` the head stays in the left column, pinned below the bar while the five cards run down the right, and each card keeps its count under its description. A line under the head's paragraph gives the total ("1 of 32 Lessons available across 5 Topics", `small`, tabular).
 - **How a Lesson works** (`#how-a-lesson-works`): one `--surface` card in two halves, "The Tutor explains" and "You move the Widgets", with a 1px `--line` rule between them: side by side from `40em`, as the two panes of a Lesson sit, and stacked below. Then the Lesson's four steps as an ordered list (Goal, Example, Experiment, Checkpoint). The halves and the steps are the About page's, word for word, from `lib/lesson-guide.ts` (§5.14). Each step has a 2px `--line` rule above it, "Step N" in `caption`, the name in `h3` and one line in `--muted`. Numbering is allowed here because the steps are a real sequence (§10). One column, two from `30em`, four from `60em`. A secondary button names and opens the Available Lesson.
 - **Closing call to action:** one `--surface` card (§5.4, with `--space-48` of padding) holding an `h2` at `--text-display`, one `prose` sentence, the primary button again and a secondary button to the About page. The hero and the closing card are a page apart, so each view still has one primary button.
 - **Motion:** every block below the hero reveals as it scrolls into view, under the rules in §7. A clicked in-page link glides.
-- Copy rules: §8. Short sentences, concrete claims, and only the glossary's words for Class, Lesson, Widget and Tutor.
+- Copy rules: §8. Short sentences, concrete claims, and only the glossary's words for Topic, Lesson, Widget and Tutor.
 
 ---
 
@@ -398,8 +398,8 @@ Widgets are the heart of the product. `WIDGETS.md` is their rulebook; the visual
 - Buttons say exactly what happens: "Send", "Reset to starting values", not "Submit" or "Go".
 - Money: rupees with Indian grouping (`₹1,53,280`), crore as `cr`. Percentages with `%`, no space.
 - The Tutor writes in plain, short sentences and refers to what's on screen ("Move the discount rate from 10% to 20%").
-- The glossary's words are written as `GLOSSARY.md` writes them, capitalised, in every string a learner can read: Class, Lesson, Widget, Tutor, and the two Lesson statuses, Available and In progress. Never course, module, session, chatbot or coming soon.
-- A thing said on more than one page is written once and read from there: the tagline and the not-advice note (`lib/brand.ts`), how a Lesson works (`lib/lesson-guide.ts`), "Class N · Lesson M" (`lib/class-pages.ts`), the counts of Available Lessons (`lib/class-menu.ts`).
+- The glossary's words are written as `GLOSSARY.md` writes them, capitalised, in every string a learner can read: Topic, Lesson, Widget, Tutor, and the two Lesson statuses, Available and In progress. Never course, module, session, chatbot or coming soon.
+- A thing said on more than one page is written once and read from there: the tagline and the not-advice note (`lib/brand.ts`), how a Lesson works (`lib/lesson-guide.ts`), "Topic N · Lesson M" (`lib/topic-pages.ts`), the counts of Available Lessons (`lib/topic-menu.ts`).
 
 ---
 
@@ -484,9 +484,9 @@ A screen is done when:
 - [ ] Lesson panes share a frame and scroll independently at 1024 × 768, with the Tutor composer reachable after a long reply.
 - [ ] The divider works by pointer and keyboard. Reset gives an even split within pane minimums. The learner's preferred split survives a reload.
 - [ ] Lesson panes stack cleanly at 375px. The Workspace jump works and content fits without horizontal overflow.
-- [ ] The active Lesson shows the Class breadcrumb and keeps progression inside the Tutor's completion step.
+- [ ] The active Lesson shows the Topic breadcrumb and keeps progression inside the Tutor's completion step.
 - [ ] All interactive elements ≥44px, real `<button>`/`<a>`/`<label>`, visible focus ring.
 - [ ] Text contrast ≥4.5:1, chart marks ≥3:1.
 - [ ] Every chart has direct labels or a legend and a text equivalent.
-- [ ] Class, Lesson, Widget and Tutor are capitalised in every string a learner reads (§8).
+- [ ] Topic, Lesson, Widget and Tutor are capitalised in every string a learner reads (§8).
 - [ ] No item from §10.

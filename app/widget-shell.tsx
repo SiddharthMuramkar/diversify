@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import type { ClassLink } from "@/lib/site-nav";
+import type { TopicLink } from "@/lib/site-nav";
 
 // The frame every Widget sits in, inside a Lesson or anywhere else.
 //
@@ -16,12 +16,12 @@ export default function WidgetShell({ children, className, ...section }: Compone
   );
 }
 
-// A Widget's eyebrow: the Class that teaches its idea, as a link to that
-// Class (WIDGETS.md §8). The same line on the landing page and in a Lesson.
-export function WidgetClass({ classLink }: { classLink: ClassLink }) {
+// A Widget's eyebrow: the Topic that teaches its idea, as a link to that
+// Topic (WIDGETS.md §8). The same line on the landing page and in a Lesson.
+export function WidgetTopic({ topicLink }: { topicLink: TopicLink }) {
   return (
-    <Link className="widget-class" href={classLink.href}>
-      Class {classLink.number} · {classLink.title}
+    <Link className="widget-topic" href={topicLink.href}>
+      Topic {topicLink.number} · {topicLink.title}
     </Link>
   );
 }

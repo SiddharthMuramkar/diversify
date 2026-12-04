@@ -4,11 +4,11 @@ import BasisPointsWidget from "./basis-points-widget";
 import CompoundGrowthWidget from "./compound-growth-widget";
 import DiversificationWidget from "./diversification-widget";
 import PresentValueWidget from "./present-value-widget";
-import type { ClassLink } from "@/lib/site-nav";
+import type { TopicLink } from "@/lib/site-nav";
 
 // The Widget for each landing slot. Typed by slot id, so a slot without a Widget
 // fails the type check.
-const WIDGETS: Record<LandingWidgetId, ComponentType<{ classLink: ClassLink }>> = {
+const WIDGETS: Record<LandingWidgetId, ComponentType<{ topicLink: TopicLink }>> = {
   "present-value": PresentValueWidget,
   "compound-growth": CompoundGrowthWidget,
   "basis-points": BasisPointsWidget,
@@ -20,7 +20,7 @@ const WIDGETS: Record<LandingWidgetId, ComponentType<{ classLink: ClassLink }>> 
 //
 // Each slot is a list item that is its own size container (`landing-widget`),
 // and the Widget inside it is the shared Widget shell, a size container named
-// `widget` of the same width. The slot's Class is read from the Class catalogue
+// `widget` of the same width. The slot's Topic is read from the Topic catalogue
 // here, on the server, and handed to the client Widget as a plain prop.
 export default function LandingWidgets() {
   return (
@@ -29,7 +29,7 @@ export default function LandingWidgets() {
         const Widget = WIDGETS[slot.id];
         return (
           <li key={slot.id} className="landing-widget-slot" data-widget={slot.id}>
-            <Widget classLink={slot.classLink} />
+            <Widget topicLink={slot.topicLink} />
           </li>
         );
       })}

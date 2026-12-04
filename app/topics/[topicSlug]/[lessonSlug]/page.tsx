@@ -3,29 +3,29 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { findLesson, nearestAvailableLesson, nextAvailableLesson, type LessonEntry } from "@/lib/catalogue";
-import { lessonPosition, lessonTrail } from "@/lib/class-pages";
+import { lessonPosition, lessonTrail } from "@/lib/topic-pages";
 import { hasLessonWorkspace, type LessonWorkspaceId, type LessonWorkspaceProps } from "@/lib/lesson-workspaces";
 import { signInHref } from "@/lib/return-path";
 import { getViewer, isLocalLesson } from "@/lib/server/auth";
-import { lessonClassLink, lessonHref } from "@/lib/site-nav";
+import { lessonTopicLink, lessonHref } from "@/lib/site-nav";
 import PresentValueWorkspace from "../../../present-value-workspace";
-import Breadcrumbs from "../../../_classes/breadcrumbs";
-import LessonPosition from "../../../_classes/lesson-position";
-import PreviousNext from "../../../_classes/previous-next";
+import Breadcrumbs from "../../../_topics/breadcrumbs";
+import LessonPosition from "../../../_topics/lesson-position";
+import PreviousNext from "../../../_topics/previous-next";
 import SitePage from "../../../_frame/site-page";
 
-type Props = PageProps<"/classes/[classSlug]/[lessonSlug]">;
+type Props = PageProps<"/topics/[topicSlug]/[lessonSlug]">;
 
-// An address that names no Lesson, or a Lesson of another Class, gets the
+// An address that names no Lesson, or a Lesson of another Topic, gets the
 // not-found page, with its own title.
 async function lessonFor(params: Props["params"]) {
-  const { classSlug, lessonSlug } = await params;
-  return findLesson(classSlug, lessonSlug) ?? notFound();
+  const { topicSlug, lessonSlug } = await params;
+  return findLesson(topicSlug, lessonSlug) ?? notFound();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lesson = await lessonFor(params);
-  return { title: lesson.title, description: `${lessonPosition(lesson)} of ${lesson.classTitle}. ${lesson.keyIdeas[0]}` };
+  return { title: lesson.title, description: `${lessonPosition(lesson)} of ${lesson.topicTitle}. ${lesson.keyIdeas[0]}` };
 }
 
 // One page for every Lesson. What it shows depends only on the Lesson status.
@@ -59,7 +59,7 @@ async function AvailableLesson({ lesson }: { lesson: LessonEntry }) {
           authEnabled={!isLocalLesson()}
           signInPath={signInHref(lessonHref(lesson))}
           nextLessonHref={next ? lessonHref(next) : undefined}
-          classLink={lessonClassLink(lesson)}
+          topicLink={lessonTopicLink(lesson)}
           heading={(
             <>
               <LessonPosition lesson={lesson} />
@@ -93,7 +93,7 @@ function LessonPreview({ lesson }: { lesson: LessonEntry }) {
           {nearest && (
             <aside className="nearest-lesson" aria-labelledby="nearest-lesson-title">
               <h2 id="nearest-lesson-title">A Lesson you can take now</h2>
-              <p className="nearest-lesson-position">{lessonPosition(nearest)} · {nearest.classTitle}</p>
+              <p className="nearest-lesson-position">{lessonPosition(nearest)} · {nearest.topicTitle}</p>
               <p className="nearest-lesson-title">{nearest.title}</p>
               <Link className="button primary" href={lessonHref(nearest)}>Go to {lessonPosition(nearest)}</Link>
             </aside>

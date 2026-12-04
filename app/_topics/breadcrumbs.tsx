@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { Crumb } from "@/lib/class-pages";
+import type { Crumb } from "@/lib/topic-pages";
 
-// The way back up: Classes › Class › Lesson. Build the trail with
-// classesTrail, classTrail or lessonTrail from lib/class-pages. The last step
+// The way back up: Topics › Topic › Lesson. Build the trail with
+// topicsTrail, topicTrail or lessonTrail from lib/topic-pages. The last step
 // is the page being viewed. The dividers are drawn in CSS, so a screen reader
 // hears only the links.
 export default function Breadcrumbs({ trail }: { trail: Crumb[] }) {
