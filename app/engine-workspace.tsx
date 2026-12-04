@@ -28,6 +28,7 @@ export default function EngineWorkspace({
   const { progress, status, ready, grading } = state;
   const idea = findKeyIdea(lesson, progress.currentIdeaId);
   const visibleWidget = idea ?? lesson.ideas[lesson.ideas.length - 1];
+  const workspaceCast = visibleWidget.cast?.placement === "workspace" ? visibleWidget.cast : undefined;
   const currentIndex = idea ? lesson.ideas.indexOf(idea) : lesson.ideas.length;
   const tutorScroll = useRef<HTMLDivElement>(null);
   const tutorHeading = useRef<HTMLHeadingElement>(null);
@@ -94,7 +95,7 @@ export default function EngineWorkspace({
             {(idea?.explanation ?? lesson.review.paragraphs).map((paragraph) =>
               <p className="lesson-copy" key={paragraph}>{paragraph}</p>
             )}
-            {idea?.cast && <CastIntroduction cast={idea.cast} />}
+            {idea?.cast && !workspaceCast && <CastIntroduction cast={idea.cast} />}
             {idea && <Checkpoint key={idea.id} idea={idea} state={state} disabled={!canEdit} />}
             {completionSaved && nextLessonHref && <Link className="button" href={nextLessonHref}>Next Lesson</Link>}
             <p className="save-status" aria-live={status === "error" || status === "conflict" || status === "checkpoint-error" ? "polite" : "off"}>
@@ -111,7 +112,9 @@ export default function EngineWorkspace({
       )}
     >
       <EngineWidgetView key={visibleWidget.id} topicLink={topicLink} widget={visibleWidget.widget}
-        inputs={widgetInputsAt(visibleWidget, progress)} onChange={state.changeInputs} disabled={!idea || !canEdit} />
+        inputs={widgetInputsAt(visibleWidget, progress)} onChange={state.changeInputs} disabled={!idea || !canEdit}>
+        {workspaceCast && <CastIntroduction cast={workspaceCast} />}
+      </EngineWidgetView>
     </SplitWorkspace>
   );
 }
@@ -120,7 +123,7 @@ function CastIntroduction({ cast }: { cast: NonNullable<KeyIdea["cast"]> }) {
   const id = useId();
   return (
     <section className="engine-cast" aria-labelledby={id}>
-      <h3 id={id}>Meet the Cast</h3>
+      <h3 id={id}>{cast.placement === "workspace" ? "The Cast" : "Meet the Cast"}</h3>
       <p className="lesson-copy">{cast.intro}</p>
       <ul>
         {cast.companies.map(({ name, role, figures, source }) => (

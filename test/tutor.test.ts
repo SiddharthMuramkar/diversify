@@ -89,6 +89,74 @@ test('engine fallback explains the current invoice without mixing it with a diff
   assert.equal(result[1].fallback, true);
 });
 
+test('the sales timing Tutor uses the captured payment split', async () => {
+  const widgetValues = { late: 60 };
+  const prepared = prepareEngineTutorQuestion({
+    ...engineQuestion,
+    lessonId: 'when-a-sale-counts',
+    ideaId: 'delivery-earns-sale',
+    question: 'What changed when I moved the payment?',
+    widgetValues,
+  });
+  assert.ok(prepared);
+  widgetValues.late = 0;
+  const result = await events(streamTutorReply(prepared, new AbortController().signal, null));
+
+  assert.deepEqual(result.map(({ type }) => type), ['text', 'done']);
+  assert.match(result[0].text, /₹20,000.*sales.*March/);
+  assert.match(result[0].text, /₹8,000 in March and ₹12,000 in April/);
+  assert.match(prepared.instructions, /Current Widget: .*₹8,000 in March and ₹12,000 in April/);
+  assert.equal(result[1].fallback, true);
+});
+
+test('the Tutor ties the flour cost to each month’s sales', () => {
+  const prepared = prepareEngineTutorQuestion({
+    ...engineQuestion,
+    lessonId: 'when-a-sale-counts',
+    ideaId: 'match-cost-to-sales',
+    widgetValues: { sold: 5_000 },
+  });
+  assert.ok(prepared);
+  assert.match(prepared.fallback, /paid ₹12,000 in March/);
+  assert.match(prepared.fallback, /₹5,000 of flour cost counts in March/);
+  assert.match(prepared.fallback, /₹7,000 stays in stock.*sold in April/);
+});
+
+test('the Tutor explains how a contract advance carries over to later deliveries', () => {
+  const prepared = prepareEngineTutorQuestion({
+    ...engineQuestion,
+    lessonId: 'when-a-sale-counts',
+    ideaId: 'earn-contract-by-delivery',
+    widgetValues: { advance: 60_000 },
+  });
+  assert.ok(prepared);
+  assert.match(prepared.fallback, /₹60,000 at signing.*₹15,000 in each of Years 2 and 3/);
+  assert.match(prepared.fallback, /₹30,000 of sales each year/);
+  assert.match(prepared.fallback, /At the end of Year 1, ₹30,000.*bakery still owes/);
+});
+
+test('the Tutor separates the oven’s full-year charge from the purchase payment', () => {
+  const prepared = prepareEngineTutorQuestion({
+    ...engineQuestion,
+    lessonId: 'when-a-sale-counts',
+    ideaId: 'spread-oven-cost',
+    widgetValues: { years: 8 },
+  });
+  assert.ok(prepared);
+  assert.match(prepared.fallback, /pays ₹1,00,000 on the day it buys the oven/);
+  assert.match(prepared.fallback, /₹12,500 per full year.*8 years/);
+});
+
+test('the sales timing Tutor rejects off-step or cross-Widget inputs', () => {
+  const request = {
+    ...engineQuestion,
+    lessonId: 'when-a-sale-counts',
+    ideaId: 'delivery-earns-sale',
+  };
+  assert.equal(prepareEngineTutorQuestion({ ...request, widgetValues: { late: 56 } }), null);
+  assert.equal(prepareEngineTutorQuestion({ ...request, widgetValues: { late: 60, years: 8 } }), null);
+});
+
 test('preview provides the authored comparison, exact values, and source IDs without a model', async (context) => {
   const metrics = context.mock.method(console, 'info', () => {});
   const result = await events(streamTutorReply(question, new AbortController().signal, null));

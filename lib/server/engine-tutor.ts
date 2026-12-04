@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { cast, type CastFigure } from '../accounting/cast';
-import { accountsAt, financedOven, recordCafeSale } from '../accounting/widget-maths';
+import { accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost } from '../accounting/widget-maths';
 import { findEngineLesson } from '../engine-lessons';
 import { kiranBakes } from '../kiran-bakes';
 import { formatRupees } from '../lesson';
@@ -51,6 +51,34 @@ function describeWidget(widget: EngineWidget, inputs: WidgetInputs): string | nu
       const paid = Number(inputs.paid);
       const { profit, receivables, cash } = recordCafeSale(sale, paid, widget.cost);
       return `The café invoice is ${rupees(sale)} and the ingredients cost ${rupees(widget.cost)}. At ${paid}% paid on delivery, profit is ${rupees(profit)}, the café still owes ${rupees(receivables)}, and the bakery receives ${rupees(cash)} in cash. Changing the share paid today moves cash and the unpaid bill. Profit depends on the invoice and the ingredient cost.`;
+    }
+    case 'period-bars': {
+      switch (widget.variant) {
+        case 'sale': {
+          const { marchSales, marchCash, aprilCash } = saleByPeriod(widget.sale, Number(inputs.late));
+          return `The bakery records ${rupees(marchSales)} in sales in March, when it delivers the order. It receives ${rupees(marchCash)} in March and ${rupees(aprilCash)} in April. Changing the payment split moves cash between months. The delivery date and sales stay fixed.`;
+        }
+        case 'flour': {
+          const { marchCost, aprilCost, marchCash } = flourByPeriod(widget.cost, Number(inputs.sold));
+          return `The bakery paid ${rupees(-marchCash)} in March. ${rupees(marchCost)} of flour cost counts in March with the bread sold that month. ${rupees(aprilCost)} stays in stock at the end of March and becomes a cost when the remaining bread is sold in April.`;
+        }
+        case 'contract': {
+          const advance = Number(inputs.advance);
+          const { annualSales, cash } = contractByPeriod(widget.value, widget.years, advance);
+          const paidAhead = advance - annualSales;
+          const yearOne = paidAhead > 0
+            ? `At the end of Year 1, ${rupees(paidAhead)} of the advance covers bread the bakery still owes.`
+            : paidAhead < 0
+              ? `Year 1 ends with ${rupees(-paidAhead)} of sales above the cash collected so far.`
+              : 'By the end of Year 1, deliveries have earned the same amount as the advance.';
+          return `The bakery receives ${rupees(advance)} at signing and ${rupees(cash[1])} in each of Years 2 and 3. Equal deliveries earn ${rupees(annualSales)} of sales each year. ${yearOne}`;
+        }
+      }
+    }
+    case 'cost-spreader': {
+      const years = Number(inputs.years);
+      const { annualCharge, paidOnPurchase } = spreadOvenCost(widget.cost, years);
+      return `The bakery pays ${rupees(-paidOnPurchase)} on the day it buys the oven. The Widget counts ${rupees(annualCharge)} per full year for ${years} years of use, assuming the oven is worth ₹0 at the end. In the bakery’s books, this oven starts work partway through its financial year.`;
     }
   }
 }

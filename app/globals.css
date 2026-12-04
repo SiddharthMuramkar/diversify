@@ -1492,7 +1492,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 
 .engine-tutor .lesson-copy + .lesson-copy { margin-block-start: var(--space-12); }
 .engine-tutor :is(.checkpoint, .engine-cast) { margin-block-start: var(--space-16); }
-.engine-tutor h3 {
+.engine-tutor h3, .engine-cast h3 {
   font: 500 var(--text-h3) / 1.2 var(--font-serif), Georgia, serif;
   margin-block-end: var(--space-4);
 }
@@ -1506,6 +1506,14 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   line-height: 1.5;
 }
 .engine-cast a { color: var(--accent); }
+.widget .engine-cast {
+  padding-block-start: var(--space-16);
+  border-block-start: 1px solid var(--line);
+}
+.widget .engine-cast .lesson-copy {
+  font: 400 var(--text-small) / 1.5 var(--font-sans), system-ui, sans-serif;
+}
+.widget .engine-cast a { color: var(--widget-primary); }
 .engine-tutor .checkpoint .answer-option { min-block-size: 48px; }
 .engine-tutor .checkpoint-feedback:empty { margin: 0; }
 
@@ -1585,6 +1593,70 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.accounting-period-figure {
+  display: grid;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.accounting-period-scale, .accounting-period-caption, .accounting-period-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.accounting-period-scale { text-align: end; }
+.accounting-period-plot {
+  --period-band-height: 9rem;
+  display: flex;
+  position: relative;
+  gap: clamp(8px, 2cqi, 16px);
+}
+.accounting-period-plot[data-signed="true"] { --period-band-height: 5rem; }
+.accounting-period-plot[data-dense="true"] { gap: 3px; }
+.accounting-period-plot::before {
+  content: "";
+  position: absolute;
+  inset: var(--period-band-height) 0 auto;
+  border-block-start: 1px solid var(--line);
+}
+.accounting-period-column {
+  flex: 1;
+  min-inline-size: 0;
+  text-align: center;
+}
+.accounting-period-band {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3px;
+  block-size: var(--period-band-height);
+}
+.accounting-period-band > span {
+  flex: 1;
+  max-inline-size: 3rem;
+  border-radius: 3px 3px 0 0;
+  background: var(--accounting-tone);
+}
+.accounting-period-negative { align-items: flex-start; }
+.accounting-period-negative > span { border-radius: 0 0 3px 3px; }
+.accounting-period-label {
+  display: block;
+  padding-block-start: var(--space-4);
+}
+.accounting-period-table :is(th, td) { padding-inline: 3px; }
+.accounting-period-table thead th { vertical-align: bottom; }
+.accounting-period-table thead th[data-tone], .accounting-period-table td { text-align: end; }
+.accounting-period-table thead th[data-tone]::before {
+  content: "";
+  display: inline-block;
+  margin-inline-end: 4px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 2px;
+  background: var(--accounting-tone);
+}
+.accounting-period-table td { color: var(--text); }
 
 @container widget (width < 19rem) {
   .accounting-controls:has(select) { grid-template-columns: minmax(0, 1fr); }

@@ -22,11 +22,22 @@ export const eventWidget = z.object({
 export const saleWidget = z.object({
   ...widgetText, kind: z.literal('statement-table'), cost: z.number().nonnegative(), sale: range, paid: range,
 });
+const periodWidgetText = { ...widgetText, kind: z.literal('period-bars') };
+export const periodBarsWidget = z.discriminatedUnion('variant', [
+  z.object({ ...periodWidgetText, variant: z.literal('sale'), sale: z.number().positive(), late: range }),
+  z.object({ ...periodWidgetText, variant: z.literal('flour'), cost: z.number().positive(), sold: range }),
+  z.object({ ...periodWidgetText, variant: z.literal('contract'), value: z.number().positive(), years: z.literal(3), advance: range }),
+]);
+export const costSpreaderWidget = z.object({
+  ...widgetText, kind: z.literal('cost-spreader'), cost: z.number().positive(), years: range,
+});
 export type TimelineWidget = z.infer<typeof timelineWidget>;
 export type BalanceWidget = z.infer<typeof balanceWidget>;
 export type EventWidget = z.infer<typeof eventWidget>;
 export type SaleWidget = z.infer<typeof saleWidget>;
-export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget;
+export type PeriodBarsWidget = z.infer<typeof periodBarsWidget>;
+export type CostSpreaderWidget = z.infer<typeof costSpreaderWidget>;
+export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget;
 
 type Choice = { readonly id: string; readonly text: string };
 
@@ -44,6 +55,7 @@ export type KeyIdea = {
     readonly hint: string;
   };
   readonly cast?: {
+    readonly placement?: "workspace";
     readonly intro: string;
     readonly companies: readonly { name: string; role: string; figures: string; source: string }[];
   };
@@ -82,6 +94,14 @@ export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
     case 'balance-stack': return { loan: widget.loan.initial };
     case 'event-sorter': return { event: widget.initial };
     case 'statement-table': return { sale: widget.sale.initial, paid: widget.paid.initial };
+    case 'period-bars': {
+      switch (widget.variant) {
+        case 'sale': return { late: widget.late.initial };
+        case 'flour': return { sold: widget.sold.initial };
+        case 'contract': return { advance: widget.advance.initial };
+      }
+    }
+    case 'cost-spreader': return { years: widget.years.initial };
   }
 }
 
@@ -101,6 +121,15 @@ export function parseWidgetInputs(widget: EngineWidget, input: unknown): WidgetI
         return z.strictObject({ event: z.string().refine((id) => widget.events.some((event) => event.id === id)) }).safeParse(input);
       case 'statement-table':
         return z.strictObject({ sale: rangeInput(widget.sale), paid: rangeInput(widget.paid) }).safeParse(input);
+      case 'period-bars': {
+        switch (widget.variant) {
+          case 'sale': return z.strictObject({ late: rangeInput(widget.late) }).safeParse(input);
+          case 'flour': return z.strictObject({ sold: rangeInput(widget.sold) }).safeParse(input);
+          case 'contract': return z.strictObject({ advance: rangeInput(widget.advance) }).safeParse(input);
+        }
+      }
+      case 'cost-spreader':
+        return z.strictObject({ years: rangeInput(widget.years) }).safeParse(input);
     }
   })();
   return result.success ? result.data : null;

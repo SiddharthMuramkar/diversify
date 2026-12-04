@@ -10,8 +10,7 @@ export function lessonAvailability(topicEntry: TopicEntry) {
   return `${availableLessonCount(topicEntry)} of ${topicEntry.lessons.length} Lessons available`;
 }
 
-// The same count for the whole catalogue, in the one sentence every page uses:
-// "2 of 40 Lessons available across 5 Topics".
+// The catalogue-wide availability sentence used on every page.
 export function catalogueAvailability() {
   const topics = listTopics();
   const lessons = topics.flatMap((topicEntry) => topicEntry.lessons);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { accountsAt, financedOven, recordCafeSale, statementEffects } from '../lib/accounting/widget-maths';
+import { accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects } from '../lib/accounting/widget-maths';
 import { kiranBakes, kiranBakesEvents } from '../lib/kiran-bakes';
 
 test('the timeline includes only completed events and reconciles cash and sales at year-end', () => {
@@ -31,4 +31,30 @@ test('a part-paid café sale adds profit, cash and an unpaid amount', () => {
   assert.deepEqual(recordCafeSale(20_000, 25, 8_000), { profit: 12_000, receivables: 15_000, cash: 5_000 });
   assert.deepEqual(recordCafeSale(20_000, 0, 8_000), { profit: 12_000, receivables: 20_000, cash: 0 });
   assert.deepEqual(recordCafeSale(40_000, 100, 8_000), { profit: 32_000, receivables: 0, cash: 40_000 });
+});
+
+test('changing when the café pays moves cash between months and keeps March sales fixed', () => {
+  assert.deepEqual(saleByPeriod(20_000, 75), { marchSales: 20_000, marchCash: 5_000, aprilCash: 15_000 });
+  assert.deepEqual(saleByPeriod(20_000, 100), { marchSales: 20_000, marchCash: 0, aprilCash: 20_000 });
+  assert.deepEqual(saleByPeriod(20_000, 0), { marchSales: 20_000, marchCash: 20_000, aprilCash: 0 });
+});
+
+test('flour stays in stock until the bread that uses it is sold', () => {
+  assert.deepEqual(flourByPeriod(12_000, 8_000), { marchCost: 8_000, aprilCost: 4_000, marchCash: -12_000 });
+  assert.deepEqual(flourByPeriod(12_000, 0), { marchCost: 0, aprilCost: 12_000, marchCash: -12_000 });
+  assert.deepEqual(flourByPeriod(12_000, 12_000), { marchCost: 12_000, aprilCost: 0, marchCash: -12_000 });
+});
+
+test('equal yearly deliveries earn equal sales at any advance', () => {
+  assert.deepEqual(contractByPeriod(90_000, 3, 30_000), { annualSales: 30_000, cash: [30_000, 30_000, 30_000] });
+  assert.deepEqual(contractByPeriod(90_000, 3, 60_000), { annualSales: 30_000, cash: [60_000, 15_000, 15_000] });
+  assert.deepEqual(contractByPeriod(90_000, 3, 0), { annualSales: 30_000, cash: [0, 45_000, 45_000] });
+  assert.deepEqual(contractByPeriod(90_000, 3, 90_000), { annualSales: 30_000, cash: [90_000, 0, 0] });
+});
+
+test('oven use spreads the purchase price and leaves the day-one cash payment unchanged', () => {
+  assert.deepEqual(spreadOvenCost(100_000, 5), { annualCharge: 20_000, paidOnPurchase: -100_000 });
+  assert.deepEqual(spreadOvenCost(100_000, 2), { annualCharge: 50_000, paidOnPurchase: -100_000 });
+  assert.deepEqual(spreadOvenCost(100_000, 10), { annualCharge: 10_000, paidOnPurchase: -100_000 });
+  assert.equal(spreadOvenCost(100_000, 3).annualCharge.toFixed(2), '33333.33');
 });

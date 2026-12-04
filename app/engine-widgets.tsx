@@ -4,9 +4,12 @@ import { defineCatalog, type Spec } from "@json-render/core";
 import { defineRegistry, JSONUIProvider, Renderer } from "@json-render/react";
 import { schema } from "@json-render/react/schema";
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
-import { accountsAt, financedOven, recordCafeSale, statementEffects } from "@/lib/accounting/widget-maths";
-import { balanceWidget, eventWidget, saleWidget, statements, timelineWidget,
-  type BalanceWidget, type EngineWidget, type EventWidget, type SaleWidget, type TimelineWidget, type WidgetInputs,
+import {
+  accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects,
+} from "@/lib/accounting/widget-maths";
+import { balanceWidget, costSpreaderWidget, eventWidget, periodBarsWidget, saleWidget, statements, timelineWidget,
+  type BalanceWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget,
+  type SaleWidget, type TimelineWidget, type WidgetInputs,
 } from "@/lib/lesson-engine";
 import { formatRupees } from "@/lib/lesson";
 import type { TopicLink } from "@/lib/site-nav";
@@ -33,6 +36,8 @@ const catalog = defineCatalog(schema, {
     BalanceStack: { props: balanceWidget, description: "See how a loan and the owner’s contribution fund a fixed asset." },
     EventSorter: { props: eventWidget, description: "See the statements affected by a transaction." },
     CafeSale: { props: saleWidget, description: "Change a sale and see the corresponding profit, cash and receivable." },
+    PeriodBars: { props: periodBarsWidget, description: "Compare what counts in the accounts with when cash moves." },
+    CostSpreader: { props: costSpreaderWidget, description: "Spread one purchase price across the years an asset is used." },
   },
   actions: {},
 });
@@ -43,6 +48,8 @@ const { registry } = defineRegistry(catalog, {
     BalanceStack: ({ props }) => <BalanceStack widget={props} />,
     EventSorter: ({ props }) => <EventSorter widget={props} />,
     CafeSale: ({ props }) => <CafeSale widget={props} />,
+    PeriodBars: ({ props }) => <PeriodBars widget={props} />,
+    CostSpreader: ({ props }) => <CostSpreader widget={props} />,
   },
 });
 
@@ -51,9 +58,15 @@ const widgetKind = {
   "balance-stack": "BalanceStack",
   "event-sorter": "EventSorter",
   "statement-table": "CafeSale",
+  "period-bars": "PeriodBars",
+  "cost-spreader": "CostSpreader",
 } satisfies Record<EngineWidget["kind"], string>;
 
-export default function EngineWidgetView({ widget, topicLink, ...controls }: Controls & { widget: EngineWidget; topicLink: TopicLink }) {
+export default function EngineWidgetView({ widget, topicLink, children, ...controls }: Controls & {
+  widget: EngineWidget;
+  topicLink: TopicLink;
+  children?: ReactNode;
+}) {
   const id = useId();
   const spec: Spec = {
     root: "widget",
@@ -70,6 +83,7 @@ export default function EngineWidgetView({ widget, topicLink, ...controls }: Con
       <WidgetControls.Provider value={controls}>
         <JSONUIProvider registry={registry}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
       </WidgetControls.Provider>
+      {children}
     </WidgetShell>
   );
 }
@@ -77,12 +91,13 @@ export default function EngineWidgetView({ widget, topicLink, ...controls }: Con
 function WidgetResult({ label, result, children, explanation }: {
   label: string; result: ReactNode; children: ReactNode; explanation: ReactNode;
 }) {
+  const labelId = useId();
   return (
     <div className="accounting-result present-value-visual">
       <div className="accounting-visual">
         <div>
-          <p className="field-label">{label}</p>
-          <output className="key-number">{result}</output>
+          <p className="field-label" id={labelId}>{label}</p>
+          <output className="key-number" aria-labelledby={labelId}>{result}</output>
         </div>
         {children}
       </div>
@@ -290,6 +305,172 @@ function CafeSale({ widget }: { widget: SaleWidget }) {
             <tr><th scope="row">Cash flow statement <span>Cash received</span></th><td>{signedRupees(cash)}</td></tr>
           </tbody>
         </table>
+      </WidgetResult>
+    </>
+  );
+}
+
+type PeriodMark = {
+  amount: number;
+  tone: "primary" | "reference" | "loss";
+};
+type Period = { label: string; marks: readonly PeriodMark[] };
+
+function PeriodPlot({ top, periods }: { top: number; periods: readonly Period[] }) {
+  const signed = periods.some(({ marks }) => marks.some(({ amount }) => amount < 0));
+  const magnitude = 10 ** Math.floor(Math.log10(top));
+  const scale = [1, 2, 2.5, 5, 10].map((factor) => factor * magnitude).find((tick) => tick >= top) ?? top;
+
+  return (
+    <div aria-hidden="true">
+      <p className="accounting-period-scale">
+        {signed ? `Chart scale ${rupees(-scale)} to ${rupees(scale)}` : `Top of chart ${rupees(scale)}`}
+      </p>
+      <div className="accounting-period-plot" data-signed={signed} data-dense={periods.length > 6}>
+        {periods.map(({ label, marks }) => (
+          <div className="accounting-period-column" key={label}>
+            <div className="accounting-period-band">
+              {marks.map(({ amount, tone }) => (
+                <span key={tone} data-tone={tone} style={{ blockSize: percent(100 * Math.max(0, amount) / scale) }} />
+              ))}
+            </div>
+            {signed && <div className="accounting-period-band accounting-period-negative">
+              {marks.map(({ amount, tone }) => (
+                <span key={tone} data-tone={tone} style={{ blockSize: percent(100 * Math.max(0, -amount) / scale) }} />
+              ))}
+            </div>}
+            <span className="accounting-period-label">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type PeriodAmounts = { label: string; recorded: number; cash: number };
+
+function PeriodComparison({ periodLabel, recordedLabel, cashLabel, top, periods, cashTone, recordedTone }: {
+  periodLabel: string;
+  recordedLabel: string;
+  cashLabel: string;
+  top: number;
+  periods: readonly PeriodAmounts[];
+  cashTone: PeriodMark["tone"];
+  recordedTone: PeriodMark["tone"];
+}) {
+  return (
+    <figure className="accounting-period-figure">
+      <PeriodPlot top={top} periods={periods.map(({ label, recorded, cash }) => ({
+        label,
+        marks: [{ amount: recorded, tone: recordedTone }, { amount: cash, tone: cashTone }],
+      }))} />
+      <table className="accounting-table accounting-period-table">
+        <caption className="visually-hidden">{recordedLabel} and {cashLabel.toLowerCase()} by period</caption>
+        <thead>
+          <tr>
+            <th scope="col">{periodLabel}</th>
+            <th scope="col" data-tone={recordedTone}>{recordedLabel}</th>
+            <th scope="col" data-tone={cashTone}>{cashLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {periods.map(({ label, recorded, cash }) => (
+            <tr key={label}>
+              <th scope="row">{label}</th><td>{rupees(recorded)}</td><td>{signedRupees(cash)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  );
+}
+
+function PeriodBars({ widget }: { widget: PeriodBarsWidget }) {
+  const { inputs, onChange, disabled } = useControls();
+
+  switch (widget.variant) {
+    case "sale": {
+      const late = Number(inputs.late);
+      const { marchSales, marchCash, aprilCash } = saleByPeriod(widget.sale, late);
+      return <>
+        <ExactRange label="Paid in April" exactLabel="Paid in April (%)" range={widget.late} value={late} format={percent}
+          onChange={(value) => onChange({ late: value })} disabled={disabled} />
+        <WidgetResult label="Sales counted in March" result={rupees(marchSales)}
+          explanation={<p>March delivery earns {rupees(marchSales)} of sales. Paying {late}% in April moves {rupees(aprilCash)} of cash to April and leaves {rupees(marchCash)} of cash in March. At the March cutoff, the unpaid bill is {rupees(aprilCash)}.</p>}>
+          <PeriodComparison periodLabel="Month" recordedLabel="Sales" cashLabel="Cash received"
+            top={widget.sale} recordedTone="reference" cashTone="primary" periods={[
+              { label: "March", recorded: marchSales, cash: marchCash },
+              { label: "April", recorded: 0, cash: aprilCash },
+            ]} />
+        </WidgetResult>
+      </>;
+    }
+    case "flour": {
+      const sold = Number(inputs.sold);
+      const { marchCost, aprilCost, marchCash } = flourByPeriod(widget.cost, sold);
+      return <>
+        <ExactRange label="Flour in March sales" exactLabel="March flour used (₹)" range={widget.sold} value={sold} format={rupees}
+          onChange={(value) => onChange({ sold: value })} disabled={disabled} />
+        <WidgetResult label="Flour cost counted in March" result={rupees(marchCost)}
+          explanation={<p>Cash paid for the flour stays at {rupees(widget.cost)} in March. The March expense follows the bread sold that month. The remaining {rupees(aprilCost)} stays in stock at the March cutoff and counts as a cost when the rest is sold in April.</p>}>
+          <PeriodComparison periodLabel="Month" recordedLabel="Flour cost" cashLabel="Cash paid"
+            top={widget.cost} recordedTone="primary" cashTone="loss" periods={[
+              { label: "March", recorded: marchCost, cash: marchCash },
+              { label: "April", recorded: aprilCost, cash: 0 },
+            ]} />
+        </WidgetResult>
+      </>;
+    }
+    case "contract": {
+      const advance = Number(inputs.advance);
+      const { annualSales, cash } = contractByPeriod(widget.value, widget.years, advance);
+      return <>
+        <ExactRange label="Paid at signing" exactLabel="Advance (₹)" range={widget.advance} value={advance} format={rupees}
+          onChange={(value) => onChange({ advance: value })} disabled={disabled} />
+        <WidgetResult label="Sales counted each year" result={rupees(annualSales)}
+          explanation={<>
+            <p className="present-value-formula">{rupees(widget.value)} ÷ {widget.years} = {rupees(annualSales)}</p>
+            <p>At signing the bakery has received {rupees(advance)} and still owes all the bread. Cash in Years 2 and 3 is {rupees(cash[1])} each. Each year earns {rupees(annualSales)} in sales because the same share of the contract is delivered each year.</p>
+          </>}>
+          <PeriodComparison periodLabel="Period" recordedLabel="Sales" cashLabel="Cash received"
+            top={widget.value} recordedTone="reference" cashTone="primary" periods={cash.map((amount, index) => ({
+              label: `Year ${index + 1}`, recorded: annualSales, cash: amount,
+            }))} />
+        </WidgetResult>
+      </>;
+    }
+  }
+}
+
+function CostSpreader({ widget }: { widget: CostSpreaderWidget }) {
+  const { inputs, onChange, disabled } = useControls();
+  const years = Number(inputs.years);
+  const { annualCharge, paidOnPurchase } = spreadOvenCost(widget.cost, years);
+  const periods: Period[] = [
+    { label: "Buy", marks: [{ amount: paidOnPurchase, tone: "loss" }] },
+    ...Array.from({ length: years }, (_, index): Period => ({
+      label: String(index + 1),
+      marks: [{ amount: annualCharge, tone: "primary" }],
+    })),
+  ];
+
+  return (
+    <>
+      <ExactRange label="Full years of use" exactLabel="Life (years)" range={widget.years} value={years} format={(value) => `${value} years`}
+        onChange={(value) => onChange({ years: value })} disabled={disabled} />
+      <WidgetResult label="Charge per full year" result={rupees(annualCharge)}
+        explanation={<>
+          <p className="present-value-formula">{rupees(widget.cost)} ÷ {years} {Number.isInteger(annualCharge) ? "=" : "≈"} {rupees(annualCharge)}</p>
+          <p>The cash paid on purchase day stays at {rupees(widget.cost)}. With no value left at the end, more years of use spread that price into a smaller yearly depreciation charge. The full price is spread over the oven’s useful life.{!Number.isInteger(annualCharge * 100) && " The displayed yearly charge is rounded to the nearest paise."}</p>
+        </>}>
+        <figure className="accounting-period-figure">
+          <figcaption className="accounting-period-caption">Purchase day and full years of use</figcaption>
+          <PeriodPlot top={widget.cost} periods={periods} />
+          <dl className="accounting-rows">
+            <div data-tone="loss"><dt>Cash on purchase day</dt><dd>{rupees(paidOnPurchase)}</dd></div>
+            <div data-tone="primary"><dt>Depreciation each year for {years} years</dt><dd>{rupees(annualCharge)}</dd></div>
+          </dl>
+        </figure>
       </WidgetResult>
     </>
   );

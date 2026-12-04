@@ -299,6 +299,8 @@ Build the catalog in `@json-render/core` and register React components in `@json
 | `BalanceStack` | Takes an asset price and a loan range. Splits the price between borrowing and the bakery’s own funds. |
 | `EventSorter` | Takes events and their effects on the three statements. Displays each statement’s response to the selected event. |
 | `CafeSale` | Takes the invoice and payment ranges and a fixed ingredient cost. Shows the sale’s profit, unpaid amount and cash received. |
+| `PeriodBars` | Takes a sale, flour purchase, or delivery contract with one editable amount. Compares recorded sales or costs with cash across fixed periods, with a labelled data table. |
+| `CostSpreader` | Takes a purchase price and useful-life range. Shows the day-one cash outflow and one equal charge for each full year of use, assuming zero value at the end. |
 
 Example comparison spec for 10% versus 20%:
 

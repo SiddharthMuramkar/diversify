@@ -116,7 +116,7 @@ const content: readonly TopicContent[] = [
         id: 'when-a-sale-counts',
         slug: 'when-a-sale-counts',
         title: 'When does a sale count?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Tell when a sale counts, even if the customer pays on another day',

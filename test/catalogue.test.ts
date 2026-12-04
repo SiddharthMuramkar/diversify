@@ -159,16 +159,19 @@ test('the next Available Lesson skips previews and never points backwards', () =
   }
 });
 
-test('company accounts is Available and leads to present value on completion', () => {
-  const lesson = findLesson('numbers-and-stats', 'company-accounts');
-  assert.ok(lesson);
-  assert.equal(lesson.status, 'Available');
-  assert.equal(nextAvailableLesson(lesson)?.id, 'present-value');
+test('the first two accounting Lessons are Available and lead along the path', () => {
+  const accounts = findLesson('numbers-and-stats', 'company-accounts');
+  const sale = findLesson('numbers-and-stats', 'when-a-sale-counts');
+  assert.ok(accounts && sale);
+  assert.equal(accounts.status, 'Available');
+  assert.equal(sale.status, 'Available');
+  assert.equal(nextAvailableLesson(accounts)?.id, sale.id);
+  assert.equal(nextAvailableLesson(sale)?.id, 'present-value');
 });
 
 test('each Topic counts how many of its Lessons are Available', () => {
   assert.deepEqual(listTopics().map((entry) => [entry.title, availableLessonCount(entry)]), [
-    ['Numbers and stats', 1],
+    ['Numbers and stats', 2],
     ['Basics of finance', 1],
     ['Corporate finance and valuation', 0],
     ['Diversification', 0],
@@ -193,9 +196,10 @@ test('from every Lesson, the nearest Available Lesson is found', () => {
   });
 });
 
-test('both Available Lessons are their own nearest and the last Lesson leads to present value', () => {
+test('Available Lessons are their own nearest and the last Lesson leads to present value', () => {
   for (const [topicSlug, lessonSlug, expected] of [
     ['numbers-and-stats', 'company-accounts', 'company-accounts'],
+    ['numbers-and-stats', 'when-a-sale-counts', 'when-a-sale-counts'],
     ['basics-of-finance', 'present-value', 'present-value'],
     ['money-in-the-real-world', 'reading-financial-news', 'present-value'],
   ]) {
