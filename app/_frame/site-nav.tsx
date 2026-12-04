@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ClassMenuEntry } from "@/lib/class-menu";
+import ClassRow from "./class-row";
 import { ABOUT_HREF, CLASSES_HREF, navCurrent } from "@/lib/site-nav";
 
 const MENU_ID = "classes-menu";
@@ -85,10 +86,7 @@ export default function SiteNav({ classes }: { classes: ClassMenuEntry[] }) {
             <ul>
               {classes.map((entry) => (
                 <li key={entry.href}>
-                  <Link className="class-link" href={entry.href} aria-current={navCurrent(entry.href, pathname)} onClick={close}>
-                    <span className="class-link-title">{entry.title}</span>
-                    <span className="class-link-meta">Class {entry.number} · {entry.availability}</span>
-                  </Link>
+                  <ClassRow entry={entry} current={navCurrent(entry.href, pathname)} onClick={close} />
                 </li>
               ))}
             </ul>

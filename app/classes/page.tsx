@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { listClasses } from "@/lib/catalogue";
+import { catalogueAvailability } from "@/lib/class-menu";
 import ClassList from "../_classes/class-list";
 
 export const metadata: Metadata = {
@@ -9,8 +10,6 @@ export const metadata: Metadata = {
 
 export default function ClassesIndex() {
   const classes = listClasses();
-  const lessons = classes.flatMap((classEntry) => classEntry.lessons);
-  const available = lessons.filter((lesson) => lesson.status === "Available").length;
   return (
     <div className="page-shell page-content classes-index">
       <header className="page-intro">
@@ -18,7 +17,7 @@ export default function ClassesIndex() {
         <p className="prose">
           Diversify is one path through {classes.length} Classes. It starts with the numbers finance runs on and ends with how to spread money across investments. Take the Classes in order: each one uses what the one before it taught.
         </p>
-        <p className="page-intro-meta">{available} of {lessons.length} Lessons available across {classes.length} Classes</p>
+        <p className="page-intro-meta">{catalogueAvailability()}</p>
       </header>
       <ClassList />
     </div>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { findClass, findLesson } from '../lib/catalogue';
-import { classMenuEntries, lessonAvailability } from '../lib/class-menu';
+import { catalogueAvailability, classMenuEntries, lessonAvailability } from '../lib/class-menu';
 import { classHref, lessonHref, navCurrent } from '../lib/site-nav';
 
 test('the Classes menu lists all five Classes in order, each with its link and how many Lessons are Available', () => {
@@ -54,4 +54,8 @@ test('a Class says how many of its Lessons are Available in one fixed wording', 
   assert.ok(basics && diversification);
   assert.equal(lessonAvailability(basics), '1 of 6 Lessons available');
   assert.equal(lessonAvailability(diversification), '0 of 7 Lessons available');
+});
+
+test('the catalogue total is one sentence, counted from the catalogue', () => {
+  assert.equal(catalogueAvailability(), '1 of 32 Lessons available across 5 Classes');
 });

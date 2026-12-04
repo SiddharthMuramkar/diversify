@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { classMenuEntries } from "@/lib/class-menu";
+import ClassRow from "./_frame/class-row";
 import { CLASSES_HREF, HOME_HREF } from "@/lib/site-nav";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -22,10 +23,7 @@ export default function NotFound() {
         <ul>
           {classMenuEntries().map((entry) => (
             <li key={entry.href}>
-              <Link className="class-link" href={entry.href}>
-                <span className="class-link-title">{entry.title}</span>
-                <span className="class-link-meta">Class {entry.number} · {entry.availability}</span>
-              </Link>
+              <ClassRow entry={entry} />
             </li>
           ))}
         </ul>

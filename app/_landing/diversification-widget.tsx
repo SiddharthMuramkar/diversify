@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { ClassLink } from "@/lib/site-nav";
 import { formatCorrelation, formatPercent, portfolioVolatilityBps } from "@/lib/widget-maths";
-import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, SecondaryResult, type WidgetClassLink } from "./widget-parts";
+import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, SecondaryResult } from "./widget-parts";
 
 // Example assets: fixed, labelled volatilities, so the visitor moves only the two
 // inputs that carry the idea (WIDGETS.md §1.3, §5.13).
@@ -22,7 +23,7 @@ function linePoints(correlationHundredths: number) {
   return WEIGHTS.map((weight) => `${weight},${100 - (100 * volatility(weight, correlationHundredths)) / TOP_BPS}`).join(" ");
 }
 
-export default function DiversificationWidget({ classLink }: { classLink: WidgetClassLink }) {
+export default function DiversificationWidget({ classLink }: { classLink: ClassLink }) {
   const id = useId();
   const [weight, setWeight] = useState(START_WEIGHT);
   const [correlation, setCorrelation] = useState(START_CORRELATION);

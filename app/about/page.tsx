@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND_NAME, NOT_ADVICE_NOTE } from "@/lib/brand";
 import { findClass, listClasses } from "@/lib/catalogue";
-import { lessonAvailability } from "@/lib/class-menu";
+import { catalogueAvailability, lessonAvailability } from "@/lib/class-menu";
+import { lessonPosition } from "@/lib/class-pages";
+import { lessonGuideParts, lessonGuideStepNames } from "@/lib/lesson-guide";
 import { CLASSES_HREF, classHref, lessonHref } from "@/lib/site-nav";
 
 export const metadata: Metadata = {
@@ -10,14 +12,13 @@ export const metadata: Metadata = {
   description: `Why ${BRAND_NAME} exists, how a Lesson works, the principles behind it, and which Lessons are available today.`,
 };
 
-// The About page. The copy is written here; everything about the Classes
+// The About page. The copy is written here, apart from how a Lesson works,
+// which the landing page tells in the same words (`lib/lesson-guide.ts`); everything about the Classes
 // (their order, numbers, titles and Lesson statuses) is read from the Class
 // catalogue, so the roadmap changes when a Lesson's status does.
 export default function AboutPage() {
   const classes = listClasses();
-  const lessons = classes.flatMap((classEntry) => classEntry.lessons);
-  const availableLessons = lessons.filter((lesson) => lesson.status === "Available");
-  const firstAvailable = availableLessons[0];
+  const firstAvailable = classes.flatMap((classEntry) => classEntry.lessons).find((lesson) => lesson.status === "Available");
   const diversification = findClass("diversification");
   const lastClass = classes[classes.length - 1];
 
@@ -92,32 +93,24 @@ export default function AboutPage() {
             </p>
           </div>
           <ul className="about-cards">
-            <li className="about-card">
-              <h3>The Tutor explains</h3>
-              <p>
-                The Tutor is the written guide. It explains the idea in short steps, points to what is on screen,
-                and answers your questions about the Lesson.
-              </p>
-            </li>
-            <li className="about-card">
-              <h3>You move the Widget</h3>
-              <p>
-                A Widget is a small working model of the idea. You change an input, such as an interest rate, and
-                one key number answers at once.
-              </p>
-            </li>
+            {lessonGuideParts.map((part) => (
+              <li key={part.title} className="about-card">
+                <h3>{part.title}</h3>
+                <p>{part.text}</p>
+              </li>
+            ))}
           </ul>
           <div className="prose about-prose">
             <p>
-              Each Lesson moves through three steps: a goal, a worked example, then an experiment of your own. You
-              are not told that a higher rate makes future money worth less today. You move the rate and watch the
-              number fall.
+              Each Lesson moves through the same steps, in order: {lessonGuideStepNames()}.
+              You are not told that a higher rate makes future money worth less today. You move the rate and
+              watch the number fall, then a fresh case checks that the idea has landed.
             </p>
           </div>
           {firstAvailable ? (
             <p>
               <Link className="button" href={lessonHref(firstAvailable)}>
-                Open Class {firstAvailable.classNumber} · Lesson {firstAvailable.number}: {firstAvailable.title}
+                Open {lessonPosition(firstAvailable)}: {firstAvailable.title}
               </Link>
             </p>
           ) : null}
@@ -164,9 +157,7 @@ export default function AboutPage() {
               which means it is announced and being built.
             </p>
           </div>
-          <p className="about-roadmap-total">
-            Across all {classes.length} Classes: {availableLessons.length} of {lessons.length} Lessons available
-          </p>
+          <p className="about-roadmap-total">{catalogueAvailability()}</p>
           <ol className="about-roadmap">
             {classes.map((classEntry) => (
               <li key={classEntry.slug}>

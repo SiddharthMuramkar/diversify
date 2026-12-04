@@ -5,6 +5,7 @@ import '@fontsource-variable/newsreader/standard.css';
 import './globals.css';
 import SiteFooter from './_frame/site-footer';
 import SiteHeader from './_frame/site-header';
+import SkipLink, { MAIN_ID } from './_frame/skip-link';
 import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
 import { THEME_RESTORE_SCRIPT } from '@/lib/theme';
 
@@ -28,9 +29,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en-IN" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_RESTORE_SCRIPT }} /></head>
       <body>
-        <a className="skip-link" href="#main">Skip to content</a>
+        <SkipLink />
         <SiteHeader />
-        <main id="main">{children}</main>
+        {/* tabIndex: the skip link moves keyboard focus here. */}
+        <main id={MAIN_ID} tabIndex={-1}>{children}</main>
         <SiteFooter />
       </body>
     </html>

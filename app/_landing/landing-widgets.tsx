@@ -4,11 +4,11 @@ import BasisPointsWidget from "./basis-points-widget";
 import CompoundGrowthWidget from "./compound-growth-widget";
 import DiversificationWidget from "./diversification-widget";
 import PresentValueWidget from "./present-value-widget";
-import type { WidgetClassLink } from "./widget-parts";
+import type { ClassLink } from "@/lib/site-nav";
 
 // The Widget for each landing slot. Typed by slot id, so a slot without a Widget
 // fails the type check.
-const WIDGETS: Record<LandingWidgetId, ComponentType<{ classLink: WidgetClassLink }>> = {
+const WIDGETS: Record<LandingWidgetId, ComponentType<{ classLink: ClassLink }>> = {
   "present-value": PresentValueWidget,
   "compound-growth": CompoundGrowthWidget,
   "basis-points": BasisPointsWidget,
@@ -29,7 +29,7 @@ export default function LandingWidgets() {
         const Widget = WIDGETS[slot.id];
         return (
           <li key={slot.id} className="landing-widget-slot" data-widget={slot.id}>
-            <Widget classLink={{ number: slot.classNumber, title: slot.classTitle, href: slot.classHref }} />
+            <Widget classLink={slot.classLink} />
           </li>
         );
       })}

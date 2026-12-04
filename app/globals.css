@@ -165,7 +165,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   gap: .35rem;
   min-block-size: var(--target);
   min-inline-size: var(--target);
-  padding: 6px 14px;
+  padding: var(--space-8) var(--space-16);
   color: var(--text);
   background: transparent;
   border: 1px solid var(--line);
@@ -181,7 +181,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .button:hover:not(:disabled) { background: var(--raised); }
 .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .button.primary:hover:not(:disabled) { opacity: .9; background: var(--accent); }
-.button.quiet { border-color: transparent; padding-inline: 10px; }
+.button.quiet { border-color: transparent; padding-inline: var(--space-12); }
 .theme-to-dark, [data-theme="light"] .theme-to-light { display: none; }
 [data-theme="light"] .theme-to-dark { display: inline; }
 
@@ -207,7 +207,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   display: inline-flex;
   align-items: center;
   min-block-size: var(--target);
-  padding: 6px 16px;
+  padding: var(--space-8) var(--space-16);
   border-radius: var(--radius-control);
   background: var(--accent);
   color: var(--on-accent);
@@ -228,6 +228,10 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The skip link moves keyboard focus to <main>, so that the next Tab starts
+   in the content. <main> is not a control and shows no ring. */
+main:focus { outline: none; }
 
 .site-header {
   position: sticky;
@@ -257,9 +261,9 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-4);
   min-block-size: var(--target);
-  padding: 6px 12px;
+  padding: var(--space-8) var(--space-12);
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -282,7 +286,6 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   inset-inline: 12px;
   inset-block-end: 5px;
   block-size: 2px;
-  border-radius: 1px;
   background: var(--accent);
 }
 
@@ -391,7 +394,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   border-block-end: 1px solid var(--line);
 }
 
-.site-menu-bar h2 { font: 600 var(--text-wordmark) / 1 var(--font-serif), Georgia, serif; }
+.site-menu-bar h2 { font: 500 var(--text-wordmark) / 1 var(--font-serif), Georgia, serif; }
 .site-menu-nav { padding-block: var(--space-16); }
 .site-menu-nav > ul { display: grid; gap: var(--space-4); }
 .site-menu-nav ul ul { display: grid; gap: var(--space-4); margin-block: var(--space-4) var(--space-12); padding-inline-start: var(--space-12); border-inline-start: 1px solid var(--line); margin-inline-start: var(--space-12); }
@@ -551,7 +554,11 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 
 .about-roadmap-total { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
+/* The card is a size container: below 34rem of card every row puts its marks
+   under its title, and from 34rem every row keeps them on the right. One rule
+   for all five rows, so a long title never wraps a row on its own. */
 .about-roadmap {
+  container: roadmap / inline-size;
   display: grid;
   gap: var(--space-4);
   padding: var(--space-8);
@@ -562,9 +569,8 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 
 .about-roadmap-link {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   gap: var(--space-8) var(--space-24);
   min-block-size: var(--target);
   padding: var(--space-12) var(--space-16);
@@ -583,8 +589,14 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 /* One mark per Lesson, filled when the Lesson is Available. The count beside
    it says the same thing in words, so the marks are hidden from readers. */
 .about-roadmap-meter { display: flex; gap: var(--space-4); }
-.about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--muted); border-radius: 4px; }
+.about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--muted); border-radius: 2px; }
 .about-roadmap-meter [data-status="Available"] { background: var(--accent); border-color: var(--accent); }
+
+@container roadmap (min-width: 34rem) {
+  .about-roadmap-link { flex-direction: row; align-items: center; justify-content: space-between; }
+  .about-roadmap-name { flex: 1 1 0; min-inline-size: 0; }
+  .about-roadmap-status { flex: none; flex-wrap: nowrap; }
+}
 
 @media (min-width: 60em) {
   .about-section { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-48); }
@@ -598,9 +610,13 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
    fill its slot so takeaways line up when Widgets share a row. */
 .landing-widget > .widget { display: flex; flex-direction: column; block-size: 100%; }
 
+/* The eyebrow of every Widget, on the landing page and in a Lesson: its Class,
+   as a link. The link is 44px tall; the negative margins take the extra height
+   back, so the eyebrow sits where a line of caption text would. */
 .landing-widget-header { display: grid; justify-items: start; gap: var(--space-4); }
-.landing-widget-class {
-  display: inline-flex;
+.widget-class {
+  display: flex;
+  inline-size: fit-content;
   align-items: center;
   min-block-size: var(--target);
   margin-block: calc(-1 * var(--space-12)) calc(-1 * var(--space-4));
@@ -610,7 +626,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   text-decoration-color: var(--line);
   text-underline-offset: 3px;
 }
-.landing-widget-class:hover { color: var(--text); text-decoration-color: currentColor; }
+.widget-class:hover { color: var(--text); text-decoration-color: currentColor; }
 .landing-widget-header h3 { font: 500 clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem) / 1.2 var(--font-serif), Georgia, serif; }
 .landing-widget-description { max-inline-size: 62ch; color: var(--muted); font-size: var(--text-chat); line-height: 1.6; }
 
@@ -622,7 +638,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .landing-widget-input {
   inline-size: 100%;
   min-block-size: var(--target);
-  padding: 6px 11px;
+  padding: var(--space-8) var(--space-12);
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -674,10 +690,9 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 
 /* Present value: today against the payment, as two bars on a zero baseline,
    the same height as the compound-growth chart so a row of Widgets balances. */
-.pv-chart { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; }
-.pv-chart > figcaption { grid-column: 1 / -1; }
+.pv-plot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
 .pv-cell { display: flex; align-items: flex-end; justify-content: center; block-size: 9rem; padding-inline: var(--space-8); border-block-end: 1px solid var(--line); }
-.pv-bar { display: block; inline-size: min(100%, 8rem); background: var(--chart-2); border-radius: 3px 3px 0 0; transition: block-size 150ms ease-out; }
+.pv-bar { display: block; inline-size: min(100%, 8rem); background: var(--chart-2); border-radius: 3px 3px 0 0; }
 .pv-bar[data-series="main"] { background: var(--accent); }
 .pv-label { display: grid; justify-items: center; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; font-variant-numeric: tabular-nums; }
 .pv-label strong { color: var(--text); font-weight: 600; }
@@ -687,10 +702,11 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .growth-bar { flex: 1 1 0; min-inline-size: 2px; background: var(--chart-2); border-radius: 2px 2px 0 0; }
 .growth-bar[data-series="main"] { background: var(--accent); }
 
-/* Basis points: 100 squares make 1%. */
+/* Basis points: 100 squares make 1%. An empty square is outlined in --muted,
+   so all 100 can be counted in both themes. */
 .bps-figure { justify-items: start; }
 .bps-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; inline-size: 13.5rem; max-inline-size: 100%; aspect-ratio: 1; }
-.bps-square { border: 1px solid var(--line); border-radius: 2px; }
+.bps-square { border: 1px solid var(--muted); border-radius: 2px; }
 .bps-square[data-filled] { background: var(--accent); border-color: var(--accent); }
 
 /* Diversification: volatility of the mix against the share in asset A. The SVG
@@ -825,6 +841,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 /* The pages. */
 
 .page-intro { display: grid; gap: var(--space-16); justify-items: start; padding-block-end: var(--space-48); }
+.page-intro .prose { color: var(--muted); }
 .page-intro-meta { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
 /* Below the intro: a rule, then two parts that sit side by side from 60em,
@@ -938,7 +955,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .landing-jump a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-4);
   min-block-size: var(--target);
   color: var(--muted);
   font-size: var(--text-small);
@@ -1034,8 +1051,9 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 /* Motion on this page (DESIGN.md §7). Both parts are extras: without them
    the page is complete, and under reduced motion neither exists.
 
-   In-page links glide. <html> carries data-scroll-behavior="smooth", which
-   tells Next.js to keep moving from page to page instant.
+   In-page links glide when they are clicked. <html> carries
+   data-scroll-behavior="smooth", which tells Next.js to keep moving from page
+   to page instant. Scrolling that follows keyboard focus does not glide.
 
    Blocks rise 12px and fade in as they cross the bottom edge of the window.
    The animation is tied to the scroll position, not to a clock or a script,
@@ -1044,6 +1062,14 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
    returns to the middle of the page all see the content in place. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+
+  /* Only a pointer click on an in-page link glides. While the keyboard has
+     focus on something, the page jumps, so tabbing to a control below the
+     window does not animate the page on every press. */
+  html:has(:focus-visible) { scroll-behavior: auto; }
+
+  /* A live value may ease to its new size (DESIGN.md §7). */
+  .pv-bar { transition: block-size 150ms ease-out; }
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes landing-reveal {
@@ -1180,9 +1206,9 @@ body:has(main .lesson-workspace-page) :is(.site-header, .site-footer) > .page-sh
   min-block-size: 44px;
   min-inline-size: 44px;
   max-inline-size: 100%;
-  padding: 6px 11px;
+  padding: var(--space-8) var(--space-12);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--text);
   background: var(--bg);
 }
@@ -1262,7 +1288,7 @@ body:has(main .lesson-workspace-page) :is(.site-header, .site-footer) > .page-sh
 
 .split-controls button {
   min-block-size: var(--target);
-  padding: 6px var(--space-12);
+  padding: var(--space-8) var(--space-12);
   color: var(--muted);
   background: transparent;
   border: 0;
@@ -1297,7 +1323,7 @@ body:has(main .lesson-workspace-page) :is(.site-header, .site-footer) > .page-sh
 }
 
 .widget-header h3 { font: 500 1.65rem / 1.2 var(--font-serif), Georgia, serif; }
-.widget-header .eyebrow + h3 { margin-top: 4px; }
+.widget-header :is(.eyebrow, .widget-class) + h3 { margin-top: 4px; }
 .widget-header p:not(.eyebrow), .widget-footnote { color: var(--muted); font-size: var(--text-small); }
 .widget-header p:not(.eyebrow) { font-size: var(--text-chat); }
 .widget-header h3 + p { margin-top: 5px; }
@@ -1336,7 +1362,7 @@ body:has(main .lesson-workspace-page) :is(.site-header, .site-footer) > .page-sh
 .delta[data-direction="gain"] { color: var(--gain); }
 .delta[data-direction="loss"] { color: var(--loss); }
 .widget-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.widget-actions .button.quiet { padding-inline: 6px; color: var(--muted); }
+.widget-actions .button.quiet { padding-inline: var(--space-8); color: var(--muted); }
 
 .cash-timeline { display: grid; gap: 10px; }
 .timeline-chart { display: grid; gap: 10px; }

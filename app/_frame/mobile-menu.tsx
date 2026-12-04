@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { ClassMenuEntry } from "@/lib/class-menu";
 import { ABOUT_HREF, CLASSES_HREF, HOME_HREF, navCurrent } from "@/lib/site-nav";
+import ClassRow from "./class-row";
 import ThemeToggle from "./theme-toggle";
 
 const MENU_ID = "site-menu";
@@ -68,10 +69,7 @@ export default function MobileMenu({ classes, children }: { classes: ClassMenuEn
               <ul>
                 {classes.map((entry) => (
                   <li key={entry.href}>
-                    <Link className="class-link" href={entry.href} aria-current={navCurrent(entry.href, pathname)} onClick={close}>
-                      <span className="class-link-title">{entry.title}</span>
-                      <span className="class-link-meta">Class {entry.number} · {entry.availability}</span>
-                    </Link>
+                    <ClassRow entry={entry} current={navCurrent(entry.href, pathname)} onClick={close} />
                   </li>
                 ))}
               </ul>

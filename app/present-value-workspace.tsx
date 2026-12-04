@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
   BASELINE_RATE_BPS,
@@ -19,18 +19,12 @@ import {
   type CheckpointReason,
   type LessonStep,
 } from "../lib/lesson";
+import { lessonGuideSteps } from "../lib/lesson-guide";
+import type { LessonWorkspaceProps } from "../lib/lesson-workspaces";
 import { reportProgressSaving } from "./_frame/progress-saving";
 import SplitWorkspace from "./split-workspace";
 import { useLessonProgress } from "./use-lesson-progress";
 import LessonWidgets, { comparisonSchema, type Comparison } from "./widgets";
-
-const phaseLabels: Record<LessonStep, string> = {
-  objective: "Goal",
-  "worked-example": "Example",
-  experiment: "Experiment",
-  checkpoint: "Checkpoint",
-  review: "Review",
-};
 
 const tutorEvent = z.discriminatedUnion("type", [
   z.object({ questionId: z.string(), type: z.literal("text"), text: z.string() }),
@@ -56,21 +50,10 @@ function measureAfterPaint(name: string, start: number) {
   requestAnimationFrame(() => requestAnimationFrame(() => performance.measure(name, { start })));
 }
 
-// What the Lesson page hands every Lesson workspace.
-export type LessonWorkspaceProps = {
-  authenticated: boolean;
-  authEnabled: boolean;
-  signInPath: string;
-  // The top of the Tutor pane: the "Class N · Lesson M" line and the Lesson
-  // title, as the page's h1 with the id "lesson-title". The page renders it
-  // from the Class catalogue, so the catalogue's copy stays on the server.
-  heading: ReactNode;
-};
-
 // The present-value Lesson: its Tutor pane, its Widgets and its saved
 // progress. It is wired to this one Lesson. The Lesson page picks it by
 // Lesson id.
-export default function LessonWorkspace({ authenticated, authEnabled, signInPath, heading }: LessonWorkspaceProps) {
+export default function PresentValueWorkspace({ authenticated, authEnabled, signInPath, heading, classLink }: LessonWorkspaceProps) {
   const lesson = useLessonProgress(authenticated);
   const { progress, status } = lesson;
   const [selectedComparison, setSelectedComparison] = useState<string | null>(null);
@@ -180,7 +163,7 @@ export default function LessonWorkspace({ authenticated, authEnabled, signInPath
 
       if (!finished) throw new Error("Tutor stream interrupted.");
     } catch {
-      updateTurn(id, (turn) => ({ ...turn, error: "The tutor was interrupted. Send your question again to retry." }));
+      updateTurn(id, (turn) => ({ ...turn, error: "The Tutor was interrupted. Send your question again to retry." }));
       setQuestion((current) => current || text);
     } finally {
       questionInFlight.current = false;
@@ -206,13 +189,14 @@ export default function LessonWorkspace({ authenticated, authEnabled, signInPath
           <header className="lesson-panel-header">
             {heading}
             <ol className="phase-list" aria-label="Lesson steps">
-              {lessonSteps.filter((step) => step !== "review").map((step) => {
+              {/* Named in the words the landing page and the About page use. */}
+              {lessonGuideSteps.map(({ id: step, name }) => {
                 const index = lessonSteps.indexOf(step);
                 const isCurrent = progress.step === step || (progress.completed && step === "checkpoint");
                 return (
                   <li key={step}>
                     <span className="phase-item" data-complete={index < lessonSteps.indexOf(progress.step)} data-current={isCurrent} aria-current={isCurrent ? "step" : undefined}>
-                      {phaseLabels[step]}
+                      {name}
                     </span>
                   </li>
                 );
@@ -240,7 +224,7 @@ export default function LessonWorkspace({ authenticated, authEnabled, signInPath
               <div className="chat-turn" key={turn.id}>
                 <p className="chat-user">{turn.question}</p>
                 <div className="chat-tutor">
-                  <p className="eyebrow">{turn.fallback ? "From the lesson" : "Tutor"}</p>
+                  <p className="eyebrow">{turn.fallback ? "From the Lesson" : "Tutor"}</p>
                   {turn.text && <p className="tutor-copy">{turn.text}</p>}
                   {!turn.finished && !turn.text && !turn.error && <p className="tutor-copy">Thinking…</p>}
                   {turn.error && <p className="tutor-notice" role="status">{turn.error}</p>}
@@ -262,7 +246,7 @@ export default function LessonWorkspace({ authenticated, authEnabled, signInPath
 
           {canAsk ? (
             <form className="composer" onSubmit={ask}>
-              <label className="field-label" htmlFor="question">Ask about this lesson</label>
+              <label className="field-label" htmlFor="question">Ask about this Lesson</label>
               <div className="form-row">
                 <input id="question" className="text-input" name="question" value={question} maxLength={600} onChange={(event) => setQuestion(event.currentTarget.value)} placeholder="Where did the money go?" />
                 <button className="button primary" type="submit" disabled={!question.trim() || streaming || status === "loading"}>Send</button>
@@ -271,13 +255,14 @@ export default function LessonWorkspace({ authenticated, authEnabled, signInPath
             </form>
           ) : (
             <div className="composer">
-              <a className="button" href={signInPath}>Sign in to ask the tutor</a>
+              <a className="button" href={signInPath}>Sign in to ask the Tutor</a>
             </div>
           )}
         </section>
       )}
     >
       <LessonWidgets
+        classLink={classLink}
         rateBps={progress.rateBps}
         changeRate={(rateBps) => {
           if (rateBps === lesson.getProgress().rateBps) return;
@@ -320,7 +305,7 @@ function AuthoredStep({ lesson, advance }: { lesson: ReturnType<typeof useLesson
       return (
         <>
           <h2>Change the rate</h2>
-          <p className="lesson-copy">Move the discount rate from {baseline} to 20%. Which amount changes, the value today or the payment next year? Ask the tutor if the difference feels strange.</p>
+          <p className="lesson-copy">Move the discount rate from {baseline} to 20%. Which amount changes, the value today or the payment next year? Ask the Tutor if the difference feels strange.</p>
           <button className="button" type="button" disabled={unavailable} onClick={() => advance("checkpoint")}>Try a fresh example</button>
         </>
       );

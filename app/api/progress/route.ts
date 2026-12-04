@@ -20,12 +20,12 @@ export async function PUT(request: Request) {
   const viewer = await getViewer();
   if (!viewer) return json({ error: 'Sign in to save progress.' }, 401);
   const update = await readJson(request, writeSchema);
-  if (!update) return json({ error: 'Invalid lesson progress.' }, 400);
+  if (!update) return json({ error: 'Invalid Lesson progress.' }, 400);
 
   try {
     const progress = await saveProgress({ userId: viewer.id, ...update });
     if (progress) return json({ progress });
-    return json({ progress: await getProgress(viewer.id), error: 'This lesson has a newer saved state.' }, 409);
+    return json({ progress: await getProgress(viewer.id), error: 'This Lesson has a newer saved state.' }, 409);
   } catch {
     return json({ error: 'Saved progress is temporarily unavailable.' }, 503);
   }
