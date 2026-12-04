@@ -278,6 +278,19 @@ All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover:
 - Right (below on small screens): "Or go straight to a Class" (`h3`) over the five Classes in one card, each row as in the Classes menu.
 - No illustration.
 
+### 5.14 About page
+- At `/about`, title "About · Diversify", in a reading-width `page-shell page-content`. It is one `<article>`: a header, then five sections in this order: why Diversify exists (with "Why the path ends at diversification" as an `h3` inside it), how a Lesson works, principles, roadmap, what Diversify is not.
+- **Header:** "About Diversify" (`display`) over one `prose` sentence in `--muted`.
+- **Section:** a 1px `--line` rule above, `--space-48` of padding above and below, a plain `h2`, then the content with `--space-24` between its blocks. From `60em` the heading sits in a left column (4 of 12) and the content in the right (8 of 12), so a wide page is not one thin column. Below that they stack. No band backgrounds and no illustration.
+- **Running text** is Newsreader `prose` within `--measure`, `--space-16` between paragraphs. A link inside it is `--text` with a 1px underline.
+- **Pair of cards** (the Tutor and the Widget): §5.4 cards with an `h3` and `body` text in `--muted`, side by side when each can be 15rem wide, stacked otherwise.
+- **Principles:** a list, not cards. Each is an `h3` over one `prose` paragraph, with a 1px `--line` rule between items.
+- **Roadmap:** one `--surface` card holding an ordered list of the five Classes. Each row is a single link to the Class page, at least 44px tall, `--raised` on hover. Left: "Class N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (4px corners, 1px `--muted` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. On a narrow row the right part wraps under the left. A line above the card gives the total. Under the card sits the page's one primary button, "Browse the Classes".
+- Everything in the roadmap is read from the Class catalogue (`lib/catalogue.ts`). A Class has no status word of its own: its count is its status.
+- **Not investment advice:** the sentence from `lib/brand.ts`, the same one as the footer (§5.12), set in Newsreader `h3` inside a `--surface` card, followed by `prose`.
+- A secondary button opens the first Available Lesson and names it: "Open Class 2 · Lesson 1: What is future money worth today?".
+- Copy rules: §8, plus short sentences, concrete claims, and no marketing voice.
+
 ---
 
 ## 6. Widgets and illustrations

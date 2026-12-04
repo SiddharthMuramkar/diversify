@@ -498,6 +498,98 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   .not-found { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; column-gap: var(--space-56); }
 }
 
+/* ---- About page (ticket #7, DESIGN.md §5.14) ---- */
+.about-header { display: grid; gap: var(--space-16); padding-block-end: var(--space-48); }
+.about-header .prose { color: var(--muted); }
+
+/* One row per section: its heading, then its content. From 60em they sit
+   side by side, so a wide page is not one thin column. */
+.about-section {
+  display: grid;
+  gap: var(--space-24);
+  padding-block: var(--space-48);
+  border-block-start: 1px solid var(--line);
+}
+
+.about-section:last-child { padding-block-end: var(--space-24); }
+.about-body { display: grid; gap: var(--space-24); min-inline-size: 0; justify-items: start; }
+.about-body > * { min-inline-size: 0; }
+.about-body > :is(ul, ol, .about-note) { justify-self: stretch; }
+.about-body > h3 { margin-block-start: var(--space-16); }
+.about-prose { display: grid; gap: var(--space-16); }
+.about-prose a { color: var(--text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.about-prose a:hover { text-decoration-thickness: 2px; }
+.about :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+
+.about-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-16); }
+
+.about-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.about-card p { color: var(--muted); }
+
+.about-principles { display: grid; }
+.about-principles li { display: grid; gap: var(--space-8); padding-block: var(--space-24); border-block-start: 1px solid var(--line); }
+.about-principles li:first-child { padding-block-start: 0; border-block-start: 0; }
+.about-principles li:last-child { padding-block-end: 0; }
+
+.about-note {
+  padding: var(--space-24);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  font: 500 var(--text-h3) / 1.4 var(--font-serif), Georgia, serif;
+  text-wrap: pretty;
+}
+
+.about-roadmap-total { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+
+.about-roadmap {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.about-roadmap-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-24);
+  min-block-size: var(--target);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.about-roadmap-link:hover { background: var(--raised); }
+.about-roadmap-name { display: grid; gap: 2px; }
+.about-roadmap-number, .about-roadmap-count { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.about-roadmap-link:hover :is(.about-roadmap-number, .about-roadmap-count) { color: var(--text); }
+.about-roadmap-title { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
+.about-roadmap-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+
+/* One mark per Lesson, filled when the Lesson is Available. The count beside
+   it says the same thing in words, so the marks are hidden from readers. */
+.about-roadmap-meter { display: flex; gap: var(--space-4); }
+.about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--muted); border-radius: 4px; }
+.about-roadmap-meter [data-status="Available"] { background: var(--accent); border-color: var(--accent); }
+
+@media (min-width: 60em) {
+  .about-section { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-48); }
+}
+
 /* Motion is optional everywhere. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
