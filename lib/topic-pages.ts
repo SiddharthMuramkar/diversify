@@ -5,7 +5,7 @@ import { TOPICS_HREF, topicHref, lessonHref } from './site-nav';
 // from the Topic catalogue, so client components can use it without pulling
 // the catalogue's copy into the browser.
 
-// Where a Lesson sits on the path: "Topic 2 · Lesson 1".
+// Where a Lesson sits on the path: "Topic 2 · Lesson 2".
 export function lessonPosition(lesson: Pick<LessonEntry, 'topicNumber' | 'number'>) {
   return `Topic ${lesson.topicNumber} · Lesson ${lesson.number}`;
 }

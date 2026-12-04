@@ -27,7 +27,7 @@ export default function AboutPage() {
       <header className="about-header">
         <h1>About {BRAND_NAME}</h1>
         <p className="prose">
-          {BRAND_NAME} teaches finance one step at a time, from what a percentage means to how a spread of
+          {BRAND_NAME} teaches finance one step at a time, from reading a company’s accounts to seeing how a spread of
           investments lowers risk. You learn by moving the numbers yourself.
         </p>
       </header>
@@ -46,9 +46,8 @@ export default function AboutPage() {
               already know the words. Tips tell you what to do and skip the reason.
             </p>
             <p>
-              {BRAND_NAME} sits between the two. It starts with the numbers everyone needs, such as percentages and
-              averages, and adds one idea at a time. It assumes nothing, and it shows the reason behind every
-              result.
+              {BRAND_NAME} sits between the two. It starts with what a company owns, what it owes and what it earns.
+              It adds one idea at a time and shows the reason behind every result.
             </p>
           </div>
 

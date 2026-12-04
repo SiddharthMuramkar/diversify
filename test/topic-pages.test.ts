@@ -4,7 +4,7 @@ import { findTopic, findLesson } from '../lib/catalogue';
 import { topicTrail, topicsTrail, lessonPosition, lessonTrail } from '../lib/topic-pages';
 
 test('a Lesson’s position reads "Topic N · Lesson M", from its place in the catalogue', () => {
-  assert.equal(lessonPosition(findLesson('basics-of-finance', 'present-value')!), 'Topic 2 · Lesson 1');
+  assert.equal(lessonPosition(findLesson('basics-of-finance', 'present-value')!), 'Topic 2 · Lesson 2');
   assert.equal(lessonPosition(findLesson('money-in-the-real-world', 'reading-financial-news')!), 'Topic 5 · Lesson 6');
   assert.equal(findTopic('diversification')!.lessons.map(lessonPosition).at(-1), 'Topic 4 · Lesson 7');
 });

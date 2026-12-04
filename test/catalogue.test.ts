@@ -16,22 +16,66 @@ test('the catalogue lists the five Topics in the agreed order', () => {
   ]);
 });
 
-test('"What is future money worth today?" is Topic 2 · Lesson 1, with id present-value and status Available', () => {
+test('"What is future money worth today?" is Topic 2 · Lesson 2, with id present-value and status Available', () => {
   const lesson = findLesson('basics-of-finance', 'present-value');
   assert.ok(lesson);
   assert.deepEqual(
     [lesson.title, lesson.id, lesson.status, lesson.topicNumber, lesson.number],
-    ['What is future money worth today?', 'present-value', 'Available', 2, 1],
+    ['What is future money worth today?', 'present-value', 'Available', 2, 2],
   );
 });
 
 test('each Topic holds its agreed number of Lessons', () => {
   assert.deepEqual(listTopics().map(({ title, lessons }) => [title, lessons.length]), [
-    ['Numbers and stats', 6],
-    ['Basics of finance', 6],
+    ['Numbers and stats', 15],
+    ['Basics of finance', 5],
     ['Corporate finance and valuation', 7],
     ['Diversification', 7],
     ['Money in the real world', 6],
+  ]);
+});
+
+test('Topic 1 starts with eleven accounting Lesson previews before the four statistics Lessons', () => {
+  const topic = findTopic('numbers-and-stats');
+  assert.ok(topic);
+  assert.deepEqual(topic.lessons.map(({ slug }) => slug), [
+    'company-accounts',
+    'when-a-sale-counts',
+    'reading-profit',
+    'what-a-company-owns',
+    'what-a-company-owes',
+    'profit-and-cash',
+    'where-cash-goes',
+    'margins',
+    'return-on-capital',
+    'carrying-debt',
+    'misleading-numbers',
+    'probability',
+    'averages',
+    'spread-of-outcomes',
+    'correlation',
+  ]);
+  for (const { slug, status, keyIdeas } of topic.lessons.slice(0, 11)) {
+    assert.equal(status, 'In progress', slug);
+    assert.equal(keyIdeas.length, 4, slug);
+    for (const idea of keyIdeas) assert.match(idea, /₹\d/, slug);
+  }
+});
+
+test('the catalogue gives a time estimate to the accounting Lessons and present value only', () => {
+  assert.deepEqual(allLessons().filter(({ minutes }) => minutes !== undefined).map(({ slug, minutes }) => [slug, minutes]), [
+    ['company-accounts', 25],
+    ['when-a-sale-counts', 30],
+    ['reading-profit', 30],
+    ['what-a-company-owns', 30],
+    ['what-a-company-owes', 30],
+    ['profit-and-cash', 30],
+    ['where-cash-goes', 25],
+    ['margins', 25],
+    ['return-on-capital', 30],
+    ['carrying-debt', 30],
+    ['misleading-numbers', 30],
+    ['present-value', 10],
   ]);
 });
 
@@ -50,12 +94,12 @@ test('Topic slugs and Lesson slugs are unique', () => {
   const topicSlugs = listTopics().map(({ slug }) => slug);
   const lessonSlugs = allLessons().map(({ slug }) => slug);
   assert.equal(new Set(topicSlugs).size, 5);
-  assert.equal(new Set(lessonSlugs).size, 32);
+  assert.equal(new Set(lessonSlugs).size, 40);
 });
 
 test('every Lesson belongs to exactly one Topic', () => {
   const ids = allLessons().map(({ id }) => id);
-  assert.equal(new Set(ids).size, 32);
+  assert.equal(new Set(ids).size, 40);
   for (const { slug, title, lessons } of listTopics()) {
     for (const lesson of lessons) {
       assert.deepEqual([lesson.topicSlug, lesson.topicTitle], [slug, title]);
@@ -93,17 +137,17 @@ test('previous and next walk the whole path, crossing from one Topic into the ne
     const { previous, next } = previousAndNext(lesson);
     return [previous?.slug, next?.slug];
   };
-  assert.deepEqual(slugsAround('basics-of-finance', 'bonds'), ['risk-and-return', 'profit-and-cash']);
-  assert.deepEqual(slugsAround('numbers-and-stats', 'correlation'), ['spread-of-outcomes', 'present-value']);
-  assert.deepEqual(slugsAround('basics-of-finance', 'present-value'), ['correlation', 'many-payments']);
+  assert.deepEqual(slugsAround('basics-of-finance', 'bonds'), ['risk-and-return', 'project-decisions']);
+  assert.deepEqual(slugsAround('numbers-and-stats', 'correlation'), ['spread-of-outcomes', 'compound-growth']);
+  assert.deepEqual(slugsAround('basics-of-finance', 'present-value'), ['compound-growth', 'many-payments']);
   assert.deepEqual(slugsAround('money-in-the-real-world', 'basis-points'), ['building-a-mix', 'where-money-comes-from']);
 });
 
 test('the first Lesson has no previous Lesson and the last Lesson has no next Lesson', () => {
-  const first = findLesson('numbers-and-stats', 'percentages');
+  const first = findLesson('numbers-and-stats', 'company-accounts');
   const last = findLesson('money-in-the-real-world', 'reading-financial-news');
   assert.ok(first && last);
-  assert.deepEqual(previousAndNext(first), { previous: undefined, next: findLesson('numbers-and-stats', 'compound-growth') });
+  assert.deepEqual(previousAndNext(first), { previous: undefined, next: findLesson('numbers-and-stats', 'when-a-sale-counts') });
   assert.deepEqual(previousAndNext(last), { previous: findLesson('money-in-the-real-world', 'corporate-governance'), next: undefined });
 });
 
@@ -143,9 +187,9 @@ test('from every Lesson, the nearest Available Lesson is found', () => {
   });
 });
 
-test('the first, the last and the Available Lesson itself all lead to Topic 2 · Lesson 1', () => {
+test('the first, the last and the Available Lesson itself all lead to Topic 2 · Lesson 2', () => {
   for (const [topicSlug, lessonSlug] of [
-    ['numbers-and-stats', 'percentages'],
+    ['numbers-and-stats', 'company-accounts'],
     ['basics-of-finance', 'present-value'],
     ['money-in-the-real-world', 'reading-financial-news'],
   ]) {
