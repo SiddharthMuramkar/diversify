@@ -57,9 +57,7 @@ export function gradeCheckpoint(direction: CheckpointDirection, reason: Checkpoi
   return { passed, hint };
 }
 
-export function presentValuePaise(futurePaise: number, rateBps: number) {
-  return Math.round((futurePaise * 10_000) / (10_000 + rateBps));
-}
+export { presentValuePaise } from './widget-maths';
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const inrPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });

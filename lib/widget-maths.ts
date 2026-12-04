@@ -1,0 +1,83 @@
+// Maths and number formats for the Widgets. This module imports nothing, so a client
+// Widget can use it without pulling the catalogue or zod into the browser bundle.
+// Results keep full precision; only the format functions round.
+
+// signDisplay 'negative' keeps an amount that rounds to zero from showing as "−₹0".
+const rupees0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0, signDisplay: 'negative' });
+const percentFormats = new Map<number, Intl.NumberFormat>();
+const correlation1 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// The value today of a payment due in one year. Lives here so the Widgets can use it
+// without zod; `lib/lesson.ts` re-exports it for the Lesson.
+export function presentValuePaise(futurePaise: number, rateBps: number) {
+  return Math.round((futurePaise * 10_000) / (10_000 + rateBps));
+}
+
+// A sum invested today, grown at an annual rate (in basis points) compounded once a year.
+export function compoundGrowth(principalRupees: number, rateBps: number, years: number) {
+  return principalRupees * ((10_000 + rateBps) / 10_000) ** years;
+}
+
+// The part of compound growth that is growth on earlier growth: the compound amount less
+// the principal and simple yearly growth. Both terms are written so that after one year,
+// or at 0%, they are the same double and the result is exactly 0.
+export function growthOnGrowth(principalRupees: number, rateBps: number, years: number) {
+  return principalRupees * (((10_000 + rateBps) / 10_000) ** years - (10_000 + rateBps * years) / 10_000);
+}
+
+// One basis point is a hundredth of a percent: 25 bps = 0.25%.
+export function bpsToPercent(bps: number) {
+  return bps / 100;
+}
+
+// Rounds to whole basis points, which also removes float noise (0.29 * 100 is 28.999…).
+export function percentToBps(percent: number) {
+  return Math.round(percent * 100);
+}
+
+// Interest for one year on a whole loan at a rate given in basis points. Used for the
+// extra interest a rate change costs: 25 bps on ₹50,00,000 is ₹12,500 a year.
+export function interestForBps(principalRupees: number, bps: number) {
+  return (principalRupees * bps) / 10_000;
+}
+
+export type TwoAssetMix = {
+  weightAPercent: number; // whole percent in the first asset, 0 to 100; the rest is in the second
+  volABps: number; // yearly volatility of each asset, in whole basis points
+  volBBps: number;
+  correlationHundredths: number; // −100 to 100, so 0.3 is 30
+};
+
+// Volatility of a two-asset portfolio, in basis points:
+// sqrt(wA²σA² + wB²σB² + 2 wA wB ρ σA σB).
+// The sum is done in whole units and divided once at the end. Every product stays below
+// 2^53, so it is exact, and at correlation −1 it equals 100(wAσA − wBσB)² ≥ 0. In fractions,
+// float error can make that variance slightly negative and the square root NaN.
+export function portfolioVolatilityBps({ weightAPercent, volABps, volBBps, correlationHundredths }: TwoAssetMix) {
+  const weightBPercent = 100 - weightAPercent;
+  const a = weightAPercent * volABps;
+  const b = weightBPercent * volBBps;
+  const variance = 100 * (a * a + b * b) + 2 * correlationHundredths * a * b;
+  // variance is in units of (1% × 1 bp)² × 100, so its root is the answer × 1,000.
+  return Math.sqrt(Math.max(0, variance)) / 1000;
+}
+
+// Whole rupees with Indian grouping (₹2,15,892) and a true minus sign (−₹75).
+export function formatRupees0(rupees: number) {
+  return rupees0.format(rupees).replace('-', '−');
+}
+
+// A rate in basis points as a percent with a fixed number of decimals: 25 bps → "0.25%".
+export function formatPercent(bps: number, fractionDigits: number) {
+  let format = percentFormats.get(fractionDigits);
+  if (!format) {
+    format = new Intl.NumberFormat('en-IN', { style: 'percent', minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits });
+    percentFormats.set(fractionDigits, format);
+  }
+  return format.format(bps / 10_000).replace('-', '−');
+}
+
+// A correlation given in hundredths, to one decimal with a true minus sign: −50 → "−0.5".
+export function formatCorrelation(hundredths: number) {
+  return correlation1.format(hundredths / 100).replace('-', '−');
+}

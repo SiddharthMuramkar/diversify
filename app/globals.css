@@ -590,6 +590,135 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   .about-section { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-48); }
 }
 
+/* ---- Landing Widgets (ticket #10, WIDGETS.md §2 to §5 and §14) ----
+
+   A landing Widget sits in the shared Widget shell (app/widget-shell.tsx):
+   .widget-shell is the size container `widget`, and .widget draws the card and
+   its padding. These rules only add the landing Widget's parts, and let the card
+   fill its slot so takeaways line up when Widgets share a row. */
+.landing-widget > .widget { display: flex; flex-direction: column; block-size: 100%; }
+
+.landing-widget-header { display: grid; justify-items: start; gap: var(--space-4); }
+.landing-widget-class {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  margin-block: calc(-1 * var(--space-12)) calc(-1 * var(--space-4));
+  color: var(--muted);
+  font-size: var(--text-caption);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.landing-widget-class:hover { color: var(--text); text-decoration-color: currentColor; }
+.landing-widget-header h3 { font: 500 clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem) / 1.2 var(--font-serif), Georgia, serif; }
+.landing-widget-description { max-inline-size: 62ch; color: var(--muted); font-size: var(--text-chat); line-height: 1.6; }
+
+.landing-widget-controls { display: grid; gap: var(--space-8) 20px; }
+.landing-widget-field { display: grid; align-content: end; gap: 2px; min-inline-size: 0; }
+.landing-widget-label { display: flex; justify-content: space-between; gap: var(--space-8); font-size: var(--text-small); line-height: 1.57; }
+.landing-widget-value { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.landing-widget-field input[type="range"] { display: block; inline-size: 100%; min-block-size: var(--target); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.landing-widget-input {
+  inline-size: 100%;
+  min-block-size: var(--target);
+  padding: 6px 11px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-variant-numeric: tabular-nums;
+}
+.landing-widget-input[aria-invalid] { border-color: var(--muted); }
+.landing-widget-error { grid-column: 1 / -1; color: var(--muted); font-size: var(--text-caption); }
+
+@supports not (accent-color: white) {
+  .landing-widget-field input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+  .landing-widget-field input[type="range"]::-webkit-slider-runnable-track { block-size: 6px; background: var(--chart-2); border-radius: 4px; }
+  .landing-widget-field input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; block-size: 20px; inline-size: 20px; margin-block-start: -7px; border-radius: 50%; background: var(--accent); }
+}
+
+.landing-widget-result {
+  display: grid;
+  gap: var(--space-16);
+  padding: 16px 20px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.landing-widget-primary, .landing-widget-secondary { display: grid; align-content: end; gap: 2px; min-inline-size: 0; }
+.landing-widget-secondary { padding-block-start: var(--space-16); border-block-start: 1px solid var(--line); }
+.landing-widget-result-label, .landing-widget-note { color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
+.landing-widget-key {
+  display: block;
+  color: var(--accent);
+  font: 600 clamp(2.25rem, 1.9rem + 2cqi, 2.75rem) / 1.15 var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.landing-widget-secondary-value { font: 600 1.5rem / 1.2 var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+.landing-widget-figure { display: grid; gap: var(--space-8); min-inline-size: 0; }
+.landing-widget-chart-head, .landing-widget-axis, .landing-widget-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: 1.54;
+  font-variant-numeric: tabular-nums;
+}
+.landing-widget-caption { color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
+.landing-widget-takeaway { margin-block-start: auto; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
+
+/* Present value: today against the payment, as two bars on a zero baseline,
+   the same height as the compound-growth chart so a row of Widgets balances. */
+.pv-chart { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; }
+.pv-chart > figcaption { grid-column: 1 / -1; }
+.pv-cell { display: flex; align-items: flex-end; justify-content: center; block-size: 9rem; padding-inline: var(--space-8); border-block-end: 1px solid var(--line); }
+.pv-bar { display: block; inline-size: min(100%, 8rem); background: var(--chart-2); border-radius: 3px 3px 0 0; transition: block-size 150ms ease-out; }
+.pv-bar[data-series="main"] { background: var(--accent); }
+.pv-label { display: grid; justify-items: center; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; font-variant-numeric: tabular-nums; }
+.pv-label strong { color: var(--text); font-weight: 600; }
+
+/* Compound growth: one bar per year, the last in the accent. */
+.growth-bars { display: flex; align-items: flex-end; gap: 3px; block-size: 9rem; border-block-end: 1px solid var(--line); }
+.growth-bar { flex: 1 1 0; min-inline-size: 2px; background: var(--chart-2); border-radius: 2px 2px 0 0; }
+.growth-bar[data-series="main"] { background: var(--accent); }
+
+/* Basis points: 100 squares make 1%. */
+.bps-figure { justify-items: start; }
+.bps-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; inline-size: 13.5rem; max-inline-size: 100%; aspect-ratio: 1; }
+.bps-square { border: 1px solid var(--line); border-radius: 2px; }
+.bps-square[data-filled] { background: var(--accent); border-color: var(--accent); }
+
+/* Diversification: volatility of the mix against the share in asset A. The SVG
+   stretches to the plot; the marker and labels are HTML so they never scale. */
+.landing-widget-legend { justify-content: flex-start; }
+.landing-widget-legend > span { display: inline-flex; align-items: center; gap: var(--space-8); }
+.mix-swatch { display: inline-block; inline-size: 1.25rem; border-block-start: 2px solid var(--accent); }
+.mix-swatch[data-series="compare"] { border-block-start: 2px dashed var(--muted); }
+.mix-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 9rem auto; column-gap: var(--space-8); }
+.mix-y { position: relative; min-inline-size: 2.25rem; color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.mix-y span { position: absolute; inset-inline-end: 0; translate: 0 -50%; line-height: 1; }
+.mix-plot { position: relative; border-block-end: 1px solid var(--line); }
+.mix-plot svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.mix-line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mix-line[data-series="main"] { stroke: var(--accent); }
+.mix-line[data-series="compare"] { stroke: var(--muted); stroke-dasharray: 5 4; }
+.mix-guide { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }
+.mix-marker { position: absolute; inline-size: 10px; block-size: 10px; translate: -50% -50%; background: var(--accent); border-radius: 50%; }
+.mix-x { grid-column: 2; padding-block-start: var(--space-4); }
+
+@container widget (min-width: 600px) {
+  .landing-widget-controls { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .landing-widget-controls.bps-controls { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) 11rem; }
+  .landing-widget-result:has(.landing-widget-secondary) { grid-template-columns: minmax(0, 1fr) 13rem; align-items: end; }
+  .landing-widget-secondary { padding-block-start: 0; padding-inline-start: 20px; border-block-start: 0; border-inline-start: 1px solid var(--line); }
+  .bps-figure { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--space-24); }
+}
+
 /* ---- Classes index, Class page, Lesson page (ticket #6, DESIGN.md §5.15) ---- */
 
 /* Shared pieces: breadcrumbs, Lesson status tag, "Class N · Lesson M" line,
@@ -836,28 +965,6 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
    itself out by the slot's width, not the window's. */
 .landing-widgets { display: grid; gap: var(--space-16); }
 .landing-widget-slot { display: grid; min-inline-size: 0; container: landing-widget / inline-size; }
-
-/* What a slot shows before its Widget exists: the idea, one sentence and the
-   Class that teaches it. The link's hit area covers the card. */
-.landing-slot-card {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: var(--space-8);
-  padding: var(--space-24);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.landing-slot-teaser { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
-.landing-slot-more { margin-block-start: var(--space-8); font-size: var(--text-small); font-weight: 500; }
-.landing-slot-link { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.landing-slot-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
-.landing-slot-link:focus-visible { outline: none; }
-.landing-slot-card:has(.landing-slot-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.landing-slot-card:has(.landing-slot-link:hover) { border-color: var(--muted); }
-.landing-slot-card:has(.landing-slot-link:hover) .landing-slot-link { text-decoration-thickness: 2px; }
 
 /* How a Lesson works: one card in two halves with a rule between them, as
    the two panes of a Lesson sit, then the Lesson's steps in order. */
