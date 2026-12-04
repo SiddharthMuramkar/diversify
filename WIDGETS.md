@@ -329,3 +329,27 @@ Extend the catalog with a reviewed component when a lesson needs a new interacti
 - [ ] Looks right in dark and light, and at 380px, 600px and 760px widget widths.
 - [ ] Charts have a text equivalent. Gain and loss colors accompany signed values.
 - [ ] Comparison renders the question’s frozen scenario after the learner changes the input.
+
+---
+
+## 14. Landing Widgets
+
+Four compact Widgets on the landing page let a visitor move the numbers before opening a Lesson. Each proves one idea from one Class. They follow §1 to §13 with the differences below.
+
+| Widget | Class | Controls | Key number | Secondary | Visual |
+|---|---|---|---|---|---|
+| A higher rate makes future money worth less | Class 2 · Basics of finance | Discount rate, 0 to 30% in 1% steps, starts at 10% | Worth today, `inr0` | — | Two bars: today (`--accent`) and the ₹1,10,000 payment in one year (`--chart-2`) |
+| Growth earns growth, and it snowballs | Class 1 · Numbers and stats | Yearly growth, 0 to 15% in 1% steps, starts at 8%. Years, 1 to 30, starts at 10 | Value after N years of ₹1,00,000, `inr0` | — | `barChart`, one bar per year end, the last in `--accent` |
+| A basis point is a hundredth of a percent | Class 5 · Money in the real world | Rate change, 0 to 100 bps in 1 bp steps, starts at 25. An exact field for the same change in percent (0 to 1, two decimals) | The change in percent, `pct2` | Extra interest in the first year on a ₹50,00,000 loan, `inr0` | `squares`: 100 squares make 1%, one filled per basis point |
+| Mixing assets that move differently lowers risk | Class 4 · Diversification | Share in asset A, 0 to 100% in 5% steps, starts at 50%. Correlation, −1 to 1 in 0.1 steps, starts at 0.5 | Volatility of the mix, `pct1` | The same mix at correlation 1 | `lineChart`: volatility against the share in A at the chosen correlation (`--accent`) and at correlation 1 (`--muted`, dashed), with a marker at the current share |
+
+- **Eyebrow:** the Widget's Class, "Class N · Title", as a link to that Class's page (44px tall, underlined in `--line`, `--text` on hover). It replaces `Session N: Topic`.
+- **Fixed examples:** inputs that are not controls are fixed and named as examples in the description or the takeaway: the ₹1,10,000 payment, the ₹1,00,000 sum, the ₹50,00,000 loan, and the two assets' volatilities (20% and 10% a year).
+- **Exact fields:** only the basis-points Widget has one, because converting is its point. The other sliders move in steps a keyboard reaches in a few presses, and each speaks its value with its unit ("20% a year", "10 years", "50% in A, 50% in B").
+- **Key number:** an `<output>` tied to the controls that drive it. Then a screen reader also hears the result, not only the slider's value.
+- **Takeaway:** one or two sentences under the visual: what just happened in plain words, then the assumptions. It sits at the foot of the Widget, so takeaways line up when Widgets share a row.
+- **`squares` (new block):** a 10 × 10 grid, 3px gaps, 13.5rem wide at most. Filled squares in `--accent`, empty ones as a 1px `--line` outline, 2px corners. A caption says what one square is worth. Use it only when the idea is a part of a whole that is exactly 100.
+- **Charts:** the line chart is an SVG stretched to its plot with `vector-effect: non-scaling-stroke`. Axis labels, the legend and the marker are HTML, so text never scales below 13px. Each chart has a `role="img"` summary with the current numbers.
+- **Shell:** `.landing-widget` is its own container (`container: landing-widget / inline-size`) and draws only the card. `.landing-widget-body` holds the padding: 20px 18px, and 28px 32px from 600px of Widget width, where the controls go side by side and the secondary result moves beside the key number. The title (22 to 30px) and the key number (36 to 44px) scale with the Widget's width (`cqi`).
+- **Maths:** `lib/widget-maths.ts`, which imports nothing, so the Widgets do not bring zod or the Class catalogue into the page. Present value is the Lesson's own function, which `lib/lesson.ts` re-exports. Two-asset volatility is summed in whole units (weights in %, volatilities in bps, correlation in hundredths), so correlation −1 gives exactly 0, never `NaN`. Tested in `test/widget-maths.test.ts`.
+- **Code:** one client component per Widget in `app/_landing/`, sharing `widget-parts.tsx`. A Widget takes one prop, its Class (`{ number, title, href }`), which the server builds with `widgetClassLink()` in `app/_landing/widget-class-link.ts`.
