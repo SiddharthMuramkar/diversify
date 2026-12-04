@@ -125,6 +125,7 @@ Type sizes are `clamp()` tokens in `app/globals.css`. Use the token, never a raw
 | `--text-chat` | 15 | 15 | 17 | Nav links, the learner's messages |
 | `--text-small` | 14 | 14 | 16 | Buttons, labels, footer links, tables |
 | `--text-caption` | 13 | 13 | 14.5 | Eyebrows, field labels, the line under a Class name |
+| `--text-hero` | 36 | 64 | 68 | The tagline on the landing page (§5.17), and nothing else. Defined on `.landing`, not on `:root` |
 
 Rules:
 - **A 1440px window shows the §3.2 size exactly.** Wider windows get a little more, up to 2560px.
@@ -337,6 +338,24 @@ The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). Making 
 
 **Split buttons.** "Widen workspace", "Widen Tutor" and "Reset split", for anyone who cannot or would rather not drag. One group labelled "Pane layout": a 1px `--line` border with 8px corners round three buttons, divided by 1px `--line`. Each is 44px tall, `caption`, weight 500, `--muted`; `--text` on `--raised` on hover. A button is disabled when its pane has reached its limit. The group is hidden with the divider when the panes stack.
 
+### 5.17 Landing page
+At `/`, title "Diversify" alone (the page shares the root segment with the layout, so it takes the layout's default title). A reading-width `page-shell` with the class `landing`; it sets its own space above and below, so no `page-content`. Which Class comes first, which Lesson can be taken now, the five Classes, their counts and each Widget's Class are read from the Class catalogue through `lib/landing.ts`. No link on the page is a hard-coded slug.
+
+It has five parts in this order. The order is the argument: what this is, proof that you learn by doing, the whole path, how one Lesson goes, where to start.
+
+- **Hero.** One `h1` holding the name ("Diversify", Newsreader 600 at `--text-wordmark`) over the tagline (Newsreader 500 at `--text-hero`, line height 1.04, tracking −0.02em), each sentence of the tagline starting its own line. Then one `prose` sentence in `--muted` saying you learn by moving the numbers yourself, the two calls to action, and a row of in-page links under a 1px `--line` rule.
+  - Primary button: "Start with Class 1", to the first Class in the catalogue. Secondary button: "Take a Lesson now", to the Available Lesson nearest the start of the path; it is left out when no Lesson is Available. Both are `chat` size with 18px side padding.
+  - In-page links ("Try the Widgets", "See the Classes", "How a Lesson works"): `small`, `--muted`, 44px tall, underlined on hover, each followed by a "↓" drawn in CSS and not read out. A `nav` labelled "On this page".
+  - Below `72em` the hero is one column. From `72em` the tagline takes the width of its longer sentence, with one sentence to a line, and the rest sits beside it, aligned to its last line.
+  - No picture, no band, no gradient. The type is the hero; the Widgets, directly below, are the pictures.
+- **Section.** The three middle parts share one shape: a 1px `--line` rule, `--space-56` of padding above and below, then a head and the content. The head is an `h2` at `--text-display` and one `prose` paragraph in `--muted`; from `60em` they sit side by side (5 of 12 and 7 of 12). The `id` an in-page link points at is on the `h2`.
+- **Widgets** (`#widgets`): the four slots, placed by one component, `LandingWidgets` in `app/_landing/landing-widgets.tsx`. The page never names a Widget. One column below `60em`, two by two from there. Each slot is a list item and a size container named `landing-widget`, so a Widget lays itself out by its slot's width (`WIDGETS.md` §3). Order: present value, compound growth, basis points, two-asset diversification, ending on the idea the product is named for. A slot with no Widget yet shows a §5.4 card: the Class ("Class 2 · Basics of finance", `caption`), the idea (`h3`), one sentence on what you will move, and a link to the Class whose hit area covers the card.
+- **Classes** (`#classes`): the Class list from §5.15 with `h3` titles. From `60em` the head stays in the left column, pinned below the bar while the five cards run down the right, and each card keeps its count under its description. A line under the head's paragraph gives the total ("1 of 32 Lessons available across 5 Classes", `small`, tabular).
+- **How a Lesson works** (`#how-a-lesson-works`): one `--surface` card in two halves, "The Tutor explains" and "You move the Widgets", with a 1px `--line` rule between them: side by side from `40em`, as the two panes of a Lesson sit, and stacked below. Then the Lesson's four steps as an ordered list (Goal, Example, Experiment, Checkpoint): each has a 2px `--line` rule above it, "Step N" in `caption`, the name in `h3` and one line in `--muted`. Numbering is allowed here because the steps are a real sequence (§10). One column, two from `30em`, four from `60em`. A secondary button names and opens the Available Lesson.
+- **Closing call to action:** one `--surface` card (§5.4, with `--space-48` of padding) holding an `h2` at `--text-display`, one `prose` sentence, the primary button again and a secondary button to the About page. The hero and the closing card are a page apart, so each view still has one primary button.
+- **Motion:** every block below the hero reveals as it scrolls into view, under the rules in §7. In-page links glide.
+- Copy rules: §8. Short sentences, concrete claims, and only the glossary's words for Class, Lesson, Widget and Tutor.
+
 ---
 
 ## 6. Widgets and illustrations
@@ -352,10 +371,20 @@ Widgets are the heart of the product. Visual rules for them:
 
 ## 7. Motion
 
-- No entrance animations on load or scroll.
+- **Nothing animates in on load.** A page arrives complete.
+- **Subtle reveals on scroll are allowed, on the landing page only (§5.17).** A block may rise by at most 12px and fade in as it crosses the bottom edge of the window. A reveal must be:
+  - **an extra, not a condition.** The hidden state lives only inside the animation's keyframes, never in the element's own style, and no script is involved. A browser without scroll-driven animations, a visitor without JavaScript and a printed page all show the content in place.
+  - **tied to the scroll position, not to a clock.** A block that is inside the window is fully shown. So a visitor who returns to the middle of the page by the back button, or who arrives at a `#section` link, never meets content still waiting to appear.
+  - **opacity and `translate` only.** Nothing that changes a block's size or the page's height, so the scroll position never shifts.
+  - **fully off under reduced motion.** It is declared inside `@media (prefers-reduced-motion: no-preference)`, so with reduced motion it does not exist. It is also inside `@supports ((animation-timeline: view()) and (animation-range: entry))`.
+  - Never on the first screen (the hero), and never on a Widget's own parts (`WIDGETS.md` §12). The slot that holds a Widget may reveal; the Widget inside it does not animate.
+- **Scrolling is the browser's own.** No scroll-jacking, no wheel or touch listeners, no `scroll-snap`.
+- **In-page links glide.** `html` has `scroll-behavior: smooth`, also only inside `prefers-reduced-motion: no-preference`. `<html>` carries `data-scroll-behavior="smooth"`, which tells Next.js to keep moving from one page to another instant: only links within a page glide. `html` has `scroll-padding-block-start` of the bar's height plus `--space-16`, so the target heading lands below the sticky bar.
+- **An in-page link is a Next.js `<Link href="#id">`, not a plain `<a>`.** A plain anchor adds a history entry that Next.js does not know about. The back button then changes the address without bringing the page back.
+- **The back button returns the visitor to where they were.** That is the default. Do not scroll on mount and do not set `history.scrollRestoration`.
 - Live values (sliders, recalculated numbers, bar heights) update instantly or with a ≤150ms ease-out height/width transition.
 - Theme switch: no transition flash; apply the theme before first paint.
-- Respect `prefers-reduced-motion: reduce` by disabling all transitions. One rule at the end of the frame's styles in `app/globals.css` does this for every element, including smooth scrolling. New motion needs no rule of its own to be switched off.
+- Respect `prefers-reduced-motion: reduce` by disabling all transitions, animations and smooth scrolling. One rule at the end of the frame's styles in `app/globals.css` does this for every element. It is the backstop: new motion should also be written inside `prefers-reduced-motion: no-preference`, as the reveals are, so that it is opted into, not cancelled.
 
 ---
 

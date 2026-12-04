@@ -914,6 +914,182 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   .nearest-lesson { grid-column: 2; }
 }
 
+/* ---- Landing page (ticket #9, DESIGN.md §5.17) ---- */
+
+.landing {
+  /* The tagline: the one size above `display`, used once, on this page. */
+  --text-hero: clamp(2.25rem, 1.6338rem + 2.6291vw, 4.25rem);          /* 36 · 64 · 68 */
+}
+
+.landing :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+
+.landing-hero { display: grid; gap: var(--space-32); padding-block: var(--space-56); }
+
+/* The name over the tagline, read out as one heading. Each sentence of the
+   tagline starts its own line. */
+.landing-title { display: grid; gap: var(--space-16); font: 500 var(--text-hero) / 1.04 var(--font-serif), Georgia, serif; letter-spacing: -0.02em; }
+.landing-name { font-size: var(--text-wordmark); font-weight: 600; line-height: 1; letter-spacing: 0; }
+.landing-tagline span { display: block; }
+
+.landing-hero-side { display: grid; gap: var(--space-24); justify-items: start; }
+.landing-lede { color: var(--muted); }
+.landing-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.landing-actions .button { padding-inline: 18px; font-size: var(--text-chat); }
+
+/* Links to the sections further down this page. */
+.landing-jump { justify-self: stretch; border-block-start: 1px solid var(--line); padding-block-start: var(--space-8); }
+.landing-jump ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-24); }
+
+.landing-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: var(--target);
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+/* The arrow is decoration: the empty text after the slash keeps it from
+   being read out. The first line is for browsers without that syntax. */
+.landing-jump a::after { content: "↓"; content: "↓" / ""; }
+.landing-jump a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* A section: a rule, a head (heading beside its opening lines from 60em),
+   then the content at the full reading width. */
+.landing-section { display: grid; gap: var(--space-32); padding-block: var(--space-56); border-block-start: 1px solid var(--line); }
+.landing-section > * { min-inline-size: 0; }
+.landing-section-head { display: grid; gap: var(--space-16); }
+.landing-section-head h2, .landing-closing h2 { font-size: var(--text-display); line-height: 1.15; letter-spacing: -0.01em; }
+.landing-section-head .prose { color: var(--muted); }
+.landing-section-lede { display: grid; gap: var(--space-12); }
+.landing-total { font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+
+/* The Widget slots. Each slot is a size container, so the Widget in it lays
+   itself out by the slot's width, not the window's. */
+.landing-widgets { display: grid; gap: var(--space-16); }
+.landing-widget-slot { display: grid; min-inline-size: 0; container: landing-widget / inline-size; }
+
+/* What a slot shows before its Widget exists: the idea, one sentence and the
+   Class that teaches it. The link's hit area covers the card. */
+.landing-slot-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.landing-slot-teaser { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
+.landing-slot-more { margin-block-start: var(--space-8); font-size: var(--text-small); font-weight: 500; }
+.landing-slot-link { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.landing-slot-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.landing-slot-link:focus-visible { outline: none; }
+.landing-slot-card:has(.landing-slot-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.landing-slot-card:has(.landing-slot-link:hover) { border-color: var(--muted); }
+.landing-slot-card:has(.landing-slot-link:hover) .landing-slot-link { text-decoration-thickness: 2px; }
+
+/* How a Lesson works: one card in two halves with a rule between them, as
+   the two panes of a Lesson sit, then the Lesson's steps in order. */
+.landing-lesson { display: grid; gap: var(--space-32); justify-items: start; }
+.landing-lesson > :is(ul, ol) { justify-self: stretch; }
+.landing-pair { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.landing-pair li { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-24); }
+.landing-pair li + li { border-block-start: 1px solid var(--line); }
+.landing-pair p { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
+
+.landing-steps { display: grid; gap: var(--space-24); }
+.landing-steps li { display: grid; align-content: start; gap: var(--space-4); padding-block-start: var(--space-12); border-block-start: 2px solid var(--line); }
+.landing-step-number { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.landing-steps p { color: var(--muted); text-wrap: pretty; }
+
+.landing-closing {
+  display: grid;
+  gap: var(--space-16);
+  justify-items: start;
+  padding: var(--space-48) var(--space-24);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.landing-closing .prose { color: var(--muted); }
+.landing-closing .landing-actions { margin-block-start: var(--space-8); }
+
+@media (min-width: 30em) {
+  .landing-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 40em) {
+  .landing-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-pair li + li { border-block-start: 0; border-inline-start: 1px solid var(--line); }
+  .landing-closing { padding-inline: var(--space-48); }
+}
+
+@media (min-width: 60em) {
+  .landing-section-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
+  .landing-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  /* Beside the head the Class cards are narrower than on the Classes index,
+     so each keeps its count under its description. */
+  .landing .class-card { grid-template-columns: minmax(0, 1fr); }
+  .landing .class-card-meta { grid-column: 1; grid-row: auto; margin-block-start: var(--space-4); color: var(--text); }
+
+  /* The Classes: the head stays in the left column, in view, while the five
+     cards run down the right. */
+  .landing-section.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
+  .landing-section.split .landing-section-head { grid-template-columns: minmax(0, 1fr); position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); }
+}
+
+/* From 72em the tagline takes the width of its longer sentence, one sentence
+   to a line, and the rest of the hero sits beside its last line. */
+@media (min-width: 72em) {
+  .landing-hero { grid-template-columns: auto minmax(18rem, 1fr); column-gap: var(--space-56); align-items: end; }
+  .landing-tagline span { white-space: nowrap; }
+}
+
+/* On a very short window the bar is not pinned, and the head should not be. */
+@media (max-height: 26em) {
+  .landing-section.split .landing-section-head { position: static; }
+}
+
+/* Motion on this page (DESIGN.md §7). Both parts are extras: without them
+   the page is complete, and under reduced motion neither exists.
+
+   In-page links glide. <html> carries data-scroll-behavior="smooth", which
+   tells Next.js to keep moving from page to page instant.
+
+   Blocks rise 12px and fade in as they cross the bottom edge of the window.
+   The animation is tied to the scroll position, not to a clock or a script,
+   and the hidden state lives only in the keyframes. So a browser without
+   scroll-driven animations, a visitor without JavaScript and a visitor who
+   returns to the middle of the page all see the content in place. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes landing-reveal {
+      from { opacity: 0; translate: 0 0.75rem; }
+    }
+
+    .landing-section-head,
+    .landing-widget-slot,
+    .landing .class-list > li,
+    .landing-pair,
+    .landing-steps > li,
+    .landing-closing {
+      animation: landing-reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 9rem;
+    }
+  }
+}
+
 /* Motion is optional everywhere. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
