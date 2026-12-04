@@ -73,6 +73,7 @@
   --page-max: 90rem;              /* reading width: 1440px, gutters included */
   --gutter: var(--space-24);      /* side padding of every page container */
   --measure: 62ch;                /* longest line of running text */
+  --wordmark-reserved-width: 4.75em;
   --bar-height: 4.25rem;          /* the sticky bar, border included: 68px */
   --target: 2.75rem;              /* smallest hit area: 44px */
   --radius-control: 8px;
@@ -161,7 +162,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 
 /* Let the wordmark load without moving the rest of the top bar. */
 .site-header .brand-wordmark {
-  inline-size: 4.75em;
+  inline-size: var(--wordmark-reserved-width);
   white-space: nowrap;
 }
 

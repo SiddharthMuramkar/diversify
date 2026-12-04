@@ -21,7 +21,7 @@ export default async function OpenGraphImage() {
           fontFamily: 'Newsreader',
         }}
       >
-        <BarsTile size={120} />
+        <BarsTile size={120} shape="rounded" />
         <div style={{ marginTop: 40, color: ink.text, fontSize: 136, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.01em' }}>{BRAND_NAME}</div>
         <div
           style={{

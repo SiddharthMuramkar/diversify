@@ -21,8 +21,10 @@ export function serifFonts() {
   ]);
 }
 
-export function BarsTile({ size, rounded = true }: { size: number; rounded?: boolean }) {
-  const { grid, tile, bars, tileCorner, barWidth, barGap, barInset, barHeights, barCorner } = BRAND_MARK;
+type TileShape = 'rounded' | 'square';
+
+export function BarsTile({ size, shape }: { size: number; shape: TileShape }) {
+  const { grid, tile, barColor, tileCorner, barWidth, barBottom, barOrigins, barCorner } = BRAND_MARK;
   const unit = size / grid;
 
   return (
@@ -31,21 +33,21 @@ export function BarsTile({ size, rounded = true }: { size: number; rounded?: boo
         width: size,
         height: size,
         display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-        gap: barGap * unit,
-        paddingBottom: barInset * unit,
+        position: 'relative',
         background: tile,
-        borderRadius: rounded ? tileCorner * unit : 0,
+        borderRadius: shape === 'rounded' ? tileCorner * unit : 0,
       }}
     >
-      {barHeights.map((height) => (
+      {barOrigins.map(({ x, y }) => (
         <div
-          key={height}
+          key={x}
           style={{
+            position: 'absolute',
+            left: x * unit,
+            top: y * unit,
             width: barWidth * unit,
-            height: height * unit,
-            background: bars,
+            height: (barBottom - y) * unit,
+            background: barColor,
             borderTopLeftRadius: barCorner * unit,
             borderTopRightRadius: barCorner * unit,
           }}
@@ -55,6 +57,6 @@ export function BarsTile({ size, rounded = true }: { size: number; rounded?: boo
   );
 }
 
-export function barsMark(size: number, rounded = false) {
-  return new ImageResponse(<BarsTile size={size} rounded={rounded} />, { width: size, height: size });
+export function barsMark(size: number, shape: TileShape) {
+  return new ImageResponse(<BarsTile size={size} shape={shape} />, { width: size, height: size });
 }
