@@ -1,10 +1,10 @@
-# Value It — Widget Design Spec
+# Diversify — Widget Design Spec
 
 Version 1.0 · 2026-12-04
 Companion to `DESIGN.md` for tokens, type, and layout.
 Reference mockups: Widget library page of https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop
 
-Value It uses Vercel Labs json-render to render a catalog of teaching widgets in the workspace. React components implement each interaction and TypeScript computes each financial result. The Vercel AI SDK streams tutor explanations and can request a comparison of scenarios captured for a question.
+Diversify uses Vercel Labs json-render to render a catalog of teaching widgets in the workspace. React components implement each interaction and TypeScript computes each financial result. The Vercel AI SDK streams tutor explanations and can request a comparison of scenarios captured for a question.
 
 ---
 

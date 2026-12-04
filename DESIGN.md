@@ -1,9 +1,9 @@
-# Value It — Design Spec
+# Diversify — Design Spec
 
 Version 1.0 · 2026-12-04
 Prototype: https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop (boards: App screen dark, App screen light, Style guide)
 
-This file is the source of truth for how Value It looks. It sits next to `SPEC.md`: `SPEC.md` says what the product does, this file says how every screen should look and behave visually. When code and this file disagree, this file wins until it is updated.
+This file is the source of truth for how Diversify looks. It sits next to `SPEC.md`: `SPEC.md` says what the product does, this file says how every screen should look and behave visually. When code and this file disagree, this file wins until it is updated.
 
 ---
 
@@ -95,7 +95,7 @@ Every number uses `font-variant-numeric: tabular-nums` so columns and changing v
 | `h2` | Newsreader | 26 / 32px | 500 | Lesson title in tutor pane |
 | `h3` | Newsreader | 22 / 29px | 500 | Card headings |
 | `prose` | Newsreader | 18 / 30px (1.65) | 400 | Everything the tutor says |
-| `wordmark` | Newsreader | 26px | 600 | "Value It" in the top bar |
+| `wordmark` | Newsreader | 26px | 600 | "Diversify" in the top bar |
 | `body` | Geist | 16 / 26px (1.6) | 400 | Default UI text, descriptions |
 | `small` | Geist | 14 / 22px | 400 / 600 | Labels, legends, slider values (600) |
 | `caption` | Geist | 13 / 20px | 400 | "Tutor" name tag, field labels, chart axis |
@@ -142,7 +142,7 @@ The 44px divider supports touch and keyboard resizing, with buttons to widen eit
 ## 5. Components
 
 ### 5.1 Top bar
-- Left: wordmark "Value It" (Newsreader 26/600, `--text`, no underline).
+- Left: wordmark "Diversify" (Newsreader 26/600, `--text`, no underline).
 - Nav links: Geist 15px. Active = `--text`, weight 600, `aria-current="page"`. Inactive = `--muted`, 400. No underline.
 - Right: theme toggle (secondary button, label "Light theme" / "Dark theme"), account icon button (44px circle, `--surface` fill, 1px `--line`, stroke icon).
 
@@ -192,6 +192,12 @@ All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover:
 
 ### 5.10 Focus
 - `:focus-visible` → `outline: 2px solid var(--accent); outline-offset: 2px` on every interactive element. Never remove focus outlines.
+
+### 5.11 Icon and share image
+- Both are drawn by code in `app/` in the dark theme's colors, whichever theme the visitor uses.
+- **Icon:** the wordmark's "D" in Newsreader 600, `--text` on `--bg`, centered on its capital height. The browser-tab icon is 32px with 8px corners. The home-screen icon is 180px and square, because the device rounds it.
+- **Share image:** 1200 × 630, `--bg` background. The wordmark "Diversify" (Newsreader 600, 152px, `--text`) sits centered above the tagline "Learn how money works. Then learn to diversify." (Newsreader 400, 46px, `--muted`), one sentence per line so a square crop keeps both. Nothing else is drawn.
+- Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and `assets/fonts` holds static Newsreader cuts. This is the one place raw hex is allowed. Update it when a token or the serif changes.
 
 ---
 

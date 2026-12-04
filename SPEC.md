@@ -8,7 +8,7 @@
 | Date | 24 November 2026 |
 | Amends | 2.1 (blue's jobs only), 3.1, 3.2, 3.3, 3.4, 4.2, 4.5, 5.1 to 5.4, 5.7, 5.10, 5.16, 5.17, 7.2.1, 7.2.2, 7.2.8, 9, 13, 14 |
 | Leaves alone | The colour meanings, every widget's maths, strings and acceptance values, all pages and flows, the Tutor contract, the voice rules and the copy deck |
-| Reference | Proportion and restraint studied from enjoy.dev on 24 Nov 2026. Value It takes its principles only: none of that site's logo, copy, illustrations, layouts or code. |
+| Reference | Proportion and restraint studied from enjoy.dev on 24 Nov 2026. Diversify takes its principles only: none of that site's logo, copy, illustrations, layouts or code. |
 
 **Why.** The system in sections 1 to 14 is right. The surface reads young because blue does too many jobs, every label is a rounded pill, and the type scale is small at the top and large at the bottom. This addendum fixes those three things and adds a dark theme. Where the live widgets sit, nothing changes: they are the pictures on this site.
 
