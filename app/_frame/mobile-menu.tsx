@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import type { ClassMenuEntry } from "@/lib/class-menu";
+import { ABOUT_HREF, CLASSES_HREF, HOME_HREF, navCurrent } from "@/lib/site-nav";
+import ThemeToggle from "./theme-toggle";
+
+const MENU_ID = "site-menu";
+// Keep in step with the bar's breakpoint in globals.css.
+const WIDE_BAR = "(min-width: 48em)";
+
+// The whole bar on small screens, behind one "Menu" button.
+//
+// It is a native modal dialog. The browser keeps focus inside it, closes it
+// on Escape or the back gesture, and returns focus to the "Menu" button, so
+// none of that is written here.
+export default function MobileMenu({ classes, children }: { classes: ClassMenuEntry[]; children: ReactNode }) {
+  const pathname = usePathname();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dialog.current?.close();
+
+  // The bar is not re-rendered between pages, so the menu closes itself when
+  // the page changes.
+  useEffect(() => { dialog.current?.close(); }, [pathname]);
+
+  // A modal that has been hidden by CSS would leave the page unusable, so
+  // when the screen becomes wide enough for the full bar, close it properly.
+  useEffect(() => {
+    const wide = window.matchMedia(WIDE_BAR);
+    const onChange = () => { if (wide.matches) dialog.current?.close(); };
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, []);
+
+  return (
+    <>
+      <button
+        className="button menu-button"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls={MENU_ID}
+        // Browsers with invoker commands open the dialog from these two
+        // attributes alone, before any script has loaded.
+        {...{ command: "show-modal", commandfor: MENU_ID }}
+        onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
+      >
+        Menu
+      </button>
+      <dialog ref={dialog} className="site-menu" id={MENU_ID} aria-labelledby="site-menu-title">
+        <div className="page-shell site-menu-bar">
+          <h1 id="site-menu-title">Menu</h1>
+          <form method="dialog"><button className="button" type="submit">Close</button></form>
+        </div>
+        <nav className="page-shell site-menu-nav" aria-label="Primary">
+          <ul>
+            <li>
+              <Link className="site-menu-link" href={HOME_HREF} aria-current={navCurrent(HOME_HREF, pathname)} onClick={close}>Home</Link>
+            </li>
+            <li>
+              <Link className="site-menu-link" href={CLASSES_HREF} aria-current={navCurrent(CLASSES_HREF, pathname)} onClick={close}>Classes</Link>
+              <ul>
+                {classes.map((entry) => (
+                  <li key={entry.href}>
+                    <Link className="class-link" href={entry.href} aria-current={navCurrent(entry.href, pathname)} onClick={close}>
+                      <span className="class-link-title">{entry.title}</span>
+                      <span className="class-link-meta">Class {entry.number} · {entry.availability}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+            <li>
+              <Link className="site-menu-link" href={ABOUT_HREF} aria-current={navCurrent(ABOUT_HREF, pathname)} onClick={close}>About</Link>
+            </li>
+          </ul>
+        </nav>
+        <div className="page-shell site-menu-actions">
+          <ThemeToggle className="button" />
+          {children}
+        </div>
+      </dialog>
+    </>
+  );
+}

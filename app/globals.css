@@ -1,3 +1,4 @@
+/* Colour tokens. Dark is the default theme; light mirrors it. */
 :root,
 [data-theme="dark"] {
   --font-sans: "Geist Variable";
@@ -35,56 +36,116 @@
   color-scheme: light;
 }
 
+/* Fluid scale (DESIGN.md §3.3 and §4.4).
+
+   Each token is clamp(smallest, a line through the viewport width, largest).
+   The comment gives its size in px at 375, 1440 and 2560px wide. The middle
+   number is the size in DESIGN.md, so a 1440px desktop shows the spec exactly.
+
+   Text for reading and for the interface (prose down to caption) never goes
+   below its DESIGN.md size: it holds that size up to 1440px and grows a
+   little beyond. Headings and the larger gaps also shrink on small screens.
+
+   Every bound is in rem and every middle term mixes rem with vw, so sizes
+   still follow the reader's text size and browser zoom. */
+:root {
+  --text-display: clamp(2rem, 1.8239rem + 0.7512vw, 3rem);            /* 32 · 40 · 48 */
+  --text-h2: clamp(1.5rem, 1.456rem + 0.1878vw, 1.75rem);             /* 24 · 26 · 28 */
+  --text-h3: clamp(1.25rem, 1.206rem + 0.1878vw, 1.5rem);             /* 20 · 22 · 24 */
+  --text-wordmark: clamp(1.5rem, 1.456rem + 0.1878vw, 1.75rem);       /* 24 · 26 · 28 */
+  --text-prose: clamp(1.125rem, 0.9643rem + 0.1786vw, 1.25rem);       /* 18 · 18 · 20 */
+  --text-body: clamp(1rem, 0.8393rem + 0.1786vw, 1.125rem);           /* 16 · 16 · 18 */
+  --text-chat: clamp(0.9375rem, 0.7768rem + 0.1786vw, 1.0625rem);     /* 15 · 15 · 17 */
+  --text-small: clamp(0.875rem, 0.7143rem + 0.1786vw, 1rem);          /* 14 · 14 · 16 */
+  --text-caption: clamp(0.8125rem, 0.692rem + 0.1339vw, 0.9063rem);   /* 13 · 13 · 14.5 */
+
+  /* Spacing, named by its size at 1440px. The four small steps are fixed. */
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: clamp(1rem, 0.8239rem + 0.7512vw, 2rem);                /* 16 · 24 · 32 */
+  --space-32: clamp(1.5rem, 1.3239rem + 0.7512vw, 2.5rem);            /* 24 · 32 · 40 */
+  --space-48: clamp(2rem, 1.6479rem + 1.5023vw, 4rem);                /* 32 · 48 · 64 */
+  --space-56: clamp(2.5rem, 2.1479rem + 1.5023vw, 4.5rem);            /* 40 · 56 · 72 */
+
+  /* Page frame. */
+  --page-max: 90rem;              /* reading width: 1440px, gutters included */
+  --gutter: var(--space-24);      /* side padding of every page container */
+  --measure: 62ch;                /* longest line of running text */
+  --bar-height: 4.25rem;          /* the sticky bar, border included: 68px */
+  --target: 2.75rem;              /* smallest hit area: 44px */
+  --radius-control: 8px;
+  --radius-card: 12px;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Keeps a heading or a focused control clear of the sticky bar when the page
+   scrolls to it. */
+html { scroll-padding-block-start: calc(var(--bar-height) + var(--space-16)); }
+
 body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 400 1rem / 1.6 var(--font-sans), system-ui, sans-serif;
+  font: 400 var(--text-body) / 1.6 var(--font-sans), system-ui, sans-serif;
   overflow-wrap: break-word;
 }
 
-button, input { font: inherit; }
+main { flex: 1 0 auto; }
+
+button, input, select, textarea { font: inherit; }
 
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
 h1, h2, h3 { text-wrap: balance; }
 
-:where(a, button, input, [tabindex]):focus-visible {
+/* Headings are serif and take the fluid scale by default, so a page can use
+   plain h1, h2 and h3. Components that need another size set their own. */
+:where(h1) { font: 500 var(--text-display) / 1.15 var(--font-serif), Georgia, serif; letter-spacing: -0.01em; }
+:where(h2) { font: 500 var(--text-h2) / 1.23 var(--font-serif), Georgia, serif; }
+:where(h3) { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
+
+/* Running text set in the Tutor's serif, kept to a readable line length. */
+.prose {
+  max-inline-size: var(--measure);
+  font: 400 var(--text-prose) / 1.65 var(--font-serif), Georgia, serif;
+  text-wrap: pretty;
+}
+
+[hidden] { display: none !important; }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 button:disabled { opacity: .6; cursor: default; }
 
+/* Page containers. A page wraps its content in .page-shell for the reading
+   width, or .page-shell.full-width to span the viewport. The bar and the
+   footer line up with whichever the page uses. */
 .page-shell {
-  width: min(100%, 1280px);
+  inline-size: min(100%, var(--page-max));
   margin-inline: auto;
-  padding-inline: 24px;
+  padding-inline: var(--gutter);
 }
 
-.app-header { border-bottom: 1px solid var(--line); }
-
-.header-shell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 20px;
-  min-block-size: 66px;
-  padding-block: 8px;
-}
+.page-shell.full-width,
+body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-shell { inline-size: 100%; }
 
 .brand {
   color: var(--text);
-  font: 600 1.65rem / 1 var(--font-serif), Georgia, serif;
+  font: 600 var(--text-wordmark) / 1 var(--font-serif), Georgia, serif;
   text-decoration: none;
-  min-block-size: 44px;
+  min-block-size: var(--target);
   display: inline-flex;
   align-items: center;
 }
 
-.header-actions,
 .split-controls,
 .form-row {
   display: flex;
@@ -93,26 +154,20 @@ button:disabled { opacity: .6; cursor: default; }
   gap: 8px;
 }
 
-.account-name {
-  color: var(--muted);
-  font-size: .8125rem;
-  max-inline-size: 32ch;
-}
-
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .35rem;
-  min-block-size: 44px;
-  min-inline-size: 44px;
+  min-block-size: var(--target);
+  min-inline-size: var(--target);
   padding: 6px 14px;
   color: var(--text);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   cursor: pointer;
-  font-size: .875rem;
+  font-size: var(--text-small);
   font-weight: 500;
   line-height: 1.25;
   text-align: center;
@@ -136,6 +191,319 @@ button:disabled { opacity: .6; cursor: default; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---- Site frame: skip link, sticky bar, Classes menu, small-screen menu,
+        footer, not-found page (ticket #5, DESIGN.md §5.1 and §5.12–5.14) ---- */
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-12);
+  inset-inline-start: var(--space-12);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  padding: 6px 16px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+  outline-offset: 3px;
+}
+
+/* Out of sight until it has keyboard focus, then on top of the bar. */
+.skip-link:not(:focus, :active) {
+  inline-size: 1px;
+  block-size: 1px;
+  min-block-size: 0;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-block-end: 1px solid var(--line);
+}
+
+.site-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-block-size: calc(var(--bar-height) - 1px);
+}
+
+/* Small screens show the wordmark and one "Menu" button. The full bar takes
+   over at 48em (768px at the default text size). The same number is in
+   app/_frame/mobile-menu.tsx. */
+.site-nav, .site-actions { display: none; }
+
+.site-nav ul, .site-menu ul, .site-footer ul, .not-found ul { margin: 0; padding: 0; list-style: none; }
+.site-nav > ul { display: flex; align-items: center; gap: var(--space-4); }
+
+.nav-link, .site-menu-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: var(--target);
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: var(--text-chat);
+  font-weight: 400;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.nav-link:hover, .nav-link[aria-expanded="true"] { background: var(--raised); color: var(--text); }
+
+/* The current section: full-strength text, heavier, and a rule under it, so
+   it does not rest on colour alone. */
+.nav-link:is([aria-current], [data-current="true"]) { color: var(--text); font-weight: 600; }
+.nav-link:is([aria-current], [data-current="true"])::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12px;
+  inset-block-end: 5px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.nav-chevron { flex: none; }
+.nav-link[aria-expanded="true"] .nav-chevron { rotate: 180deg; }
+
+.nav-classes { position: relative; }
+
+.classes-menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-8));
+  inset-inline-start: 0;
+  inline-size: max-content;
+  max-inline-size: min(24rem, calc(100vw - 2 * var(--gutter)));
+  padding: var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+/* Covers the gap under the button, so moving the pointer down into the menu
+   does not count as leaving it. */
+.classes-menu::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  block-size: calc(var(--space-8) + 1px);
+}
+
+.class-link {
+  display: grid;
+  gap: 1px;
+  min-block-size: var(--target);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.class-link:hover, .class-link[aria-current] { background: var(--raised); }
+.class-link-title { font-size: var(--text-chat); font-weight: 500; }
+.class-link[aria-current] .class-link-title { font-weight: 600; }
+.class-link-meta { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.class-link:hover .class-link-meta, .class-link[aria-current] .class-link-meta { color: var(--text); }
+
+.classes-menu-all {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target);
+  margin-block-start: var(--space-8);
+  padding: var(--space-8) var(--space-12) 0;
+  border-block-start: 1px solid var(--line);
+  color: var(--text);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+.classes-menu-all[aria-current] { font-weight: 600; }
+
+.account-name {
+  overflow: hidden;
+  max-inline-size: 24ch;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The small-screen menu: a modal dialog that fills the screen. */
+.site-menu {
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow-y: auto;
+  /* Both rules below stop a scroll inside the menu from moving the page
+     behind it. */
+  overscroll-behavior: contain;
+}
+
+.site-menu::backdrop {
+  background: var(--bg);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.site-menu-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-block-size: var(--bar-height);
+  background: var(--bg);
+  border-block-end: 1px solid var(--line);
+}
+
+.site-menu-bar h1 { font: 600 var(--text-wordmark) / 1 var(--font-serif), Georgia, serif; letter-spacing: 0; }
+.site-menu-nav { padding-block: var(--space-16); }
+.site-menu-nav > ul { display: grid; gap: var(--space-4); }
+.site-menu-nav ul ul { display: grid; gap: var(--space-4); margin-block: var(--space-4) var(--space-12); padding-inline-start: var(--space-12); border-inline-start: 1px solid var(--line); margin-inline-start: var(--space-12); }
+
+.site-menu-link {
+  display: flex;
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.site-menu-link:hover { background: var(--raised); }
+.site-menu-link[aria-current] { font-weight: 600; }
+.site-menu-link[aria-current="page"] { background: var(--raised); }
+
+.site-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding-block: var(--space-16) var(--space-32);
+  border-block-start: 1px solid var(--line);
+}
+
+.site-menu-actions .account-name { flex-basis: 100%; max-inline-size: 100%; }
+
+@media (min-width: 48em) {
+  .site-nav { display: block; margin-inline-end: auto; }
+  .site-actions { display: flex; align-items: center; gap: var(--space-8); min-inline-size: 0; }
+  .menu-button { display: none; }
+}
+
+/* On a very short screen (a phone on its side, or heavy zoom) a pinned bar
+   would cover too much of the page, so it scrolls away with the content. */
+@media (max-height: 26em) {
+  html { scroll-padding-block-start: var(--space-16); }
+  .site-header { position: static; }
+}
+
+.site-footer {
+  margin-block-start: var(--space-48);
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.site-footer-shell {
+  display: grid;
+  gap: var(--space-24);
+  padding-block: var(--space-32) var(--space-24);
+}
+
+.site-footer-brand p { max-inline-size: 28ch; font: 400 var(--text-prose) / 1.5 var(--font-serif), Georgia, serif; }
+.site-footer-nav { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-24); }
+.site-footer-nav h2 { color: var(--text); font: 600 var(--text-small) / 1.57 var(--font-sans), system-ui, sans-serif; }
+
+.site-footer-nav a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target);
+  color: var(--muted);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.site-footer-nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+.site-footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-32);
+  padding-block-start: var(--space-24);
+  border-block-start: 1px solid var(--line);
+}
+
+.site-footer-end p { flex: 1 1 28ch; max-inline-size: var(--measure); }
+
+@media (min-width: 48em) {
+  .site-footer-shell { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-48); }
+  .site-footer-nav { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+  /* The six Class links run down two columns of three. */
+  .site-footer-classes { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: var(--space-24); }
+  .site-footer-end { grid-column: 1 / -1; }
+}
+
+.not-found { display: grid; gap: var(--space-48); padding-block: var(--space-56) var(--space-24); }
+.not-found h1 { margin-block: var(--space-4) var(--space-16); }
+.not-found-lede { max-inline-size: var(--measure); color: var(--muted); }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-24); }
+.not-found-classes h2 { margin-block-end: var(--space-12); font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
+
+.not-found-classes ul {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+@media (min-width: 60em) {
+  .not-found { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; }
+}
+
+/* Motion is optional everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Lesson workspace ---- */
 
 .lesson-layout {
   --split-target: 44px;
@@ -166,11 +534,12 @@ button:disabled { opacity: .6; cursor: default; }
 
 .lesson-panel-header h1 {
   margin-block-start: 4px;
-  font: 500 1.625rem / 1.15 var(--font-serif), Georgia, serif;
+  font: 500 var(--text-h2) / 1.15 var(--font-serif), Georgia, serif;
+  letter-spacing: 0;
 }
 
 .eyebrow, .field-label, .save-status, .source-link, .split-controls, .phase-item {
-  font-size: .8125rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
 }
 
@@ -178,7 +547,8 @@ button:disabled { opacity: .6; cursor: default; }
 
 .phase-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Equal columns, but never narrower than the longest label. */
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
   gap: 6px;
   margin: 15px 0 0;
   padding: 0;
@@ -189,7 +559,6 @@ button:disabled { opacity: .6; cursor: default; }
   display: block;
   border-top: 2px solid var(--line);
   padding-top: 5px;
-  font-size: .72rem;
 }
 
 .phase-item[data-current="true"] { color: var(--text); border-color: var(--accent); font-weight: 600; }
@@ -198,12 +567,12 @@ button:disabled { opacity: .6; cursor: default; }
 .lesson-content { padding-block: 21px 22px; }
 
 .lesson-content h2 {
-  font: 500 1.375rem / 1.2 var(--font-serif), Georgia, serif;
+  font: 500 var(--text-h3) / 1.2 var(--font-serif), Georgia, serif;
   margin-block-end: 7px;
 }
 
 .lesson-copy, .tutor-copy {
-  font: 400 1.125rem / 1.6 var(--font-serif), Georgia, serif;
+  font: 400 var(--text-prose) / 1.65 var(--font-serif), Georgia, serif;
   white-space: pre-wrap;
 }
 
@@ -211,11 +580,11 @@ button:disabled { opacity: .6; cursor: default; }
 .save-status { min-block-size: 1.4em; margin-top: 10px; }
 .checkpoint { display: grid; gap: 9px; margin-top: 16px; }
 .checkpoint fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
-.checkpoint legend { font-size: .875rem; padding: 0; margin-bottom: 4px; }
-.answer-option { display: flex; align-items: center; min-height: 44px; gap: 8px; font-size: .875rem; cursor: pointer; }
+.checkpoint legend { font-size: var(--text-small); padding: 0; margin-bottom: 4px; }
+.answer-option { display: flex; align-items: center; min-height: 44px; gap: 8px; font-size: var(--text-small); cursor: pointer; }
 .answer-option input { accent-color: var(--accent); }
 .checkpoint .button { margin-top: 4px; justify-self: start; }
-.checkpoint-feedback { color: var(--muted); font-size: .875rem; }
+.checkpoint-feedback { color: var(--muted); font-size: var(--text-small); }
 
 .composer { margin-block-start: auto; border-top: 1px solid var(--line); padding-block: 16px 20px; }
 .composer .field-label { display: block; margin-block-end: 6px; }
@@ -237,11 +606,11 @@ button:disabled { opacity: .6; cursor: default; }
 .chat-log { display: grid; gap: 15px; padding-inline: clamp(16px, 2.1vw, 24px); padding-block: 10px 18px; }
 .chat-log:empty { display: none; }
 .chat-turn { display: grid; gap: 10px; }
-.chat-user { justify-self: end; padding: 9px 12px; max-inline-size: 90%; border-radius: 12px 12px 4px 12px; background: var(--user); color: var(--user-text); font-size: .875rem; }
+.chat-user { justify-self: end; padding: 9px 12px; max-inline-size: 90%; border-radius: 12px 12px 4px 12px; background: var(--user); color: var(--user-text); font-size: var(--text-chat); line-height: 1.47; }
 .chat-tutor > .eyebrow { margin-bottom: 4px; }
 .chat-tutor .button { margin-top: 5px; }
 .source-link { display: inline-flex; align-items: center; min-block-size: 44px; text-underline-offset: 3px; }
-.tutor-notice { color: var(--muted); font-size: .875rem; margin-block-start: 7px; }
+.tutor-notice { color: var(--muted); font-size: var(--text-small); margin-block-start: 7px; }
 
 .splitter {
   position: relative;
@@ -279,7 +648,7 @@ button:disabled { opacity: .6; cursor: default; }
 
 .workspace { min-inline-size: 0; container: workspace / inline-size; }
 .workspace-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 5px 16px; margin-bottom: 16px; }
-.workspace-header h2 { font: 500 clamp(1.8rem, 3.1vw, 2.5rem) / 1.12 var(--font-serif), Georgia, serif; }
+.workspace-header h2 { font: 500 var(--text-display) / 1.15 var(--font-serif), Georgia, serif; letter-spacing: -0.01em; }
 .split-controls { justify-content: flex-end; }
 .split-controls .button { color: var(--muted); padding-inline: 8px; }
 
@@ -295,9 +664,10 @@ button:disabled { opacity: .6; cursor: default; }
 }
 
 .workspace > .widget + .widget { margin-block-start: 16px; }
-.widget-header h3 { font: 500 1.65rem / 1.13 var(--font-serif), Georgia, serif; }
+.widget-header h3 { font: 500 1.65rem / 1.2 var(--font-serif), Georgia, serif; }
 .widget-header .eyebrow + h3 { margin-top: 4px; }
-.widget-header p:not(.eyebrow), .widget-footnote { color: var(--muted); font-size: .875rem; }
+.widget-header p:not(.eyebrow), .widget-footnote { color: var(--muted); font-size: var(--text-small); }
+.widget-header p:not(.eyebrow) { font-size: var(--text-chat); }
 .widget-header h3 + p { margin-top: 5px; }
 .widget-header.with-action { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
 
@@ -308,7 +678,7 @@ button:disabled { opacity: .6; cursor: default; }
 .rate-number { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .rate-fields input[type="range"] { display: block; inline-size: 100%; min-block-size: 44px; margin: 0; accent-color: var(--accent); }
 .rate-fields .text-input { inline-size: 100%; font-variant-numeric: tabular-nums; }
-.field-error { grid-column: 1 / -1; font-size: .8125rem; color: var(--muted); }
+.field-error { grid-column: 1 / -1; font-size: var(--text-caption); color: var(--muted); }
 
 @supports not (accent-color: white) {
   .rate-fields input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
@@ -328,9 +698,9 @@ button:disabled { opacity: .6; cursor: default; }
 }
 
 .value-panel > :nth-child(2) { border-left: 1px solid var(--line); padding-inline-start: 14px; }
-.key-number { font-size: clamp(2rem, 10cqi, 2.75rem); letter-spacing: -.035em; font-weight: 600; line-height: 1.13; font-variant-numeric: tabular-nums; }
+.key-number { font-size: clamp(2.5rem, 10cqi, 2.75rem); letter-spacing: -.035em; font-weight: 600; line-height: 1.13; font-variant-numeric: tabular-nums; }
 .value-secondary { font-size: 1.45rem; letter-spacing: -.02em; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.delta { font-size: .8125rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.delta { font-size: var(--text-caption); font-variant-numeric: tabular-nums; color: var(--muted); }
 .delta[data-direction="gain"] { color: var(--gain); }
 .delta[data-direction="loss"] { color: var(--loss); }
 .widget-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
@@ -338,14 +708,14 @@ button:disabled { opacity: .6; cursor: default; }
 
 .cash-timeline { display: grid; gap: 10px; }
 .timeline-chart { display: grid; gap: 10px; }
-.timeline-row { display: grid; grid-template-columns: 65px minmax(0, 1fr) 7ch; align-items: center; gap: 8px; font-size: .8125rem; }
+.timeline-row { display: grid; grid-template-columns: 65px minmax(0, 1fr) 7ch; align-items: center; gap: 8px; font-size: var(--text-caption); }
 .timeline-bar { height: 12px; background: var(--line); border-radius: 4px; }
 .timeline-bar span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
 .timeline-row + .timeline-row .timeline-bar span { background: var(--chart-2); }
 .timeline-row strong { font-variant-numeric: tabular-nums; font-weight: 600; text-align: end; white-space: nowrap; }
-.cash-timeline figcaption { color: var(--muted); font-size: .8125rem; }
+.cash-timeline figcaption { color: var(--muted); font-size: var(--text-caption); }
 
-.comparison-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; background: var(--bg); font-size: .8125rem; line-height: 1.3; }
+.comparison-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; background: var(--bg); font-size: var(--text-small); line-height: 1.3; }
 .comparison-table :is(th, td) { border-block-end: 1px solid var(--line); text-align: start; padding: 9px 7px; vertical-align: middle; }
 .comparison-table thead th { color: var(--muted); font-weight: 500; }
 .comparison-table :is(th, td):not(:first-child) { text-align: end; }
@@ -354,18 +724,17 @@ button:disabled { opacity: .6; cursor: default; }
 .comparison-result td { font-size: 1rem; font-weight: 600; }
 .comparison-fixed { font-weight: 600; }
 .comparison-fixed th { border-inline-start: 2px solid var(--chart-2); }
-.comparison-fixed th span { display: block; color: var(--muted); font-size: .75rem; }
+.comparison-fixed th span { display: block; color: var(--muted); font-size: var(--text-caption); }
 
 .class-outline {
   border-top: 1px solid var(--line);
   margin-block-end: 36px;
   padding-block-start: 4px;
   color: var(--muted);
-  font-size: .875rem;
+  font-size: var(--text-small);
 }
 
 .class-outline summary { min-block-size: 44px; padding-block: 10px; cursor: pointer; width: fit-content; }
-.class-outline summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .class-outline ol { display: grid; gap: 20px; max-inline-size: 72ch; margin: 3px 0 0; padding-inline-start: 22px; }
 .class-outline ol ol { gap: 4px; margin-block: 8px 0; }
 .class-outline strong { color: var(--text); font-weight: 600; }
@@ -394,10 +763,4 @@ button:disabled { opacity: .6; cursor: default; }
   .lesson-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block-start: 20px; }
   .lesson-pane { min-block-size: 0; }
   .splitter, .split-controls { display: none; }
-}
-
-@media (max-width: 640px) {
-  .page-shell { padding-inline: 16px; }
-  .header-actions { gap: 4px; }
-  .account-name { display: none; }
 }

@@ -1,25 +1,21 @@
-import { availableLessonCount, listClasses, type ClassEntry } from './catalogue';
+import type { ClassEntry, LessonEntry } from './catalogue';
 
-export type ClassMenuEntry = {
-  number: number;
-  title: string;
-  href: string;
-  availability: string;
-};
+// Every page address the frame links to is built here, so a link and the
+// route it leads to cannot drift apart. This file imports only types from
+// the Class catalogue, so client components can use it without pulling the
+// catalogue's copy into the browser.
+export const HOME_HREF = '/';
+export const CLASSES_HREF = '/classes';
+export const ABOUT_HREF = '/about';
+export const SIGN_IN_HREF = '/auth/sign-in';
+export const SIGN_UP_HREF = `${SIGN_IN_HREF}?mode=signup`;
 
-// The line shown beside a Class wherever its progress is summed up.
-export function lessonAvailability(classEntry: ClassEntry) {
-  return `${availableLessonCount(classEntry)} of ${classEntry.lessons.length} Lessons available`;
+export function classHref(classEntry: Pick<ClassEntry, 'slug'>) {
+  return `${CLASSES_HREF}/${classEntry.slug}`;
 }
 
-// What the Classes menu shows, in catalogue order.
-export function classMenuEntries(): ClassMenuEntry[] {
-  return listClasses().map((classEntry) => ({
-    number: classEntry.number,
-    title: classEntry.title,
-    href: `/classes/${classEntry.slug}`,
-    availability: lessonAvailability(classEntry),
-  }));
+export function lessonHref(lesson: Pick<LessonEntry, 'classSlug' | 'slug'>) {
+  return `${CLASSES_HREF}/${lesson.classSlug}/${lesson.slug}`;
 }
 
 // The value for a link's aria-current attribute, or undefined when the link
