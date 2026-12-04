@@ -6,7 +6,7 @@ const { income } = kiranBakes;
 
 export const readingProfitLesson = {
   id: 'reading-profit',
-  version: 1,
+  version: 2,
   ideas: [
     {
       id: 'gross-profit',
@@ -84,14 +84,14 @@ export const readingProfitLesson = {
       explanation: [
         'Two bakeries can make the same operating profit and leave their owners different amounts. The one that borrows more at the same interest rate has a bigger interest bill. Interest is the cost of using borrowed money. Paying back the amount borrowed reduces the loan owed. The income statement puts the interest bill below operating profit.',
         'Kiran Bakes starts at ₹1,20,000 of operating profit. Another ₹10,000 of income comes from the sale of its old van. Subtract ₹30,000 of total interest to get ₹1,00,000 of profit before tax. After the ₹20,000 tax charge, ₹80,000 remains as net profit. Read the lines in that order and find the point where interest first changes a subtotal.',
-        'The loan control starts with ₹1,50,000 of bank debt at year-end, including ₹30,000 due within a year. It uses the recorded interest to set a rate for this example. Try a zero bank loan and then a ₹4,50,000 bank loan. Lease interest still counts in both views. Tax stays at the same amount for the example so you can isolate interest. In real accounts the tax charge can change as profit changes. Net profit is an accounting result, so it also differs from the cash in the bank.',
+        'The loan control starts with ₹1,20,000 of bank debt at year-end. The ₹30,000 due within a year is part of that total. It uses the recorded interest to set a rate for this example. Try a zero bank loan and then a ₹3,60,000 bank loan. Lease interest still counts in both views. Tax stays at the same amount for the example so you can isolate interest. In real accounts the tax charge can change as profit changes. Net profit is an accounting result, so it also differs from the cash in the bank.',
         'Open Tata Steel in the Cast picker and trace each move between operating profit and reported net profit. Then use HDFC Bank to find interest much higher up the statement. The bank pays for funds such as customer deposits and earns interest by lending and investing those funds. Read its net interest income before looking for the costs and provisions further down.',
       ],
       widget: {
         kind: 'profit-ladder',
         variant: 'net',
         title: 'Bank interest changes net profit',
-        setup: 'Model different amounts of bank debt at a fixed example rate of about 6.67%. Lease interest, other income and tax stay as recorded.',
+        setup: 'Model different amounts of bank debt at a fixed example rate of about 8.33%. Lease interest, other income and tax stay as recorded.',
         loan: { min: 0, max: 600_000, step: 30_000, initial: closingBankDebt },
         castInitial: 'tata-steel',
       },

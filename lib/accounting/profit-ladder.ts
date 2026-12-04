@@ -5,8 +5,7 @@ import type { WaterfallStep } from '../waterfall';
 
 const { income } = kiranBakes;
 const { vanSale } = kiranBakesEvents;
-const closing = kiranBakes.balance.closing;
-export const closingBankDebt = closing.currentBankLoan + closing.bankLoan;
+export const closingBankDebt = kiranBakes.balance.closing.bankLoan;
 const rupees = (value: number) => formatRupees(value * 100);
 
 const total = (label: string, value: number): WaterfallStep => ({ label, value, kind: 'total' });

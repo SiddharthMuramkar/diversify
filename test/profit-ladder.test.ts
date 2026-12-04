@@ -26,10 +26,10 @@ test('shop staff and marketing move operating profit while gross profit stays fi
 
 test('the loan changes bank interest, preserving operating profit, lease interest, and tax', () => {
   const inputs = initialWidgetInputs(readingProfitLesson.ideas[2].widget);
-  assert.equal(inputs.loan, 150_000);
+  assert.equal(inputs.loan, 120_000);
   assert.equal(kiranProfitLadder('net', inputs).result.value, 80_000);
   assert.equal(kiranProfitLadder('net', { loan: 0 }).result.value, 90_000);
-  const biggerLoan = kiranProfitLadder('net', { loan: 450_000 });
+  const biggerLoan = kiranProfitLadder('net', { loan: 360_000 });
   assert.equal(biggerLoan.steps[0].value, 120_000);
   assert.deepEqual(biggerLoan.steps.filter(({ label }) => /interest|^Tax$/.test(label)), [
     { label: 'Bank interest', value: -30_000, kind: 'change' },
