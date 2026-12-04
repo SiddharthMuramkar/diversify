@@ -4,6 +4,7 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/newsreader/standard.css';
 import './globals.css';
 import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
+import { THEME_RESTORE_SCRIPT } from '@/lib/theme';
 
 export const metadata: Metadata = {
   title: { template: `%s · ${BRAND_NAME}`, default: BRAND_NAME },
@@ -12,12 +13,10 @@ export const metadata: Metadata = {
   openGraph: { siteName: BRAND_NAME, type: 'website', locale: 'en_IN' },
 };
 
-const restoreTheme = "try { if (localStorage.getItem('diversify-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}";
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" data-theme="dark" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: restoreTheme }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_RESTORE_SCRIPT }} /></head>
       <body>{children}</body>
     </html>
   );

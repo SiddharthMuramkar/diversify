@@ -20,6 +20,7 @@ import {
   type CheckpointReason,
   type LessonStep,
 } from "../lib/lesson";
+import ThemeToggle from "./_frame/theme-toggle";
 import { signOutAction } from "./actions";
 import SplitWorkspace from "./split-workspace";
 import { useLessonProgress } from "./use-lesson-progress";
@@ -50,7 +51,6 @@ type TutorTurn = {
   fallback?: boolean;
 };
 
-const THEME_KEY = "diversify-theme";
 const tutorError = z.object({ error: z.string().min(1).max(250) });
 
 function measureAfterPaint(name: string, start: number) {
@@ -78,16 +78,6 @@ export default function LessonWorkspace({
   const questionInFlight = useRef(false);
   const canAsk = authenticated || !authEnabled;
   const comparison = turns.find((turn) => turn.id === selectedComparison)?.comparison;
-
-  function toggleTheme() {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem(THEME_KEY, next);
-    } catch {
-      // The theme still applies during this visit.
-    }
-  }
 
   function updateTurn(id: string, update: (turn: TutorTurn) => TutorTurn) {
     setTurns((previous) => previous.map((turn) => turn.id === id ? update(turn) : turn));
@@ -206,10 +196,7 @@ export default function LessonWorkspace({
         <div className="page-shell header-shell">
           <a className="brand" href="/">Diversify</a>
           <div className="header-actions">
-            <button className="button quiet" type="button" onClick={toggleTheme}>
-              <span className="theme-to-light">Light theme</span>
-              <span className="theme-to-dark">Dark theme</span>
-            </button>
+            <ThemeToggle />
             {authenticated ? (
               <>
                 {userLabel && <span className="account-name">{userLabel}</span>}
