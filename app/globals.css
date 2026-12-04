@@ -672,20 +672,15 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .landing-widget-caption { color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
 .landing-widget-takeaway { margin-block-start: auto; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
 
-/* Present value: today against the payment, as two bars. */
-.pv-row {
-  display: grid;
-  grid-template-columns: 4.75rem minmax(0, 1fr) 5.5rem;
-  align-items: center;
-  gap: var(--space-12);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
-}
-.pv-row-label { color: var(--muted); }
-.pv-row-value { font-weight: 600; text-align: end; }
-.pv-track { display: block; block-size: 14px; }
-.pv-bar { display: block; block-size: 100%; background: var(--chart-2); border-radius: 4px; transition: inline-size 150ms ease-out; }
+/* Present value: today against the payment, as two bars on a zero baseline,
+   the same height as the compound-growth chart so a row of Widgets balances. */
+.pv-chart { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; }
+.pv-chart > figcaption { grid-column: 1 / -1; }
+.pv-cell { display: flex; align-items: flex-end; justify-content: center; block-size: 9rem; padding-inline: var(--space-8); border-block-end: 1px solid var(--line); }
+.pv-bar { display: block; inline-size: min(100%, 8rem); background: var(--chart-2); border-radius: 3px 3px 0 0; transition: block-size 150ms ease-out; }
 .pv-bar[data-series="main"] { background: var(--accent); }
+.pv-label { display: grid; justify-items: center; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; font-variant-numeric: tabular-nums; }
+.pv-label strong { color: var(--text); font-weight: 600; }
 
 /* Compound growth: one bar per year, the last in the accent. */
 .growth-bars { display: flex; align-items: flex-end; gap: 3px; block-size: 9rem; border-block-end: 1px solid var(--line); }
@@ -970,28 +965,6 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
    itself out by the slot's width, not the window's. */
 .landing-widgets { display: grid; gap: var(--space-16); }
 .landing-widget-slot { display: grid; min-inline-size: 0; container: landing-widget / inline-size; }
-
-/* What a slot shows before its Widget exists: the idea, one sentence and the
-   Class that teaches it. The link's hit area covers the card. */
-.landing-slot-card {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: var(--space-8);
-  padding: var(--space-24);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.landing-slot-teaser { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
-.landing-slot-more { margin-block-start: var(--space-8); font-size: var(--text-small); font-weight: 500; }
-.landing-slot-link { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.landing-slot-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
-.landing-slot-link:focus-visible { outline: none; }
-.landing-slot-card:has(.landing-slot-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.landing-slot-card:has(.landing-slot-link:hover) { border-color: var(--muted); }
-.landing-slot-card:has(.landing-slot-link:hover) .landing-slot-link { text-decoration-thickness: 2px; }
 
 /* How a Lesson works: one card in two halves with a rule between them, as
    the two panes of a Lesson sit, then the Lesson's steps in order. */

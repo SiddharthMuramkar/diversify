@@ -5,8 +5,8 @@ import WidgetShell from "../widget-shell";
 // Pieces shared by the four landing Widgets (WIDGETS.md §2 to §5). They hold no
 // state and import no catalogue copy, so client Widgets can use them freely.
 
-// The Class a Widget belongs to. Built on the server by `widgetClassLink()` in
-// `widget-class-link.ts` and passed down as a prop.
+// The Class a Widget belongs to. The landing page builds it on the server from the
+// slot's Class (`app/_landing/landing-widgets.tsx`) and passes it down as a prop.
 export type WidgetClassLink = { number: number; title: string; href: string };
 
 // Header → controls → result → visual → takeaway, in the Widget shell every Widget

@@ -44,18 +44,20 @@ export default function PresentValueWidget({ classLink }: { classLink: WidgetCla
         <KeyResult label="Worth today" value={today} note={<>The {payment} payment never changes</>} forIds={`${id}-rate`} />
       </ResultPanel>
 
-      <div className="landing-widget-figure pv-chart">
-        <div className="pv-row">
-          <span className="pv-row-label">Today</span>
-          <span className="pv-track"><span className="pv-bar" data-series="main" style={{ inlineSize: `${(100 * todayPaise) / PAYMENT_PAISE}%` }} /></span>
-          <span className="pv-row-value">{today}</span>
-        </div>
-        <div className="pv-row">
-          <span className="pv-row-label">In 1 year</span>
-          <span className="pv-track"><span className="pv-bar" style={{ inlineSize: "100%" }} /></span>
-          <span className="pv-row-value">{payment}</span>
-        </div>
-      </div>
+      <figure className="landing-widget-figure pv-chart">
+        <figcaption className="landing-widget-chart-head">
+          <span>The same promise, now and when it is paid</span>
+          <span>Top of chart: {payment}</span>
+        </figcaption>
+        <span className="pv-cell" aria-hidden="true">
+          <span className="pv-bar" data-series="main" style={{ blockSize: `${(100 * todayPaise) / PAYMENT_PAISE}%` }} />
+        </span>
+        <span className="pv-cell" aria-hidden="true">
+          <span className="pv-bar" style={{ blockSize: "100%" }} />
+        </span>
+        <span className="pv-label">Today <strong>{today}</strong></span>
+        <span className="pv-label">In 1 year <strong>{payment}</strong></span>
+      </figure>
     </LandingWidgetShell>
   );
 }
