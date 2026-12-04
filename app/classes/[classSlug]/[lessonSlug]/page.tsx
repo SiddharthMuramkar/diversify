@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ComponentType } from "react";
 import { findLesson, nearestAvailableLesson, type LessonEntry } from "@/lib/catalogue";
 import { lessonPosition, lessonTrail } from "@/lib/class-pages";
-import { HOME_HREF, lessonHref } from "@/lib/site-nav";
+import { hasLessonWorkspace, type LessonWorkspaceId } from "@/lib/lesson-workspaces";
+import { signInHref } from "@/lib/return-path";
+import { getViewer, isLocalLesson } from "@/lib/server/auth";
+import { lessonHref } from "@/lib/site-nav";
+import PresentValueWorkspace, { type LessonWorkspaceProps } from "../../../lesson-workspace";
 import Breadcrumbs from "../../../_classes/breadcrumbs";
 import LessonPosition from "../../../_classes/lesson-position";
 import PreviousNext from "../../../_classes/previous-next";
@@ -25,26 +30,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // One page for every Lesson. What it shows depends only on the Lesson status.
 export default async function LessonPage({ params }: Props) {
   const lesson = await lessonFor(params);
-  return lesson.status === "Available" ? <AvailableLesson lesson={lesson} /> : <InProgressLesson lesson={lesson} />;
+  return lesson.status === "Available" ? <AvailableLesson lesson={lesson} /> : <LessonPreview lesson={lesson} />;
 }
 
-// Ticket #8 replaces this with the Lesson workspace (Tutor and Widgets). Until
-// then the Lesson itself is on the home page, and this page links to it. It
-// is a link, not a redirect, so it cannot loop with a redirect from there.
-function AvailableLesson({ lesson }: { lesson: LessonEntry }) {
+// An Available Lesson opens its workspace: the Tutor pane, the split bar and
+// the Widgets, across the full width of the window. The workspace is picked
+// by Lesson id. Each workspace is wired to its own Lesson's progress and
+// Tutor, so a Lesson never opens another Lesson's workspace.
+const lessonWorkspaces: Record<LessonWorkspaceId, ComponentType<LessonWorkspaceProps>> = {
+  "present-value": PresentValueWorkspace,
+};
+
+async function AvailableLesson({ lesson }: { lesson: LessonEntry }) {
+  // A test keeps the catalogue from marking a Lesson Available before its
+  // workspace exists. If one slips through, show what the Lesson will teach.
+  if (!hasLessonWorkspace(lesson.id)) return <LessonPreview lesson={lesson} />;
+
+  const Workspace = lessonWorkspaces[lesson.id];
+  const viewer = await getViewer();
   return (
-    <div className="page-shell page-content lesson-page">
+    <div className="page-shell full-width lesson-workspace-page">
       <Breadcrumbs trail={lessonTrail(lesson)} />
-      <header className="page-intro">
-        <LessonPosition lesson={lesson} />
-        <h1>{lesson.title}</h1>
-        <p className="prose">This Lesson is ready. The Tutor explains the idea step by step, and you move the numbers yourself in a Widget.</p>
-        <p><Link className="button primary" href={HOME_HREF}>Open the Lesson</Link></p>
-      </header>
-      <div className="lesson-page-body">
-        <LessonGoals lesson={lesson} />
-        <LessonKeyIdeas lesson={lesson} />
-      </div>
+      <Workspace
+        authenticated={Boolean(viewer)}
+        authEnabled={!isLocalLesson()}
+        signInPath={signInHref(lessonHref(lesson))}
+        heading={(
+          <>
+            <LessonPosition lesson={lesson} />
+            <h1 id="lesson-title">{lesson.title}</h1>
+          </>
+        )}
+      />
       <PreviousNext lesson={lesson} />
     </div>
   );
@@ -52,8 +69,10 @@ function AvailableLesson({ lesson }: { lesson: LessonEntry }) {
 
 // The preview of a Lesson that is not open yet: what it will teach, and where
 // to learn something now.
-function InProgressLesson({ lesson }: { lesson: LessonEntry }) {
-  const nearest = nearestAvailableLesson(lesson);
+function LessonPreview({ lesson }: { lesson: LessonEntry }) {
+  // An Available Lesson is its own nearest, and a page never points at itself.
+  const available = nearestAvailableLesson(lesson);
+  const nearest = available?.id === lesson.id ? undefined : available;
   return (
     <div className="page-shell page-content lesson-page">
       <Breadcrumbs trail={lessonTrail(lesson)} />

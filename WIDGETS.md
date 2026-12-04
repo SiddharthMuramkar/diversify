@@ -49,13 +49,15 @@ Order is fixed. Optional slots: description, secondary result, legend, footnote.
 
 | Property | Value |
 |---|---|
-| Width | 100% of the widget pane, `max-width: 760px` |
+| Width | 100% of the space it is given (the Widget pane in a Lesson), `max-width: 760px` |
 | Height | Auto (mockups are 760 × 720 for comparison only) |
 | Padding | `28px 32px` (20px 18px when the widget is narrower than 600px) |
 | Background | `--surface` |
 | Border | 1px `--line`, radius 12px |
 | Layout | Flex column, `gap: 20px` between slots |
 | Container | `container-type: inline-size` so blocks respond to the widget's width, not the viewport |
+
+In code the shell is two elements, because a container cannot restyle itself. The outer `widget-shell` is the size container, named `widget`, and holds the 760px maximum. The inner `widget` carries the background, border and padding. Use the `WidgetShell` component (`app/widget-shell.tsx`) for both, in a Lesson or on any other page, and write the Widget's responsive rules as `@container widget (…)`. Units such as `cqi` then measure the Widget too.
 
 Inner panels (result panel, explain panel) use `--bg` fill, 1px `--line`, radius 12px, padding `16px 20px`. Never nest a panel inside a panel.
 
@@ -259,7 +261,7 @@ Reference fixtures for future widgets:
 - Show the learner what their input changes and which assumptions stay fixed. Pair a native range with a labelled exact-value field. For the pilot, accept 0–40% in 0.25-point steps, start at 10%, and offer one reset. Keep the last valid scenario visible while the learner corrects invalid input.
 - Recalculate locally from typed inputs. Rate edits update both the key number and its visual in the next paint. Saved progress syncs separately. Record slider-to-paint, question-to-text, and question-to-comparison timings locally with the browser Performance API.
 - Read the current state at Send. The captured rate and baseline belong to that question. Render the returned comparison with those read-only rates, plus a clear label for the unchanged payment. Changing the live rate keeps the question’s comparison intact.
-- Retain the learner’s pane width across reloads. The comparison requests extra workspace width when room allows, then closing it restores the preferred split. Use container queries to adjust table spacing to the workspace.
+- Retain the learner’s pane width across reloads. The comparison requests extra workspace width when room allows, then closing it restores the preferred split. Use container queries on the Widget shell to adjust table spacing to the Widget's own width.
 
 ---
 
