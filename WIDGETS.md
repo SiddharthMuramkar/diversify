@@ -149,7 +149,7 @@ For a bridge from one number to another (profit → free cash flow).
 - Columns flex 1, `gap: 12px`, bar width 64px, plot height ~140px, a 1px `--line` zero line.
 - Distinguish totals, additions, and subtractions with the Widget palette and signed values.
 - Value label above each bar (13px / 600, signed: `+50`, `−120`). Step names below (13px `--muted`, may wrap to 2 lines).
-- The y-range must include negatives if the result can go below zero.
+- The y-range must include negatives if the result can go below zero. A compact layout may put the same marks on horizontal tracks with their values in a table.
 
 ### 5.10 `stackedBar`
 For what something is made of (DCF value split, components of a rate).
@@ -301,6 +301,7 @@ Build the catalog in `@json-render/core` and register React components in `@json
 | `CafeSale` | Takes the invoice and payment ranges and a fixed ingredient cost. Shows the sale’s profit, unpaid amount and cash received. |
 | `PeriodBars` | Takes a sale, flour purchase, or delivery contract with one editable amount. Compares recorded sales or costs with cash across fixed periods, with a labelled data table. |
 | `CostSpreader` | Takes a purchase price and useful-life range. Shows the day-one cash outflow and one equal charge for each full year of use, assuming zero value at the end. |
+| `ProfitLadder` | Takes a profit subtotal, its controls and the starting Cast company. Shows a signed waterfall for Kiran Bakes and sourced lines for the chosen Cast company. |
 
 Example comparison spec for 10% versus 20%:
 

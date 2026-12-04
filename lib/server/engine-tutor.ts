@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { cast, type CastFigure } from '../accounting/cast';
+import { getCastProfit } from '../accounting/profit-cast';
+import { kiranProfitLadder } from '../accounting/profit-ladder';
 import { accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost } from '../accounting/widget-maths';
 import { findEngineLesson } from '../engine-lessons';
 import { kiranBakes } from '../kiran-bakes';
@@ -74,6 +76,18 @@ function describeWidget(widget: EngineWidget, inputs: WidgetInputs): string | nu
           return `The bakery receives ${rupees(advance)} at signing and ${rupees(cash[1])} in each of Years 2 and 3. Equal deliveries earn ${rupees(annualSales)} of sales each year. ${yearOne}`;
         }
       }
+    }
+    case 'profit-ladder': {
+      const company = cast.find(({ id }) => id === inputs.company);
+      if (!company) return null;
+      const bakery = kiranProfitLadder(widget.variant, inputs);
+      const companyProfit = getCastProfit(company, widget.variant);
+      const { result, comparison } = companyProfit;
+      const format = (amount: number) => `${rupees(amount)} crore`;
+      const companyContext = comparison
+        ? `${comparison.reported.label} is ${format(comparison.reported.value)} and ${comparison.adjusted.label} is ${format(comparison.adjusted.value)}. ${comparison.explanation}`
+        : `${result.label} is ${format(result.value)}. ${companyProfit.explanation}`;
+      return `At Kiran Bakes in the FY ${kiranBakes.financialYear} Widget, ${bakery.result.label} is ${rupees(bakery.result.value)}. ${bakery.explanation} The selected Cast example is ${company.name}, FY ${company.financialYear}, consolidated and rounded. ${companyContext}`;
     }
     case 'cost-spreader': {
       const years = Number(inputs.years);

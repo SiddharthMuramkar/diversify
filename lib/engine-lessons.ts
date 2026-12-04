@@ -1,8 +1,9 @@
 import { companyAccountsLesson } from './accounting/company-accounts';
+import { readingProfitLesson } from './accounting/reading-profit';
 import { whenASaleCountsLesson } from './accounting/when-a-sale-counts';
 import type { LessonDefinition } from './lesson-engine';
 
-export const engineLessons: readonly LessonDefinition[] = [companyAccountsLesson, whenASaleCountsLesson];
+export const engineLessons: readonly LessonDefinition[] = [companyAccountsLesson, whenASaleCountsLesson, readingProfitLesson];
 
 export function findEngineLesson(lessonId: string) {
   return engineLessons.find(({ id }) => id === lessonId);

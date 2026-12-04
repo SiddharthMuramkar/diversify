@@ -134,7 +134,7 @@ const content: readonly TopicContent[] = [
         id: 'reading-profit',
         slug: 'reading-profit',
         title: 'How do you read profit from top to bottom?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Follow sales down through gross profit, operating profit and net profit',

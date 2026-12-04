@@ -303,3 +303,25 @@ test('the provider deadline still delivers the authored reply when upstream stal
   assert.match(result[1].text, /₹110.*₹100.*₹91\.67/);
   assert.equal(result.at(-1).fallback, true);
 });
+
+test('the profit Tutor captures current bakery settings and the selected Cast measure', () => {
+  const scenarios = [
+    ['gross-profit', { flour: 160_000, company: 'hdfc-bank' }, /Gross profit is ₹3,20,000.*HDFC Bank.*Net interest income/i],
+    ['operating-profit', { staff: 250_000, marketing: 100_000, company: 'trent' }, /Operating profit is −₹1,00,000.*Trent.*Worked-out operating profit/i],
+    ['net-profit', { loan: 450_000, company: 'tata-steel' }, /Net profit is ₹60,000.*bank interest is ₹30,000.*Tata Steel/i],
+    ['one-off-profit', { van: 'excluded', company: 'swiggy' }, /Net profit is ₹70,000.*Swiggy.*−₹4,154 crore.*−₹2,871 crore/i],
+  ] as const;
+
+  for (const [ideaId, widgetValues, context] of scenarios) {
+    const prepared = prepareEngineTutorQuestion({ ...engineQuestion, lessonId: 'reading-profit', ideaId, widgetValues });
+    assert.ok(prepared, ideaId);
+    assert.match(prepared.fallback, context);
+    assert.match(prepared.instructions, context);
+  }
+});
+
+test('the profit Tutor rejects a Cast picker value or expense outside the authored controls', () => {
+  const input = { ...engineQuestion, lessonId: 'reading-profit', ideaId: 'gross-profit' };
+  assert.equal(prepareEngineTutorQuestion({ ...input, widgetValues: { flour: 125_000, company: 'other-company' } }), null);
+  assert.equal(prepareEngineTutorQuestion({ ...input, widgetValues: { flour: 122_500, company: 'trent' } }), null);
+});

@@ -159,19 +159,22 @@ test('the next Available Lesson skips previews and never points backwards', () =
   }
 });
 
-test('the first two accounting Lessons are Available and lead along the path', () => {
+test('the first three accounting Lessons are Available and lead along the path', () => {
   const accounts = findLesson('numbers-and-stats', 'company-accounts');
   const sale = findLesson('numbers-and-stats', 'when-a-sale-counts');
-  assert.ok(accounts && sale);
+  const profit = findLesson('numbers-and-stats', 'reading-profit');
+  assert.ok(accounts && sale && profit);
   assert.equal(accounts.status, 'Available');
   assert.equal(sale.status, 'Available');
   assert.equal(nextAvailableLesson(accounts)?.id, sale.id);
-  assert.equal(nextAvailableLesson(sale)?.id, 'present-value');
+  assert.equal(profit.status, 'Available');
+  assert.equal(nextAvailableLesson(sale)?.id, profit.id);
+  assert.equal(nextAvailableLesson(profit)?.id, 'present-value');
 });
 
 test('each Topic counts how many of its Lessons are Available', () => {
   assert.deepEqual(listTopics().map((entry) => [entry.title, availableLessonCount(entry)]), [
-    ['Numbers and stats', 2],
+    ['Numbers and stats', 3],
     ['Basics of finance', 1],
     ['Corporate finance and valuation', 0],
     ['Diversification', 0],

@@ -4,15 +4,20 @@ import { defineCatalog, type Spec } from "@json-render/core";
 import { defineRegistry, JSONUIProvider, Renderer } from "@json-render/react";
 import { schema } from "@json-render/react/schema";
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { cast } from "@/lib/accounting/cast";
+import { getCastProfit } from "@/lib/accounting/profit-cast";
+import { kiranProfitLadder } from "@/lib/accounting/profit-ladder";
+import { kiranBakes } from "@/lib/kiran-bakes";
 import {
   accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects,
 } from "@/lib/accounting/widget-maths";
-import { balanceWidget, costSpreaderWidget, eventWidget, periodBarsWidget, saleWidget, statements, timelineWidget,
-  type BalanceWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget,
+import { balanceWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
+  type BalanceWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
   type SaleWidget, type TimelineWidget, type WidgetInputs,
 } from "@/lib/lesson-engine";
 import { formatRupees } from "@/lib/lesson";
 import type { TopicLink } from "@/lib/site-nav";
+import Waterfall from "./waterfall";
 import WidgetShell, { WidgetTopic } from "./widget-shell";
 
 const rupees = (value: number) => formatRupees(value * 100);
@@ -37,6 +42,7 @@ const catalog = defineCatalog(schema, {
     EventSorter: { props: eventWidget, description: "See the statements affected by a transaction." },
     CafeSale: { props: saleWidget, description: "Change a sale and see the corresponding profit, cash and receivable." },
     PeriodBars: { props: periodBarsWidget, description: "Compare what counts in the accounts with when cash moves." },
+    ProfitLadder: { props: profitLadderWidget, description: "Trace a change through the bakery’s profit and read the corresponding lines in a Cast company’s accounts." },
     CostSpreader: { props: costSpreaderWidget, description: "Spread one purchase price across the years an asset is used." },
   },
   actions: {},
@@ -49,6 +55,7 @@ const { registry } = defineRegistry(catalog, {
     EventSorter: ({ props }) => <EventSorter widget={props} />,
     CafeSale: ({ props }) => <CafeSale widget={props} />,
     PeriodBars: ({ props }) => <PeriodBars widget={props} />,
+    ProfitLadder: ({ props }) => <ProfitLadder widget={props} />,
     CostSpreader: ({ props }) => <CostSpreader widget={props} />,
   },
 });
@@ -60,6 +67,7 @@ const widgetKind = {
   "statement-table": "CafeSale",
   "period-bars": "PeriodBars",
   "cost-spreader": "CostSpreader",
+  "profit-ladder": "ProfitLadder",
 } satisfies Record<EngineWidget["kind"], string>;
 
 export default function EngineWidgetView({ widget, topicLink, children, ...controls }: Controls & {
@@ -88,12 +96,12 @@ export default function EngineWidgetView({ widget, topicLink, children, ...contr
   );
 }
 
-function WidgetResult({ label, result, children, explanation }: {
-  label: string; result: ReactNode; children: ReactNode; explanation: ReactNode;
+function WidgetResult({ label, result, children, explanation, className = "" }: {
+  className?: string; label: string; result: ReactNode; children: ReactNode; explanation: ReactNode;
 }) {
   const labelId = useId();
   return (
-    <div className="accounting-result present-value-visual">
+    <div className={`accounting-result present-value-visual ${className}`}>
       <div className="accounting-visual">
         <div>
           <p className="field-label" id={labelId}>{label}</p>
@@ -473,5 +481,91 @@ function CostSpreader({ widget }: { widget: CostSpreaderWidget }) {
         </figure>
       </WidgetResult>
     </>
+  );
+}
+
+function ProfitLadderControls({ widget }: { widget: ProfitLadderWidget }) {
+  const { inputs, onChange, disabled } = useControls();
+
+  switch (widget.variant) {
+    case "gross":
+      return <ExactRange label="Flour used" exactLabel="Flour cost (₹)" range={widget.flour} value={Number(inputs.flour)}
+        onChange={(flour) => onChange({ ...inputs, flour })} format={rupees} disabled={disabled} />;
+    case "operating":
+      return (
+        <div className="accounting-control-grid">
+          <ExactRange label="Shop staff" exactLabel="Staff cost (₹)" range={widget.staff} value={Number(inputs.staff)}
+            onChange={(staff) => onChange({ ...inputs, staff })} format={rupees} disabled={disabled} />
+          <ExactRange label="Marketing" exactLabel="Marketing (₹)" range={widget.marketing} value={Number(inputs.marketing)}
+            onChange={(marketing) => onChange({ ...inputs, marketing })} format={rupees} disabled={disabled} />
+        </div>
+      );
+    case "net":
+      return <ExactRange label="Bank loan" exactLabel="Loan (₹)" range={widget.loan} value={Number(inputs.loan)}
+        onChange={(loan) => onChange({ ...inputs, loan })} format={rupees} disabled={disabled} />;
+    case "one-off":
+      return (
+        <label className="profit-ladder-toggle">
+          <input type="checkbox" checked={inputs.van === "included"} disabled={disabled}
+            onChange={(event) => onChange({ ...inputs, van: event.currentTarget.checked ? "included" : "excluded" })} />
+          Include the van gain
+        </label>
+      );
+  }
+}
+
+function ProfitLadder({ widget }: { widget: ProfitLadderWidget }) {
+  const { inputs } = useControls();
+  const { steps, result, explanation } = kiranProfitLadder(widget.variant, inputs);
+  const label = widget.variant === "one-off"
+    ? inputs.van === "included" ? "Net profit with van gain" : "Net profit without van gain"
+    : result.label;
+
+  return (
+    <>
+      <ProfitLadderControls widget={widget} />
+      <WidgetResult label={label} result={rupees(result.value)} className="profit-ladder-result" explanation={<p>{explanation}</p>}>
+        <Waterfall caption={`Kiran Bakes · FY ${kiranBakes.financialYear}`} steps={steps} format={rupees} />
+      </WidgetResult>
+      <CastProfitPanel focus={widget.variant} />
+    </>
+  );
+}
+
+function CastProfitPanel({ focus }: { focus: ProfitLadderWidget["variant"] }) {
+  const id = useId();
+  const { inputs, onChange, disabled } = useControls();
+  const company = cast.find(({ id }) => id === inputs.company);
+  if (!company) return null;
+
+  const { steps, explanation, citations, comparison } = getCastProfit(company, focus);
+  const crore = (value: number) => `${rupees(value)} crore`;
+
+  return (
+    <section className="profit-cast" aria-labelledby={id}>
+      <h4 id={id}>The Cast</h4>
+      <p className="widget-footnote">Simplified consolidated accounts · FY {company.financialYear} · whole ₹ crore</p>
+      <div className="profit-cast-choice">
+        <label className="field-label" htmlFor={`${id}-company`}>Cast company</label>
+        <select id={`${id}-company`} className="text-input" value={company.id} disabled={disabled}
+          onChange={(event) => onChange({ ...inputs, company: event.currentTarget.value })}>
+          {cast.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </div>
+      <Waterfall caption={company.name} steps={steps} format={rupees} />
+      <p className="widget-footnote">{explanation}</p>
+      {comparison && (
+        <div className="profit-cast-comparison">
+          <dl>
+            <div><dt>{comparison.reported.label}</dt><dd>{crore(comparison.reported.value)}</dd></div>
+            <div><dt>{comparison.adjusted.label}</dt><dd>{crore(comparison.adjusted.value)}</dd></div>
+          </dl>
+          <p className="widget-footnote">{comparison.explanation}</p>
+        </div>
+      )}
+      <ul className="profit-cast-sources" aria-label="Annual report pages">
+        {citations.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
+      </ul>
+    </section>
   );
 }

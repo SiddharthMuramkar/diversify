@@ -2,7 +2,7 @@
 
 An app for learning finance step by step, ending with diversification. A learner moves through five Topics in order. Each Topic is a numbered list of Lessons, and a Lesson pairs a written Tutor with Widgets the learner moves. The words Topic, Lesson, Lesson status, Widget and Tutor are defined in [GLOSSARY.md](GLOSSARY.md) and used exactly, in the code, the docs and every page.
 
-Three of 40 Lessons are Available. Topic 1 · Lesson 1, "What do a company's accounts tell you?", introduces the three financial statements. Topic 1 · Lesson 2, "When does a sale count?", shows when sales and costs reach the accounts. Topic 2 · Lesson 2, "What is future money worth today?", shows how a discount rate changes the value today of a fixed future payment. The other 37 Lessons are In progress and each has a page that says what it will teach.
+Four of 40 Lessons are Available. Topic 1 · Lesson 1, "What do a company's accounts tell you?", introduces the three financial statements. Topic 1 · Lesson 2, "When does a sale count?", shows when sales and costs reach the accounts. Topic 1 · Lesson 3, "How do you read profit from top to bottom?", follows an income statement from sales to net profit. Topic 2 · Lesson 2, "What is future money worth today?", shows how a discount rate changes the value today of a fixed future payment. The other 36 Lessons are In progress and each has a page that says what it will teach.
 
 ## Pages
 
