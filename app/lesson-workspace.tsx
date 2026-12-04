@@ -14,7 +14,6 @@ import {
   formatRate,
   formatRupees,
   lessonDefinition,
-  lessonSources,
   lessonSteps,
   presentValuePaise,
   type CheckpointDirection,
@@ -34,7 +33,6 @@ const phaseLabels: Record<LessonStep, string> = {
   review: "Review",
 };
 
-type SourceId = (typeof lessonSources)[number]["id"];
 const tutorEvent = z.discriminatedUnion("type", [
   z.object({ questionId: z.string(), type: z.literal("text"), text: z.string() }),
   comparisonSchema.extend({ questionId: z.string(), type: z.literal("comparison") }),
@@ -46,7 +44,6 @@ type TutorTurn = {
   id: string;
   question: string;
   text: string;
-  sources: SourceId[];
   comparison?: Comparison;
   finished?: boolean;
   error?: string;
@@ -107,7 +104,7 @@ export default function LessonWorkspace({
     questionInFlight.current = true;
     setQuestion("");
     setStreaming(true);
-    setTurns((previous) => [...previous, { id, question: text, text: "", sources: [] }]);
+    setTurns((previous) => [...previous, { id, question: text, text: "" }]);
 
     let finished = false;
     let firstText = true;
@@ -139,7 +136,7 @@ export default function LessonWorkspace({
           }
           break;
         case "sources":
-          updateTurn(id, (turn) => ({ ...turn, sources: [...new Set(part.sourceIds)] }));
+          // Part of the Tutor's event contract. Nothing is shown for it.
           break;
         case "done":
           finished = true;
@@ -275,13 +272,6 @@ export default function LessonWorkspace({
                       {turn.text && <p className="tutor-copy">{turn.text}</p>}
                       {!turn.finished && !turn.text && !turn.error && <p className="tutor-copy">Thinking…</p>}
                       {turn.error && <p className="tutor-notice" role="status">{turn.error}</p>}
-                      {turn.sources.length > 0 && (
-                        <ul className="source-list" aria-label="Lesson references">
-                          {lessonSources.filter(({ id }) => turn.sources.includes(id)).map((source) => (
-                            <li key={source.id}><a className="source-link" href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a></li>
-                          ))}
-                        </ul>
-                      )}
                       {turn.comparison && (
                         <button
                           className="button"

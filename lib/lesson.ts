@@ -77,21 +77,11 @@ export function formatRate(rateBps: number) {
 export const lessonSources = [
   {
     id: 'discounting',
-    title: 'Discounting and compounding · slide 3',
-    url: 'https://pages.stern.nyu.edu/~adamodar/pdfiles/FoundationsOnline/slides/session6.pdf#page=3',
     note: 'At a higher discount rate, a fixed future payment has a lower value today. The payment itself stays fixed.',
-    author: 'Aswath Damodaran',
-    slide: 3,
-    scope: 'Reference and citation. Value It authors the explanation, examples, and visualizations.',
   },
   {
     id: 'simple-cash-flows',
-    title: 'Simple cash flows · slide 7',
-    url: 'https://pages.stern.nyu.edu/~adamodar/pdfiles/FoundationsOnline/slides/session6.pdf#page=7',
     note: 'For a single payment, divide the payment by (1 + annual rate) raised to the number of years. This lesson fixes the term at one year.',
-    author: 'Aswath Damodaran',
-    slide: 7,
-    scope: 'Reference and citation. Value It authors the explanation, examples, and visualizations.',
   },
 ] as const;
 
