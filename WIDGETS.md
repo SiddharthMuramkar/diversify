@@ -1,0 +1,331 @@
+# Value It — Widget Design Spec
+
+Version 1.0 · 2026-12-04
+Companion to `DESIGN.md` for tokens, type, and layout.
+Reference mockups: Widget library page of https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop
+
+Value It uses Vercel Labs json-render to render a catalog of teaching widgets in the workspace. React components implement each interaction and TypeScript computes each financial result. The Vercel AI SDK streams tutor explanations and can request a comparison of scenarios captured for a question.
+
+---
+
+## 1. Principles
+
+1. **One idea per widget.** A widget proves one claim ("When rates rise, bond prices fall"). If you need two claims, make two widgets.
+2. **The learner moves something, a number answers.** At least one input, exactly one key number, at most one chart.
+3. **Compute every result from the inputs.** Show units and distinguish example assumptions from calculated results. Use full calculation precision until display rounding.
+4. **Same anatomy every time.** Header → controls → result → visual → takeaway. Learners should never have to re-learn how a widget works.
+5. **Quiet chrome, loud numbers.** Borders and labels recede; the key number and the main chart series carry the accent.
+6. **No illustration.** No characters, mascots, 3D scenes or decorative icons. Shapes exist only to encode data. (A 24px stroke person icon may label a party such as "lenders" or "owners"; that's the only figure allowed.)
+
+---
+
+## 2. Anatomy
+
+```
+┌─ Widget shell ─────────────────────────────────────────────┐
+│ Session 7: Valuing contractual claims (bonds)   ← eyebrow  │
+│ When rates rise, bond prices fall               ← title    │
+│ A bond promises fixed coupons… Face value ₹1,000.  ← desc  │
+│                                                            │
+│ [Coupon rate ──●── 8%] [Years ──●── 10] [Yield ──●── 10%]  │ ← controls
+│                                                            │
+│ ┌ Result panel ─────────────────────┬──────────────────┐   │
+│ │ Price of the bond                 │ If yield +1%     │   │
+│ │ ₹877.11                           │ ▼ 6.1%           │   │
+│ │ At a discount: coupon < yield     │ Longer bonds…    │   │
+│ └───────────────────────────────────┴──────────────────┘   │
+│                                                            │
+│ legend · chart (line / bars / waterfall / stacked / blocks)│ ← visual
+│                                                            │
+│ Takeaway sentence. Assumptions sentence.        ← footnote │
+└────────────────────────────────────────────────────────────┘
+```
+
+Order is fixed. Optional slots: description, secondary result, legend, footnote. A **formula row** or **stat row** may replace the result panel. A **table** may sit beside the result panel (see Cash flows).
+
+---
+
+## 3. Shell and spacing
+
+| Property | Value |
+|---|---|
+| Width | 100% of the widget pane, `max-width: 760px` |
+| Height | Auto (mockups are 760 × 720 for comparison only) |
+| Padding | `28px 32px` (20px 18px when the widget is narrower than 600px) |
+| Background | `--surface` |
+| Border | 1px `--line`, radius 12px |
+| Layout | Flex column, `gap: 20px` between slots |
+| Container | `container-type: inline-size` so blocks respond to the widget's width, not the viewport |
+
+Inner panels (result panel, explain panel) use `--bg` fill, 1px `--line`, radius 12px, padding `16px 20px`. Never nest a panel inside a panel.
+
+---
+
+## 4. Typography inside widgets
+
+| Element | Style |
+|---|---|
+| Eyebrow | Geist 13/21, `--muted`, sentence case: `Session N: Topic` |
+| Title | Newsreader 30/36, weight 500. The claim, not the topic. ≤ 50 characters so it fits one line |
+| Description | Geist 15/24, `--muted`, `max-width: 62ch`, 1–2 sentences, ≤ 200 characters. Sets up the example |
+| Input label | Geist 14/22, `--text` |
+| Input value | Geist 14/22, weight 600, tabular, with unit (`8%`, `₹120 cr`, `10`) |
+| Result label | Geist 13/20, `--muted` |
+| Key number | Geist 40–44px, line-height 1.15, weight 600, tracking −0.02em, tabular |
+| Result note | Geist 13/20, `--muted` (or `--gain` / `--loss` for a signed message) |
+| Secondary value | Geist 22–28px, weight 600, tabular |
+| Chart text | Geist 12px, `--muted`, tabular |
+| Legend | Geist 13px, `--muted` |
+| Footnote | Geist 13/20, `--muted`, ≤ 2 sentences |
+
+All numbers anywhere in a widget use `font-variant-numeric: tabular-nums`.
+
+---
+
+## 5. Blocks
+
+The closed set. A widget uses only these.
+
+### 5.1 `controls`
+- One row, `display: flex; gap: 20px; align-items: flex-end`. Wraps to one control per row below 600px.
+- Up to 3 sliders per row; a second row is allowed but avoid it (simpler is better).
+- **Slider:** label row (label left, live value right) over a native `<input type="range">`, gap 2px, track hit area ≥ 28px tall inside a ≥ 44px row, `accent-color: var(--accent)`. Real `<label for>`.
+- **Segmented toggle:** sits first in the row. Container: 1px `--line`, radius 8px, `overflow: hidden`. Buttons: min-height 44px, padding `0 14–18px`, Geist 14/500. Selected: `--accent` fill, `--on-accent` text. Unselected: transparent, `--text`. Divider: 1px `--line` left border. `aria-pressed` on each. 2–3 options only.
+- Optional **reset** button (secondary style, "Reset to starting values") at the end of the controls or below the result.
+
+### 5.2 `result`
+- Panel (`--bg`, 1px `--line`, radius 12, padding 16/20). Flex row, `gap: 20–24px`, `align-items: flex-end`.
+- **Primary** (flex 1): label → key number → note. Exactly one per widget.
+- **Secondary** (optional, flex 0 0 200–220px, `border-left: 1px solid var(--line); padding-left: 20px`): label → value (22–28px) → note. Use for a "what if" (e.g. "If the yield rises by 1%") or a second view of the same answer.
+- Below 600px the secondary stacks under the primary and swaps its left border for a top border.
+
+### 5.3 `statRow`
+- Replaces `result` when 2–3 numbers matter equally (break-even / max loss / max gain).
+- No panel fill. `border-top` + `border-bottom` 1px `--line`, padding `14px 0`. Columns flex 1, separated by 1px `--line` left borders with 16–20px padding. Values 24–32px / 600.
+
+### 5.4 `formula`
+- Replaces `result` when the lesson *is* a formula (Gordon growth).
+- Panel styling as `result`. Terms are live values (26px / 600) each with a 12px `--muted` caption; operators (`÷ × − + =`) in 26px `--muted`, `aria-hidden`. The answer sits right-aligned at key-number size.
+
+### 5.5 `table`
+- For a short statement (≤ 6 rows) such as an income statement. Geist 14/21, tabular, numbers right-aligned, `<caption>` in 13px `--muted`. Subtotal rows: weight 600 with a 1px `--line` top border. Negative numbers use `−` (U+2212).
+- Width 260–280px, beside a `result` panel; stacks above it below 600px.
+
+### 5.6 `explain`
+- For concept choices without numbers (the three decisions). Bound to a segmented input; the panel shows the selected option's **question** (Newsreader 24/31) and **rule** (Geist 15/24), each with a 13px `--muted` label, plus an optional small diagram built from `blocks`.
+
+### 5.7 `lineChart`
+For one value responding to one driver, or values over time.
+- SVG with `viewBox="0 0 696 H"`, `width: 100%`, `height: auto`. `H` = 170–200.
+- Plot area: x from 40–56 (room for y labels) to 686; y from ~10 to `H − 30`; x labels at `H − 6..10`.
+- **Main series:** `--accent`, stroke 2. **Second series:** `--chart-2`, stroke 2. **Third (comparison/baseline):** `--muted`, stroke 2, dash `5 4`.
+- **Reference line** (par value, spot rate, market floor): `--chart-2`, stroke 1.5, dash `5 4`, with a 12px `--muted` label right-aligned just above it.
+- **Mean/expected line:** `--muted`, stroke 1, dash `3 4`.
+- **Current-value marker:** vertical guide (1px `--line`) at the input's x + circle r=5 in `--accent` on the main series.
+- **Area fills:** Use `--chart-2` tint with text, patterns, or markers to identify regions. Reserve `--gain` and `--loss` for signed numbers.
+- **Axes:** a 1px `--line` baseline only; no gridlines. y labels: 2–3 (`0`, middle, top), auto-scaled to a nice step (see §7). x labels: start (with its unit word: "Yield 2%", "Today", "1 stock"), middle, end (right-anchored).
+- ≤ 200 points per series.
+
+### 5.8 `barChart`
+For a value at each period (time value of money).
+- HTML or SVG bars, flex row, `gap: 3px` for ≥ 10 bars, 12–16px for categories. Top radius 2–3px. Height ~180px, 1px `--line` baseline.
+- Fill `--chart-2`; the bar matching the current input (usually the last) in `--accent`.
+- Above the chart: a 12px row with the chart title left and "Top of chart: ₹X" right. Below: start and end labels.
+
+### 5.9 `waterfall`
+For a bridge from one number to another (profit → free cash flow).
+- Columns flex 1, `gap: 12px`, bar width 64px, plot height ~140px, a 1px `--line` zero line.
+- **Totals** (first and last): `--accent`. **Additions:** `--chart-2`. **Subtractions:** `--raised` fill with a 1px `--chart-2` border.
+- Value label above each bar (13px / 600, signed: `+50`, `−120`). Step names below (13px `--muted`, may wrap to 2 lines).
+- The y-range must include negatives if the result can go below zero.
+
+### 5.10 `stackedBar`
+For what something is made of (DCF value split, components of a rate).
+- One horizontal bar, height 14px (inline split) or 52px (hero), segments separated by a 3px gap, radius 4px, min-width 4px.
+- Segment fills in order: `--raised` (with `--chart-2` 1px border in the legend swatch), `--chart-2`, `--accent`. The most important segment gets `--accent`.
+- Legend rows below: 10px swatch, label, value, and optional percent column.
+
+### 5.11 `blocks`
+For a structure where area = amount (the financial balance sheet).
+- 1–2 columns, each with a 14px header row (title left, total right) and a fixed-height stack (~290px), `gap: 4px`.
+- Each block: `flex-grow` = its amount, `min-height: 64px`, padding `10px 14px`, radius 4px. Title + value on one line (15/600), one-line note under it (13px, opacity 0.85).
+- Fills: `--raised` (text `--text`), `--chart-2` (text `#000212` in both themes), `--accent` (text `--on-accent`).
+
+### 5.12 `distribution`
+A `lineChart` preset for risk widgets. The x-axis is return and y is probability density. Label the shaded tail and use a dashed mean line. Pair it with probabilities in words, such as “Chance of losing money: 34.5%”.
+
+### 5.13 `footnote`
+One or two sentences in 13px `--muted`: the takeaway in plain words, then the assumptions ("Assumes market risk of 18%…"). Required whenever inputs are illustrative.
+
+---
+
+## 6. Choosing blocks
+
+| The concept is… | Result block | Visual |
+|---|---|---|
+| A value driven by one or two inputs | `result` | `lineChart` with marker |
+| A formula | `formula` | `lineChart` (sensitivity) |
+| Money moving through time | `result` | `barChart` or `lineChart` over years |
+| What a total is made of | `result` | `stackedBar` or `blocks` |
+| A bridge from A to B | `result` + `table` | `waterfall` |
+| Uncertainty / risk | `statRow` or two panels | `distribution` |
+| A payoff with gains and losses | `statRow` | `lineChart` with gain/loss areas |
+| A choice between concepts | — | `explain` |
+
+Twelve reference concepts for future lessons:
+
+| # | Widget | Inputs | Result | Visual |
+|---|---|---|---|---|
+| 1 | The three decisions | segmented (3) | — | `explain` + mini `blocks` |
+| 2 | Financial balance sheet | segmented (young/mature), slider (debt %) | — | `blocks` (2 columns) |
+| 3 | Profit to free cash flow | 2 sliders | `result` + `table` | `waterfall` |
+| 4 | What is risk? | 1 slider | two panels | `distribution` |
+| 5 | Diversification | 1 slider | `result` (3 numbers inline) | `lineChart` + reference floor + area |
+| 6 | Time value of money | segmented + 2 sliders | `result` + rule-of-72 note | `barChart` |
+| 7 | Bonds | 3 sliders | `result` + secondary | `lineChart` + par line + marker |
+| 8 | Equity (Gordon growth) | 3 sliders | `formula` | `lineChart` + marker |
+| 9 | Options | segmented + 2 sliders | `statRow` | `lineChart` + gain/loss areas |
+| 10 | Inflation | 3 sliders | `result` + secondary | `lineChart` (3 series) |
+| 11 | Interest rates | 3 sliders | `stackedBar` + `statRow` + panel | — |
+| 12 | Exchange rates | 3 sliders | `result` + secondary | `lineChart` + spot line |
+
+---
+
+## 7. Numbers
+
+### 7.1 Formats
+
+| Name | Example | Rule |
+|---|---|---|
+| `inr0` | ₹1,53,280 | `Intl.NumberFormat('en-IN')`, 0 decimals |
+| `inr2` | ₹877.11 | en-IN, 2 decimals (per-share and bond prices, FX rates) |
+| `cr` | ₹1,533 cr | en-IN, 0 decimals, " cr" |
+| `lakh` | ₹4L | axis labels only |
+| `pct0` / `pct1` / `pct2` | 8% / 23.9% / 1.90% | Inputs show the slider's own precision |
+| `signed` | +50 / −120 | Always show the sign; minus is U+2212 |
+| `delta` | ▲ ₹123 cr above the starting value | ▲ with `--gain`, ▼ with `--loss`, neutral text in `--muted` |
+
+- Negative money: `−₹75 cr` (minus before the symbol).
+- Percent: no space before `%`.
+- Never show more precision than the inputs justify.
+
+### 7.2 Axis scaling
+- y-axis starts at 0 for money and prices unless the data never gets near 0 (exchange rates): then pad 3–5% and round to a nice step.
+- Nice steps: 1, 2, 2.5, 5 × 10ⁿ. Top label = smallest step multiple ≥ max.
+- Keep the scale fixed when the point is to *see* change (cash-flow bars at a fixed ₹250 cr top); auto-scale when ranges vary by orders of magnitude (compounding).
+
+### 7.3 Inputs
+- Slider ranges must keep the math valid (cost of equity min 8% > growth max 7%; discount rate > terminal growth).
+- Pick defaults that produce a sensible, teachable number and match any tutor text.
+- Step sizes: whole numbers for counts and years, 0.25–0.5 for rates, round amounts for money.
+
+### 7.4 Golden values (unit-test these)
+
+The pilot fixes the future payment at ₹110 in one year. Present values at 10%, 20%, and 25% are ₹100, ₹91.67, and ₹88. The 10% → 20% comparison reports −₹8.33 in present value and keeps ₹110 in both scenarios. The checkpoint uses a fresh ₹240 payment, shown as ₹218.18 at 10% and ₹200 at 20% after the learner passes.
+
+Reference fixtures for future widgets:
+
+| Widget | Inputs | Expected |
+|---|---|---|
+| DCF (app screen) | FCF 100, g 8%, r 12%, terminal 4%, 5 yrs | total ₹1,533 cr; next 5 yrs ₹449 cr; terminal ₹1,084 cr (71%) |
+| Cash flows | capex 120, Δwc 30 | FCFF ₹125 cr |
+| Risk | mean 10%, sd 5% / 25% | loss 2.3% / 34.5%; over 30%: under 0.1% / 21.2% |
+| Diversification | market 18%, own 35%, n = 1 / 5 / 50 | 39.4% / 23.9% / 18.7% |
+| Time value | ₹1,00,000, 8%, 10 yrs | FV ₹2,15,892; PV ₹46,319; rule of 72: 9.0 yrs |
+| Bonds | coupon 8%, 10 yrs, yield 10% | ₹877.11; at 11%: ₹823.32 (▼ 6.1%) |
+| Equity | D1 ₹20, r 12%, g 5% | ₹285.71 |
+| Options | call, K 100, premium 8 | break-even ₹108, max loss −₹8 |
+| Inflation | nominal 7%, inflation 5%, 20 yrs | real 1.90%; cash buys ₹37,689 |
+| Interest rates | real 2%, inflation 4%, spread 2% | risk-free 6.08%; borrow 8.08%; ₹1,000 in 10 yrs = ₹459.78; +1% → ₹419.32 (8.8% less) |
+| Exchange rates | spot 85, ₹ 7%, $ 4% | 1 yr ₹87.45 (rupee ▼ 2.88%); 10 yrs ₹112.96 |
+
+---
+
+## 8. Copy
+
+- **Eyebrow:** `Session N: <session name>` from the course outline. Generated widgets use `Your question` instead.
+- **Title:** the insight as a short sentence, no full stop. ✓ "When rates rise, bond prices fall" ✗ "Bond pricing".
+- **Description:** what's going on and the example's setup ("Face value ₹1,000, coupons paid yearly"). Define jargon in plain words the first time.
+- **Labels:** nouns, sentence case, ≤ 28 characters. Clarify jargon in brackets: "Spread (standard deviation)".
+- **Result notes:** say what the number means ("Cash left for lenders and owners after reinvesting"), and change with the state (discount / par / premium).
+- **Footnote:** the takeaway, then the assumptions. Say "example" when an input stands in for real data.
+- Rupees and Indian number grouping by default.
+- No exclamation marks, no emoji, no "Let's…", no all-caps.
+
+---
+
+## 9. Interaction and performance
+
+- Show the learner what their input changes and which assumptions stay fixed. Pair a native range with a labelled exact-value field. For the pilot, accept 0–40% in 0.25-point steps, start at 10%, and offer one reset. Keep the last valid scenario visible while the learner corrects invalid input.
+- Recalculate locally from typed inputs. Rate edits update both the key number and its visual in the next paint. Saved progress syncs separately. Record slider-to-paint, question-to-text, and question-to-comparison timings locally with the browser Performance API.
+- Read the current state at Send. The captured rate and baseline belong to that question. Render the returned comparison with those read-only rates, plus a clear label for the unchanged payment. Changing the live rate keeps the question’s comparison intact.
+- Retain the learner’s pane width across reloads. The comparison requests extra workspace width when room allows, then closing it restores the preferred split. Use container queries to adjust table spacing to the workspace.
+
+---
+
+## 10. Accessibility
+
+- Give controls visible labels, minimum 44px targets, and clear focus. Keep the exact-value field available as a touch and keyboard alternative to dragging.
+- Show each chart’s values and units in text. Give any chart without adjacent equivalents an accessible description. Use labelled row and column headers in the comparison table, with both values visible at compact widths.
+- Use the `DESIGN.md` tokens in both themes. Pair gain and loss with a signed number and an explanation of what changed.
+- Provide a focusable separator with arrow, Home, and End keys. Offer explicit pane resize controls for click and tap.
+- Keep motion optional and respect reduced motion. A slider should feel immediate at all widths.
+
+---
+
+## 11. json-render catalog and tutor contract
+
+Build the catalog in `@json-render/core` and register React components in `@json-render/react`. Use the library’s rooted `{ root, elements }` format for authored and tutor-requested views. The application builds the spec and validates the comparison payload before rendering. The catalog owns typography, colors, formatting, and interaction.
+
+| Component | Contract |
+|---|---|
+| `PresentValueExperiment` | Reads and edits the shared lesson rate. Renders the one-year payment, current present value, signed delta, and timeline from the tested calculation. |
+| `PresentValueComparison` | Accepts the fixed baseline rate, question rate, and `futureCashFlow` highlight. Renders a read-only table with starting and captured columns for the rate, present value, and unchanged payment. |
+
+Example comparison spec for 10% versus 20%:
+
+```json
+{
+  "root": "comparison",
+  "elements": {
+    "comparison": {
+      "type": "PresentValueComparison",
+      "props": {
+        "baselineRateBps": 1000,
+        "rateBps": 2000,
+        "highlight": "futureCashFlow"
+      },
+      "children": []
+    }
+  }
+}
+```
+
+The tutor emits a typed comparison event with its question ID. The client checks the ID and rate against the request snapshot and stores the comparison with that turn. A comparison can be reopened from the tutor reply. The current lesson step and live rate stay learner-controlled. If a comparison event is unusable, retain the experiment and the tutor text.
+
+Extend the catalog with a reviewed component when a lesson needs a new interaction. Add inputs with units and valid ranges, reference cases for the formula, a compact layout, and a text equivalent before publishing the widget.
+
+---
+
+## 12. Don'ts
+
+- No second key number competing with the first (put it in `secondary`).
+- No more than 3 chart series, no gridlines, no 3D, no gradients, no shadows, no animated entrances.
+- No pie or donut charts: use `stackedBar` or `blocks`.
+- No decorative icons, illustrations or characters (see §1.6).
+- No free-form HTML, CSS or colors in widget JSON. If it can't be said with the blocks, extend this spec.
+- No live market numbers unless they come from a real, cited data source; otherwise label inputs "example".
+
+---
+
+## 13. Checklist for a new widget
+
+- [ ] Proves one idea and states it in a short title.
+- [ ] Anatomy order: header → controls → result → visual → footnote.
+- [ ] Uses the shared teaching blocks and `DESIGN.md` color tokens.
+- [ ] Distinguishes the key result, fixed assumptions, and signed deltas.
+- [ ] Slider and exact field agree on units, valid ranges, and starting values.
+- [ ] Golden values and boundary cases are unit-tested in the calculation code.
+- [ ] Looks right in dark and light, and at 380px, 600px and 760px widget widths.
+- [ ] Charts have a text equivalent. Gain and loss colors accompany signed values.
+- [ ] Comparison renders the question’s frozen scenario after the learner changes the input.
