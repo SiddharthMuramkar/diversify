@@ -15,6 +15,7 @@ import {
   presentValuePaise,
   rateSchema,
 } from "../lib/lesson";
+import WidgetShell from "./widget-shell";
 
 export const comparisonSchema = z.object({
   baselineRateBps: z.literal(BASELINE_RATE_BPS),
@@ -76,8 +77,10 @@ export default function LessonWidgets({
   return (
     <WidgetControls.Provider value={controls}>
       <JSONUIProvider registry={registry}>
-        <Renderer spec={experimentSpec} registry={registry} />
-        {comparisonSpec && <Renderer spec={comparisonSpec} registry={registry} />}
+        <div className="widget-stack">
+          <Renderer spec={experimentSpec} registry={registry} />
+          {comparisonSpec && <Renderer spec={comparisonSpec} registry={registry} />}
+        </div>
       </JSONUIProvider>
     </WidgetControls.Provider>
   );
@@ -109,7 +112,7 @@ function Experiment() {
   }
 
   return (
-    <section className="widget" aria-labelledby={`${id}-title`}>
+    <WidgetShell aria-labelledby={`${id}-title`}>
       <header className="widget-header">
         <p className="eyebrow">Single future payment</p>
         <h3 id={`${id}-title`}>What is {payment} worth today?</h3>
@@ -180,7 +183,7 @@ function Experiment() {
       <div className="widget-actions">
         <button type="button" className="button quiet" onClick={() => updateRate(BASELINE_RATE_BPS)}>Reset to {formatRate(BASELINE_RATE_BPS)}</button>
       </div>
-    </section>
+    </WidgetShell>
   );
 }
 
@@ -203,7 +206,7 @@ function ComparisonWidget({ comparison }: { comparison: Comparison }) {
   const after = presentValuePaise(FUTURE_CASH_FLOW_PAISE, comparison.rateBps);
 
   return (
-    <section className="widget comparison-widget" id="comparison" aria-labelledby={`${id}-title`}>
+    <WidgetShell className="comparison-widget" id="comparison" aria-labelledby={`${id}-title`}>
       <header className="widget-header with-action">
         <div>
           <h3 id={`${id}-title`}>Compare discount rates</h3>
@@ -239,6 +242,6 @@ function ComparisonWidget({ comparison }: { comparison: Comparison }) {
         </tbody>
       </table>
       <ValueDelta from={before} to={after} suffix="in present value" />
-    </section>
+    </WidgetShell>
   );
 }
