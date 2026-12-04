@@ -273,9 +273,9 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 
 ### 5.11 Icon and share image
 - Both are drawn by code in `app/` in the dark theme's colors, whichever theme the visitor uses.
-- **Icon:** the wordmark's "D" in Newsreader 600, `--text` on `--bg`, centered on its capital height. The browser-tab icon is 32px with 8px corners. The home-screen icon is 180px and square, because the device rounds it.
+- **Icon:** four `--text` bars rising left to right on the brand blue `#22396F`, and nothing else. It is drawn on a 32-unit grid: bars 4 wide with 2 between them, 7, 12, 17 and 22 tall, standing 5 above the bottom edge and centered across. Each bar has 1-unit top corners, like the chart bars (§5.9). The browser-tab icon is 32px with 8px corners, so every edge lands on a whole pixel. The home-screen icon is the same drawing at 180px and square, because the device rounds it. This is the one place the blue fills a tile.
 - **Share image:** 1200 × 630, `--bg` background. The wordmark "Diversify" (Newsreader 600, 152px, `--text`) sits centered above the tagline "Learn how money works. Then learn to diversify." (Newsreader 400, 46px, `--muted`), one sentence per line so a square crop keeps both. Nothing else is drawn.
-- Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and `assets/fonts` holds static Newsreader cuts. This is the one place raw hex is allowed. Update it when a token or the serif changes.
+- Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and the icon's blue, and `assets/fonts` holds static Newsreader cuts for the share image. This is the one place raw hex is allowed. Update it when a token or the serif changes.
 
 ### 5.12 Footer
 - On every page, under `<main>`: 1px `--line` top border, `--bg` fill, text in `small`, `--muted`.
