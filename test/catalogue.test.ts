@@ -153,3 +153,12 @@ test('a Lesson that is not in the catalogue is refused instead of being given ne
   assert.throws(() => previousAndNext(stranger), /not in the Class catalogue/);
   assert.throws(() => nearestAvailableLesson(stranger), /not in the Class catalogue/);
 });
+
+test('every Lesson is Available or In progress, with exactly three goals and at least one key idea', () => {
+  for (const lesson of allLessons()) {
+    assert.ok(lesson.status === 'Available' || lesson.status === 'In progress', `${lesson.slug} has status ${lesson.status}`);
+    assert.equal(lesson.goals?.length, 3, `${lesson.slug} needs exactly three goals`);
+    assert.ok(lesson.keyIdeas?.length >= 1, `${lesson.slug} needs a key idea`);
+    for (const line of [...lesson.goals, ...lesson.keyIdeas]) assert.match(line, /\S/, `${lesson.slug} has an empty line`);
+  }
+});
