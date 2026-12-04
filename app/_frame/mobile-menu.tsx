@@ -44,13 +44,18 @@ export default function MobileMenu({ classes, children }: { classes: ClassMenuEn
         // Browsers with invoker commands open the dialog from these two
         // attributes alone, before any script has loaded.
         {...{ command: "show-modal", commandfor: MENU_ID }}
-        onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
+        onClick={(event) => {
+          // Safari does not focus a button when it is clicked. Focusing it
+          // first means the dialog hands focus back to it when it closes.
+          event.currentTarget.focus();
+          if (dialog.current && !dialog.current.open) dialog.current.showModal();
+        }}
       >
         Menu
       </button>
       <dialog ref={dialog} className="site-menu" id={MENU_ID} aria-labelledby="site-menu-title">
         <div className="page-shell site-menu-bar">
-          <h1 id="site-menu-title">Menu</h1>
+          <h2 id="site-menu-title">Menu</h2>
           <form method="dialog"><button className="button" type="submit">Close</button></form>
         </div>
         <nav className="page-shell site-menu-nav" aria-label="Primary">

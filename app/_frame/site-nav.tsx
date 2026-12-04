@@ -73,7 +73,7 @@ export default function SiteNav({ classes }: { classes: ClassMenuEntry[] }) {
             type="button"
             aria-expanded={open}
             aria-controls={MENU_ID}
-            data-current={inClasses}
+            aria-current={inClasses ? "true" : undefined}
             onClick={() => setMenu(mode === "pinned" ? null : { mode: "pinned", path: pathname })}
           >
             Classes
