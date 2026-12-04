@@ -102,6 +102,7 @@ export const kiranBakes = {
   extras: {
     flourPurchased: 130_000,
     depreciation: 60_000,
+    olderOvenCost: 80_000,
     headBakerPay: { cash: 40_000, shares: 10_000 },
     previousYear: { financialYear: '2024–25', sales: 500_000, netProfit: 50_000 },
     recipeDevelopmentHistory: [
@@ -160,5 +161,5 @@ export const kiranBakesEvents = {
 export const kiranBakesScenarios = {
   cafeSupplyContract: { years: 3, value: 90_000, advance: 30_000 },
   secondShop: { capitalSpending: 100_000 },
-  rivalPurchase: { price: 100_000, identifiableNetAssets: 80_000 },
+  rivalPurchase: { price: 100_000, identifiableAssets: 110_000, liabilities: 30_000, identifiableNetAssets: 80_000 },
 } as const;

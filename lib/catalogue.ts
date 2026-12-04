@@ -152,7 +152,7 @@ const content: readonly TopicContent[] = [
         id: 'what-a-company-owns',
         slug: 'what-a-company-owns',
         title: 'What does a company own?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Read the balance sheet as a snapshot and check that both sides match',

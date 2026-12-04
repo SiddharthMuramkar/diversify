@@ -32,15 +32,22 @@ export const periodBarsWidget = z.discriminatedUnion('variant', [
 export const costSpreaderWidget = z.object({
   ...widgetText, kind: z.literal('cost-spreader'), cost: z.number().positive(), years: range,
 });
-const profitWidgetText = {
-  ...widgetText, kind: z.literal('profit-ladder'), castInitial: z.enum(cast.map(({ id }) => id)),
-};
+const castCompany = z.enum(cast.map(({ id }) => id));
+const profitWidgetText = { ...widgetText, kind: z.literal('profit-ladder'), castInitial: castCompany };
 export const profitLadderWidget = z.discriminatedUnion('variant', [
   z.object({ ...profitWidgetText, variant: z.literal('gross'), flour: range }),
   z.object({ ...profitWidgetText, variant: z.literal('operating'), staff: range, marketing: range }),
   z.object({ ...profitWidgetText, variant: z.literal('net'), loan: range }),
   z.object({ ...profitWidgetText, variant: z.literal('one-off') }),
 ]);
+const assetWidgetText = { ...widgetText, kind: z.literal('company-assets'), castInitial: castCompany };
+export const companyAssetsWidget = z.discriminatedUnion('variant', [
+  z.object({ ...assetWidgetText, variant: z.literal('snapshot'), loan: range }),
+  z.object({ ...assetWidgetText, variant: z.literal('sort') }),
+  z.object({ ...assetWidgetText, variant: z.literal('book'), oven: range, land: range }),
+  z.object({ ...assetWidgetText, variant: z.literal('goodwill'), price: range }),
+]);
+export type CompanyAssetsWidget = z.infer<typeof companyAssetsWidget>;
 export type ProfitLadderWidget = z.infer<typeof profitLadderWidget>;
 export type TimelineWidget = z.infer<typeof timelineWidget>;
 export type BalanceWidget = z.infer<typeof balanceWidget>;
@@ -48,7 +55,7 @@ export type EventWidget = z.infer<typeof eventWidget>;
 export type SaleWidget = z.infer<typeof saleWidget>;
 export type PeriodBarsWidget = z.infer<typeof periodBarsWidget>;
 export type CostSpreaderWidget = z.infer<typeof costSpreaderWidget>;
-export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget;
+export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget;
 
 type Choice = { readonly id: string; readonly text: string };
 
@@ -99,6 +106,11 @@ export function findKeyIdea(lesson: LessonDefinition, ideaId: string | null) {
   return lesson.ideas.find((idea) => idea.id === ideaId);
 }
 
+const assetGroup = z.enum(['unsorted', 'current', 'longer-lived']);
+const assetSorting = {
+  cash: assetGroup, inventory: assetGroup, receivables: assetGroup, ovens: assetGroup, shopFittings: assetGroup,
+};
+
 export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
   switch (widget.kind) {
     case 'timeline': return { date: 0 };
@@ -113,6 +125,15 @@ export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
       }
     }
     case 'cost-spreader': return { years: widget.years.initial };
+    case 'company-assets': {
+      const company = widget.castInitial;
+      switch (widget.variant) {
+        case 'snapshot': return { loan: widget.loan.initial, company };
+        case 'sort': return { asset: 'cash', cash: 'unsorted', inventory: 'unsorted', receivables: 'unsorted', ovens: 'unsorted', shopFittings: 'unsorted', company };
+        case 'book': return { oven: widget.oven.initial, land: widget.land.initial, company };
+        case 'goodwill': return { price: widget.price.initial, company };
+      }
+    }
     case 'profit-ladder': {
       const company = widget.castInitial;
       switch (widget.variant) {
@@ -150,8 +171,17 @@ export function parseWidgetInputs(widget: EngineWidget, input: unknown): WidgetI
       }
       case 'cost-spreader':
         return z.strictObject({ years: rangeInput(widget.years) }).safeParse(input);
+      case 'company-assets': {
+        const company = castCompany;
+        switch (widget.variant) {
+          case 'snapshot': return z.strictObject({ loan: rangeInput(widget.loan), company }).safeParse(input);
+          case 'sort': return z.strictObject({ asset: z.enum(Object.keys(assetSorting)), ...assetSorting, company }).safeParse(input);
+          case 'book': return z.strictObject({ oven: rangeInput(widget.oven), land: rangeInput(widget.land), company }).safeParse(input);
+          case 'goodwill': return z.strictObject({ price: rangeInput(widget.price), company }).safeParse(input);
+        }
+      }
       case 'profit-ladder': {
-        const company = profitWidgetText.castInitial;
+        const company = castCompany;
         switch (widget.variant) {
           case 'gross': return z.strictObject({ flour: rangeInput(widget.flour), company }).safeParse(input);
           case 'operating': return z.strictObject({ staff: rangeInput(widget.staff), marketing: rangeInput(widget.marketing), company }).safeParse(input);

@@ -2,7 +2,7 @@
 
 An app for learning finance step by step, ending with diversification. A learner moves through five Topics in order. Each Topic is a numbered list of Lessons, and a Lesson pairs a written Tutor with Widgets the learner moves. The words Topic, Lesson, Lesson status, Widget and Tutor are defined in [GLOSSARY.md](GLOSSARY.md) and used exactly, in the code, the docs and every page.
 
-Four of 40 Lessons are Available. Topic 1 · Lesson 1, "What do a company's accounts tell you?", introduces the three financial statements. Topic 1 · Lesson 2, "When does a sale count?", shows when sales and costs reach the accounts. Topic 1 · Lesson 3, "How do you read profit from top to bottom?", follows an income statement from sales to net profit. Topic 2 · Lesson 2, "What is future money worth today?", shows how a discount rate changes the value today of a fixed future payment. The other 36 Lessons are In progress and each has a page that says what it will teach.
+Five of 40 Lessons are Available. Topic 1 · Lesson 1, "What do a company's accounts tell you?", introduces the three financial statements. Topic 1 · Lesson 2, "When does a sale count?", shows when sales and costs reach the accounts. Topic 1 · Lesson 3, "How do you read profit from top to bottom?", follows an income statement from sales to net profit. Topic 1 · Lesson 4, "What does a company own?", explains how a balance sheet records assets and why their recorded amounts can differ from their selling prices. Topic 2 · Lesson 2, "What is future money worth today?", shows how a discount rate changes the value today of a fixed future payment. The other 35 Lessons are In progress and each has a page that says what it will teach.
 
 ## Pages
 
@@ -18,7 +18,7 @@ Every page shares a skip link and the top bar with the Topics menu. Browsing pag
 
 ## One catalogue drives every Topic and Lesson
 
-[lib/catalogue.ts](lib/catalogue.ts) is the Topic catalogue: every Topic and Lesson with its order, slug, title, copy, Lesson status and optional minutes. The pages, the Topics menu, the footer, the counts ("3 of 40 Lessons available across 5 Topics"), "Topic N · Lesson M", the breadcrumbs and previous and next are all read from it and from nowhere else. Adding or editing a Lesson there changes every page that mentions it. Addresses are built in [lib/site-nav.ts](lib/site-nav.ts), never typed into a page.
+[lib/catalogue.ts](lib/catalogue.ts) is the Topic catalogue: every Topic and Lesson with its order, slug, title, copy, Lesson status and optional minutes. The pages, the Topics menu, the footer, the counts ("5 of 40 Lessons available across 5 Topics"), "Topic N · Lesson M", the breadcrumbs and previous and next are all read from it and from nowhere else. Adding or editing a Lesson there changes every page that mentions it. Addresses are built in [lib/site-nav.ts](lib/site-nav.ts), never typed into a page.
 
 ### Making a Lesson Available
 

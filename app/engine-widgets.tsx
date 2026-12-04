@@ -3,7 +3,7 @@
 import { defineCatalog, type Spec } from "@json-render/core";
 import { defineRegistry, JSONUIProvider, Renderer } from "@json-render/react";
 import { schema } from "@json-render/react/schema";
-import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, type ReactNode } from "react";
 import { cast } from "@/lib/accounting/cast";
 import { getCastProfit } from "@/lib/accounting/profit-cast";
 import { kiranProfitLadder } from "@/lib/accounting/profit-ladder";
@@ -11,12 +11,14 @@ import { kiranBakes } from "@/lib/kiran-bakes";
 import {
   accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects,
 } from "@/lib/accounting/widget-maths";
-import { balanceWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
-  type BalanceWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
+import { balanceWidget, companyAssetsWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
+  type BalanceWidget, type CompanyAssetsWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
   type SaleWidget, type TimelineWidget, type WidgetInputs,
 } from "@/lib/lesson-engine";
 import { formatRupees } from "@/lib/lesson";
 import type { TopicLink } from "@/lib/site-nav";
+import { ExactRange, WidgetResult, WidgetSelect } from "./accounting-widget-parts";
+import CompanyAssets from "./company-assets-widget";
 import Waterfall from "./waterfall";
 import WidgetShell, { WidgetTopic } from "./widget-shell";
 
@@ -37,6 +39,7 @@ function useControls() {
 
 const catalog = defineCatalog(schema, {
   components: {
+    CompanyAssets: { props: companyAssetsWidget, description: "Explore the bakery’s assets and the corresponding balance sheet lines in the Cast." },
     AccountsTimeline: { props: timelineWidget, description: "View the bakery’s recorded events and totals on a date." },
     BalanceStack: { props: balanceWidget, description: "See how a loan and the owner’s contribution fund a fixed asset." },
     EventSorter: { props: eventWidget, description: "See the statements affected by a transaction." },
@@ -50,6 +53,7 @@ const catalog = defineCatalog(schema, {
 
 const { registry } = defineRegistry(catalog, {
   components: {
+    CompanyAssets: ({ props }) => <CompanyAssetsFromControls widget={props} />,
     AccountsTimeline: ({ props }) => <AccountsTimeline widget={props} />,
     BalanceStack: ({ props }) => <BalanceStack widget={props} />,
     EventSorter: ({ props }) => <EventSorter widget={props} />,
@@ -62,6 +66,7 @@ const { registry } = defineRegistry(catalog, {
 
 const widgetKind = {
   timeline: "AccountsTimeline",
+  "company-assets": "CompanyAssets",
   "balance-stack": "BalanceStack",
   "event-sorter": "EventSorter",
   "statement-table": "CafeSale",
@@ -96,68 +101,9 @@ export default function EngineWidgetView({ widget, topicLink, children, ...contr
   );
 }
 
-function WidgetResult({ label, result, children, explanation, className = "" }: {
-  className?: string; label: string; result: ReactNode; children: ReactNode; explanation: ReactNode;
-}) {
-  const labelId = useId();
-  return (
-    <div className={`accounting-result present-value-visual ${className}`}>
-      <div className="accounting-visual">
-        <div>
-          <p className="field-label" id={labelId}>{label}</p>
-          <output className="key-number" aria-labelledby={labelId}>{result}</output>
-        </div>
-        {children}
-      </div>
-      <div className="present-value-explanation">{explanation}</div>
-    </div>
-  );
-}
-
-function ExactRange({ label, exactLabel, range, value, onChange, format, disabled }: {
-  label: string;
-  exactLabel: string;
-  range: { min: number; max: number; step: number };
-  value: number;
-  onChange: (value: number) => void;
-  format: (value: number) => string;
-  disabled: boolean;
-}) {
-  const id = useId();
-  const [draft, setDraft] = useState<{ base: number; text: string; invalid: boolean } | null>(null);
-  const shown = draft?.base === value ? draft : null;
-  const { min, max, step } = range;
-
-  return (
-    <div className="rate-fields accounting-controls">
-      <div className="range-field">
-        <div className="accounting-control-label field-label">
-          <label htmlFor={id}>{label}</label><span aria-hidden="true">{format(value)}</span>
-        </div>
-        <input type="range" id={id} min={min} max={max} step={step} value={value} aria-valuetext={format(value)} disabled={disabled}
-          onChange={(event) => {
-            setDraft(null);
-            onChange(event.currentTarget.valueAsNumber);
-          }} />
-      </div>
-      <div>
-        <label className="field-label" htmlFor={`${id}-exact`}>{exactLabel}</label>
-        <input type="number" id={`${id}-exact`} min={min} max={max} step={step} className="text-input" inputMode="numeric"
-          disabled={disabled} value={shown?.text ?? value} aria-invalid={shown?.invalid || undefined}
-          aria-describedby={shown?.invalid ? `${id}-error` : undefined}
-          onChange={(event) => {
-            const input = event.currentTarget;
-            const next = input.valueAsNumber;
-            const valid = input.validity.valid && Number.isFinite(next);
-            setDraft({ base: valid ? next : value, text: input.value, invalid: !valid });
-            if (valid) onChange(next);
-          }} />
-      </div>
-      {shown?.invalid && <p id={`${id}-error`} className="field-error">
-        Enter {format(range.min)} to {format(range.max)} in increments of {format(range.step)}.
-      </p>}
-    </div>
-  );
+function CompanyAssetsFromControls({ widget }: { widget: CompanyAssetsWidget }) {
+  const controls = useControls();
+  return <CompanyAssets widget={widget} {...controls} />;
 }
 
 function AccountsTimeline({ widget }: { widget: TimelineWidget }) {
@@ -532,6 +478,8 @@ function ProfitLadder({ widget }: { widget: ProfitLadderWidget }) {
   );
 }
 
+const castOptions = cast.map(({ id, name }) => ({ id, label: name }));
+
 function CastProfitPanel({ focus }: { focus: ProfitLadderWidget["variant"] }) {
   const id = useId();
   const { inputs, onChange, disabled } = useControls();
@@ -542,16 +490,11 @@ function CastProfitPanel({ focus }: { focus: ProfitLadderWidget["variant"] }) {
   const crore = (value: number) => `${rupees(value)} crore`;
 
   return (
-    <section className="profit-cast" aria-labelledby={id}>
+    <section className="accounting-cast" aria-labelledby={id}>
       <h4 id={id}>The Cast</h4>
       <p className="widget-footnote">Simplified consolidated accounts · FY {company.financialYear} · whole ₹ crore</p>
-      <div className="profit-cast-choice">
-        <label className="field-label" htmlFor={`${id}-company`}>Cast company</label>
-        <select id={`${id}-company`} className="text-input" value={company.id} disabled={disabled}
-          onChange={(event) => onChange({ ...inputs, company: event.currentTarget.value })}>
-          {cast.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-        </select>
-      </div>
+      <WidgetSelect label="Cast company" options={castOptions} value={company.id} disabled={disabled}
+        onChange={(company) => onChange({ ...inputs, company })} />
       <Waterfall caption={company.name} steps={steps} format={rupees} />
       <p className="widget-footnote">{explanation}</p>
       {comparison && (
@@ -563,7 +506,7 @@ function CastProfitPanel({ focus }: { focus: ProfitLadderWidget["variant"] }) {
           <p className="widget-footnote">{comparison.explanation}</p>
         </div>
       )}
-      <ul className="profit-cast-sources" aria-label="Annual report pages">
+      <ul className="accounting-cast-sources" aria-label="Annual report pages">
         {citations.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
       </ul>
     </section>

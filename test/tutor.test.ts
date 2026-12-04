@@ -325,3 +325,13 @@ test('the profit Tutor rejects a Cast picker value or expense outside the author
   assert.equal(prepareEngineTutorQuestion({ ...input, widgetValues: { flour: 125_000, company: 'other-company' } }), null);
   assert.equal(prepareEngineTutorQuestion({ ...input, widgetValues: { flour: 122_500, company: 'trent' } }), null);
 });
+
+
+test('the assets Tutor uses the selected bakery figures and annual report figures', () => {
+  const request = { ...engineQuestion, lessonId: 'what-a-company-owns', ideaId: 'goodwill-on-a-purchase' };
+  const prepared = prepareEngineTutorQuestion({ ...request, widgetValues: { price: 125_000, company: 'hindustan-unilever' } });
+  assert.ok(prepared);
+  assert.match(prepared.fallback, /₹80,000.*₹1,25,000.*Hindustan Unilever.*Goodwill ₹18,062 crore/);
+  assert.match(prepared.instructions, /₹80,000.*₹1,25,000.*Hindustan Unilever.*Goodwill ₹18,062 crore/);
+  assert.equal(prepareEngineTutorQuestion({ ...request, widgetValues: { price: 75_000, company: 'hindustan-unilever' } }), null);
+});

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { cast, type CastFigure } from '../accounting/cast';
+import { getCastAssets } from '../accounting/asset-cast';
+import { getKiranAssets } from '../accounting/asset-scenario';
 import { getCastProfit } from '../accounting/profit-cast';
 import { kiranProfitLadder } from '../accounting/profit-ladder';
 import { accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost } from '../accounting/widget-maths';
@@ -76,6 +78,15 @@ function describeWidget(widget: EngineWidget, inputs: WidgetInputs): string | nu
           return `The bakery receives ${rupees(advance)} at signing and ${rupees(cash[1])} in each of Years 2 and 3. Equal deliveries earn ${rupees(annualSales)} of sales each year. ${yearOne}`;
         }
       }
+    }
+    case 'company-assets': {
+      const company = cast.find(({ id }) => id === inputs.company);
+      if (!company) return null;
+      const bakery = getKiranAssets(widget, inputs);
+      const example = getCastAssets(company, widget.variant);
+      const lines = example.stacks.flatMap(({ segments }) => segments).map(({ label, value }) => `${label} ${rupees(value)} crore`);
+      const castFigures = lines.length ? ` ${lines.join(', ')}.` : '';
+      return `${bakery.explanation} The selected Cast example is ${company.name} on 31 March 2026, from simplified consolidated figures.${castFigures} ${example.explanation}`;
     }
     case 'profit-ladder': {
       const company = cast.find(({ id }) => id === inputs.company);

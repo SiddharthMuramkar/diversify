@@ -11,7 +11,7 @@ test('the landing page starts a visitor at Topic 1 and offers its first Lesson',
       title: "What do a company's accounts tell you?",
       href: '/topics/numbers-and-stats/company-accounts',
     },
-    total: '4 of 40 Lessons available across 5 Topics',
+    total: '5 of 40 Lessons available across 5 Topics',
   });
 });
 

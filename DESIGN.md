@@ -241,7 +241,7 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 - Change line below in `caption` shows a signed amount and its reference point, for example `−₹8.33 from the 10% starting rate`. Use the Widget's gain or loss color for direction and a neutral color for zero change.
 
 ### 5.6 Split bar
-A chart of what a total is made of (`WIDGETS.md` §5.10). No Widget on the site draws one yet; these are the rules for the first that does.
+A chart of what a total is made of (`WIDGETS.md` §5.10). When several bars share a chart, use one scale.
 - 14px tall, segments separated by a 3px gap, each segment radius 4px.
 - Choose fills from the Widget's palette to distinguish the segments.
 - Legend rows below: 10px swatch, label, value (tabular, right-aligned), percent (`--muted`, 40px column).

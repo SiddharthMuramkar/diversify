@@ -6,7 +6,7 @@ import { topicHref, lessonHref, navCurrent } from '../lib/site-nav';
 
 test('the Topics menu lists all five Topics in order, each with its link and how many Lessons are Available', () => {
   assert.deepEqual(topicMenuEntries(), [
-    { number: 1, title: 'Numbers and stats', href: '/topics/numbers-and-stats', availability: '3 of 15 Lessons available' },
+    { number: 1, title: 'Numbers and stats', href: '/topics/numbers-and-stats', availability: '4 of 15 Lessons available' },
     { number: 2, title: 'Basics of finance', href: '/topics/basics-of-finance', availability: '1 of 5 Lessons available' },
     { number: 3, title: 'Corporate finance and valuation', href: '/topics/corporate-finance-and-valuation', availability: '0 of 7 Lessons available' },
     { number: 4, title: 'Diversification', href: '/topics/diversification', availability: '0 of 7 Lessons available' },
@@ -57,5 +57,5 @@ test('a Topic says how many of its Lessons are Available in one fixed wording', 
 });
 
 test('the catalogue total is one sentence, counted from the catalogue', () => {
-  assert.equal(catalogueAvailability(), '4 of 40 Lessons available across 5 Topics');
+  assert.equal(catalogueAvailability(), '5 of 40 Lessons available across 5 Topics');
 });
