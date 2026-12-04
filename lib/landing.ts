@@ -34,7 +34,7 @@ export function landingCalls(): LandingCalls {
 // belongs to the Class that teaches its idea; `lessonSlug` is the Lesson that
 // ties it there, so the Class is looked up, not written twice.
 const slots = [
-  { id: 'present-value', label: 'Present value', lessonSlug: 'present-value', teaser: 'Move the interest rate and see what a payment five years away is worth today.' },
+  { id: 'present-value', label: 'Present value', lessonSlug: 'present-value', teaser: 'Move the interest rate and see what a payment due in one year is worth today.' },
   { id: 'compound-growth', label: 'Compound growth', lessonSlug: 'compound-growth', teaser: 'Change the rate and the number of years, and watch growth build on itself.' },
   { id: 'basis-points', label: 'Basis points', lessonSlug: 'basis-points', teaser: 'Turn basis points into percent and see what a small change does to a loan.' },
   { id: 'diversification', label: 'Two-asset diversification', lessonSlug: 'two-investments', teaser: 'Mix two investments and see the risk of the pair fall below the risk of either.' },

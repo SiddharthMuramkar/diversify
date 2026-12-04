@@ -23,7 +23,9 @@ export const dynamic = 'force-dynamic';
 // The site frame: every page, and the not-found page, renders inside it.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" data-theme="dark" suppressHydrationWarning>
+    // data-scroll-behavior: in-page links glide (see "Motion on this page" in
+    // globals.css), and this keeps Next.js moving between pages instantly.
+    <html lang="en-IN" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_RESTORE_SCRIPT }} /></head>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
