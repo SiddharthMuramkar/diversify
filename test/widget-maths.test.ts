@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  bpsToPercent, compoundGrowth, formatCorrelation, formatPercent, formatRupees0, interestForBps, percentToBps,
+  bpsToPercent, compoundGrowth, growthOnGrowth, formatCorrelation, formatPercent, formatRupees0, interestForBps, percentToBps,
   portfolioVolatilityBps, presentValuePaise,
 } from '../lib/widget-maths';
 
@@ -19,6 +19,15 @@ test('compound growth leaves the sum unchanged at 0% or after 0 years, and grows
   assert.equal(compoundGrowth(1_00_000, 0, 30), 1_00_000);
   assert.equal(compoundGrowth(1_00_000, 1200, 0), 1_00_000);
   assert.deepEqual([1, 2, 3].map((years) => compoundGrowth(1_00_000, 1000, years).toFixed(2)), ['110000.00', '121000.00', '133100.00']);
+});
+
+test('growth on growth is what compounding adds beyond simple yearly growth', () => {
+  const extra = growthOnGrowth(1_00_000, 800, 10);
+  assert.equal(Math.round(extra * 100), 35_89_250);
+  assert.equal(formatRupees0(extra), '₹35,892');
+  assert.equal(growthOnGrowth(1_00_000, 800, 1), 0);
+  assert.equal(growthOnGrowth(1_00_000, 0, 30), 0);
+  assert.equal(growthOnGrowth(1_00_000, 1000, 2).toFixed(2), '1000.00');
 });
 
 test('basis points convert to percent and back exactly', () => {
@@ -63,6 +72,7 @@ test('at correlation −1 the right mix cancels the risk to exactly zero, never 
 test('display formats round only at the end: rupees, percent and correlation', () => {
   assert.deepEqual([0, 75, 1_00_000, 2_15_892.4997, 91_666.67].map(formatRupees0), ['₹0', '₹75', '₹1,00,000', '₹2,15,892', '₹91,667']);
   assert.equal(formatRupees0(-75), '−₹75');
+  assert.deepEqual([-0, -0.0001, -0.4].map(formatRupees0), ['₹0', '₹0', '₹0']);
   assert.deepEqual([[25, 2], [7, 2], [100, 2], [800, 0], [1250, 0]].map(([bps, digits]) => formatPercent(bps, digits)), ['0.25%', '0.07%', '1.00%', '8%', '13%']);
   assert.deepEqual([1118.034, 1414.2136, 2000, 0].map((bps) => formatPercent(bps, 1)), ['11.2%', '14.1%', '20.0%', '0.0%']);
   assert.deepEqual([-100, -50, 0, 30, 100].map(formatCorrelation), ['−1.0', '−0.5', '0.0', '0.3', '1.0']);

@@ -2,7 +2,8 @@
 // Widget can use it without pulling the catalogue or zod into the browser bundle.
 // Results keep full precision; only the format functions round.
 
-const rupees0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+// signDisplay 'negative' keeps an amount that rounds to zero from showing as "−₹0".
+const rupees0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0, signDisplay: 'negative' });
 const percentFormats = new Map<number, Intl.NumberFormat>();
 const correlation1 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -15,6 +16,13 @@ export function presentValuePaise(futurePaise: number, rateBps: number) {
 // A sum invested today, grown at an annual rate (in basis points) compounded once a year.
 export function compoundGrowth(principalRupees: number, rateBps: number, years: number) {
   return principalRupees * ((10_000 + rateBps) / 10_000) ** years;
+}
+
+// The part of compound growth that is growth on earlier growth: the compound amount less
+// the principal and simple yearly growth. Both terms are written so that after one year,
+// or at 0%, they are the same double and the result is exactly 0.
+export function growthOnGrowth(principalRupees: number, rateBps: number, years: number) {
+  return principalRupees * (((10_000 + rateBps) / 10_000) ** years - (10_000 + rateBps * years) / 10_000);
 }
 
 // One basis point is a hundredth of a percent: 25 bps = 0.25%.
