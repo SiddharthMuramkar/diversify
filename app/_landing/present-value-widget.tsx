@@ -5,7 +5,7 @@ import type { TopicLink } from "@/lib/site-nav";
 import { formatPercent, formatRupees0, presentValuePaise } from "@/lib/widget-maths";
 import { KeyResult, LandingWidgetShell, RangeField, ResultPanel } from "./widget-parts";
 
-// Same maths as Topic 2 · Lesson 1, at a size that reads as real money.
+// Same maths as Topic 2 · Lesson 2, at a size that reads as real money.
 const PAYMENT_PAISE = 1_10_00_000; // ₹1,10,000, due in one year
 const START_RATE_BPS = 1000;
 const RATE_MAX_BPS = 3000;

@@ -233,7 +233,7 @@ Twelve reference concepts for future Lessons:
 
 ### 7.4 Golden values (unit-test these)
 
-The present-value Lesson (Topic 2 · Lesson 1) fixes the future payment at ₹110 in one year. Present values at 10%, 20%, and 25% are ₹100, ₹91.67, and ₹88. The 10% → 20% comparison reports −₹8.33 in present value and keeps ₹110 in both scenarios. The checkpoint uses a fresh ₹240 payment, shown as ₹218.18 at 10% and ₹200 at 20% after the learner passes.
+The present-value Lesson (Topic 2 · Lesson 2) fixes the future payment at ₹110 in one year. Present values at 10%, 20%, and 25% are ₹100, ₹91.67, and ₹88. The 10% → 20% comparison reports −₹8.33 in present value and keeps ₹110 in both scenarios. The checkpoint uses a fresh ₹240 payment, shown as ₹218.18 at 10% and ₹200 at 20% after the learner passes.
 
 The landing Widgets' golden values (present value, compound growth, basis points, two-asset volatility) are in `test/widget-maths.test.ts`.
 
@@ -353,7 +353,7 @@ Four compact Widgets on the landing page let a visitor move the numbers before o
 | Widget | Topic | Controls | Key number | Secondary | Visual |
 |---|---|---|---|---|---|
 | A higher rate makes future money worth less | Topic 2 · Basics of finance | Discount rate, 0 to 30% in 1% steps, starts at 10% | Worth today, `inr0` | — | `barChart` with two bars on a zero baseline, as tall as the compound-growth chart so a row balances: today (`--accent`) and the ₹1,10,000 payment in one year (`--chart-2`), each labelled with its value |
-| Growth earns growth, and it snowballs | Topic 1 · Numbers and stats | Yearly growth, 0 to 15% in 1% steps, starts at 8%. Years, 1 to 30, starts at 10 | Value after N years of ₹1,00,000, `inr0` | — | `barChart`, one bar per year end, the last in `--accent` |
+| Growth earns growth, and it snowballs | Topic 2 · Basics of finance | Yearly growth, 0 to 15% in 1% steps, starts at 8%. Years, 1 to 30, starts at 10 | Value after N years of ₹1,00,000, `inr0` | — | `barChart`, one bar per year end, the last in `--accent` |
 | A basis point is a hundredth of a percent | Topic 5 · Money in the real world | Rate change, 0 to 100 bps in 1 bp steps, starts at 25. An exact field for the same change in percent (0 to 1, two decimals) | The change in percent, `pct2` | Extra interest in the first year on a ₹50,00,000 loan, `inr0` | `squares`: 100 squares make 1%, one filled per basis point |
 | Mixing assets that move differently lowers risk | Topic 4 · Diversification | Share in asset A, 0 to 100% in 5% steps, starts at 50%. Correlation, −1 to 1 in 0.1 steps, starts at 0.5 | Volatility of the mix, `pct1` | The same mix at correlation 1 | `lineChart`: volatility against the share in A at the chosen correlation (`--accent`) and at correlation 1 (`--muted`, dashed), with a marker at the current share |
 

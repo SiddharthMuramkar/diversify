@@ -15,8 +15,8 @@ test('every registered workspace belongs to a Lesson in the catalogue', () => {
   assert.deepEqual(lessonWorkspaceIds.filter((id) => !ids.includes(id)), []);
 });
 
-test('the present-value Lesson has a workspace, and an unknown Lesson has none', () => {
+test('the present-value Lesson has a workspace, and unavailable and unknown Lessons have none', () => {
   assert.equal(hasLessonWorkspace('present-value'), true);
-  assert.equal(hasLessonWorkspace('percentages'), false);
+  assert.equal(hasLessonWorkspace('probability'), false);
   assert.equal(hasLessonWorkspace('toString'), false);
 });

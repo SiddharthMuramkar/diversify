@@ -557,8 +557,8 @@ main:focus { outline: none; }
 
 .about-roadmap-total { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
-/* The card is a size container: below 34rem of card every row puts its marks
-   under its title, and from 34rem every row keeps them on the right. One rule
+/* The card is a size container: below 38rem of card every row puts its marks
+   under its title, and from 38rem every row keeps them on the right. One rule
    for all five rows, so a long title never wraps a row on its own. */
 .about-roadmap {
   container: roadmap / inline-size;
@@ -591,11 +591,11 @@ main:focus { outline: none; }
 
 /* One mark per Lesson, filled when the Lesson is Available. The count beside
    it says the same thing in words, so the marks are hidden from readers. */
-.about-roadmap-meter { display: flex; gap: var(--space-4); }
+.about-roadmap-meter { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--muted); border-radius: 2px; }
 .about-roadmap-meter [data-status="Available"] { background: var(--accent); border-color: var(--accent); }
 
-@container roadmap (min-width: 34rem) {
+@container roadmap (min-width: 38rem) {
   .about-roadmap-link { flex-direction: row; align-items: center; justify-content: space-between; }
   .about-roadmap-name { flex: 1 1 0; min-inline-size: 0; }
   .about-roadmap-status { flex: none; flex-wrap: nowrap; }
@@ -787,6 +787,8 @@ main:focus { outline: none; }
   font-variant-numeric: tabular-nums;
 }
 
+.lesson-minutes { white-space: nowrap; }
+
 .previous-next { display: grid; gap: var(--space-16); margin-block-start: var(--space-48); }
 
 .previous-next-link {
@@ -876,13 +878,13 @@ main:focus { outline: none; }
   border-radius: var(--radius-card);
 }
 
-/* One Lesson: its number and Lesson status over its title. From 40em the
-   three sit on one line. The title's link covers the whole row. */
+/* One Lesson: its number, title and metadata. Below 40em the title sits on
+   a separate line. The title’s link covers the whole row. */
 .lesson-row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "number status" "title title";
+  grid-template-areas: "number meta" "title title";
   align-items: center;
   gap: var(--space-4) var(--space-16);
   min-block-size: var(--target);
@@ -894,14 +896,23 @@ main:focus { outline: none; }
 .lesson-row:has(.lesson-row-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lesson-row-number { grid-area: number; color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lesson-row-title { grid-area: title; }
-.lesson-row .status-tag { grid-area: status; }
-.lesson-row:has(.lesson-row-link:hover) :is(.lesson-row-number, .status-tag) { color: var(--text); }
+.lesson-row-meta {
+  grid-area: meta;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-row:has(.lesson-row-link:hover) :is(.lesson-row-number, .lesson-minutes, .status-tag) { color: var(--text); }
 .lesson-row-link { color: var(--text); text-decoration: none; }
 .lesson-row-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-control); }
 .lesson-row-link:focus-visible { outline: none; }
 
 @media (min-width: 40em) {
-  .lesson-row { grid-template-columns: 5.5rem minmax(0, 1fr) auto; grid-template-areas: "number title status"; }
+  .lesson-row { grid-template-columns: 5.5rem minmax(0, 1fr) auto; grid-template-areas: "number title meta"; }
 }
 
 .key-ideas ul { display: grid; margin: 0; padding: 0; list-style: none; }

@@ -6,6 +6,7 @@ import { lessonAvailability } from "@/lib/topic-menu";
 import { topicTrail } from "@/lib/topic-pages";
 import { lessonHref } from "@/lib/site-nav";
 import Breadcrumbs from "../../../_topics/breadcrumbs";
+import LessonMinutes from "../../../_topics/lesson-minutes";
 import LessonStatusTag from "../../../_topics/lesson-status-tag";
 
 type Props = PageProps<"/topics/[topicSlug]">;
@@ -48,7 +49,10 @@ export default async function TopicPage({ params }: Props) {
               <li key={lesson.id} className="lesson-row">
                 <span className="lesson-row-number">Lesson {lesson.number}</span>
                 <h3 className="lesson-row-title"><Link className="lesson-row-link" href={lessonHref(lesson)}>{lesson.title}</Link></h3>
-                <LessonStatusTag status={lesson.status} />
+                <div className="lesson-row-meta">
+                  <LessonMinutes minutes={lesson.minutes} />
+                  <LessonStatusTag status={lesson.status} />
+                </div>
               </li>
             ))}
           </ol>

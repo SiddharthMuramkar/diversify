@@ -9,7 +9,7 @@ import LandingWidgets from "../_landing/landing-widgets";
 
 // Use the root layout's default title, the product name alone.
 export const metadata: Metadata = {
-  description: `${BRAND_TAGLINE} Five Topics take you from percentages to a spread of investments, and you learn by moving the numbers yourself.`,
+  description: `${BRAND_TAGLINE} Five Topics take you from reading a company’s accounts to spreading your investments, and you learn by moving the numbers yourself.`,
 };
 
 // The landing page. The copy is written here, apart from how a Lesson works,
@@ -55,8 +55,7 @@ export default function LandingPage() {
         <div className="landing-section-head">
           <h2 id="widgets">Move a number and see what changes</h2>
           <p className="prose">
-            A Widget is a small working model of one idea. Here are four of them, from four Topics, each with one
-            number to watch.
+            A Widget is a small working model of one idea. Try these four, each with one number to watch.
           </p>
         </div>
         <LandingWidgets />
@@ -64,7 +63,7 @@ export default function LandingPage() {
 
       <section className="landing-section split" aria-labelledby="topics">
         <div className="landing-section-head">
-          <h2 id="topics">One path, from a percentage to a portfolio</h2>
+          <h2 id="topics">One path, from company accounts to a portfolio</h2>
           <div className="landing-section-lede">
             <p className="prose">
               The Topics come in order. The first ones cover the numbers that finance runs on. The later ones use
@@ -113,7 +112,7 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-closing" aria-labelledby="start">
-        <h2 id="start">Start with what a percentage means</h2>
+        <h2 id="start">Start with what a company’s accounts tell you</h2>
         <p className="prose">
           Topic {firstTopic.number}, {firstTopic.title}, assumes nothing. Each Topic after it uses what the one
           before it taught, until the last idea, diversification, is one you can work out yourself.
