@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ComponentType } from "react";
 import { findLesson, nearestAvailableLesson, nextAvailableLesson, type LessonEntry } from "@/lib/catalogue";
 import { lessonPosition, lessonTrail } from "@/lib/topic-pages";
-import { canOpenLessonWorkspace, hasLessonWorkspace, type LessonWorkspaceId, type LessonWorkspaceProps } from "@/lib/lesson-workspaces";
-import { companyAccountsLesson } from "@/lib/accounting/company-accounts";
+import { canOpenLessonWorkspace, type LessonWorkspaceProps } from "@/lib/lesson-workspaces";
+import { findEngineLesson } from "@/lib/engine-lessons";
 import { signInHref } from "@/lib/return-path";
 import { getViewer, isLocalLesson } from "@/lib/server/auth";
 import { lessonTopicLink, lessonHref } from "@/lib/site-nav";
@@ -36,40 +35,30 @@ export default async function LessonPage({ params }: Props) {
   return canOpenLessonWorkspace(lesson) ? <WorkspaceLesson lesson={lesson} /> : <LessonPreview lesson={lesson} />;
 }
 
-// A Lesson opens its workspace: the Tutor pane, the split bar and
-// the Widgets, across the full width of the window. The workspace is picked
-// by Lesson id. Each workspace is wired to its own Lesson's progress and
-// Tutor, so a Lesson never opens another Lesson's workspace.
-const lessonWorkspaces: Record<LessonWorkspaceId, ComponentType<LessonWorkspaceProps>> = {
-  "present-value": PresentValueWorkspace,
-  "company-accounts": (props) => <EngineWorkspace {...props} lesson={companyAccountsLesson} />,
-};
-
+// The shared engine renders registered definitions. Present value has its own workspace.
 async function WorkspaceLesson({ lesson }: { lesson: LessonEntry }) {
-  // A test keeps the catalogue from marking a Lesson Available before its
-  // workspace exists. If one slips through, show what the Lesson will teach.
-  if (!hasLessonWorkspace(lesson.id)) return <LessonPreview lesson={lesson} />;
-
-  const Workspace = lessonWorkspaces[lesson.id];
+  const definition = findEngineLesson(lesson.id);
   const viewer = await getViewer();
   const next = nextAvailableLesson(lesson);
+  const props: LessonWorkspaceProps = {
+    authenticated: Boolean(viewer),
+    authEnabled: !isLocalLesson(),
+    signInPath: signInHref(lessonHref(lesson)),
+    nextLessonHref: next ? lessonHref(next) : undefined,
+    topicLink: lessonTopicLink(lesson),
+    heading: (
+      <>
+        <LessonPosition lesson={lesson} />
+        <h1 id="lesson-title">{lesson.title}</h1>
+      </>
+    ),
+  };
+
   return (
     <SitePage showFooter={false}>
       <div className="page-shell full-width lesson-workspace-page">
         <Breadcrumbs trail={lessonTrail(lesson)} />
-        <Workspace
-          authenticated={Boolean(viewer)}
-          authEnabled={!isLocalLesson()}
-          signInPath={signInHref(lessonHref(lesson))}
-          nextLessonHref={next ? lessonHref(next) : undefined}
-          topicLink={lessonTopicLink(lesson)}
-          heading={(
-            <>
-              <LessonPosition lesson={lesson} />
-              <h1 id="lesson-title">{lesson.title}</h1>
-            </>
-          )}
-        />
+        {definition ? <EngineWorkspace lesson={definition} {...props} /> : <PresentValueWorkspace {...props} />}
       </div>
     </SitePage>
   );

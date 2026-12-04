@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import type { LessonEntry } from './catalogue';
+import { engineLessons } from './engine-lessons';
+import { LESSON_ID } from './lesson';
 import type { TopicLink } from './site-nav';
 
 // Registered workspaces may be reviewed locally or on Vercel Preview
 // before their Lesson becomes Available.
-export const lessonWorkspaceIds = ['present-value', 'company-accounts'] as const;
-
-export type LessonWorkspaceId = (typeof lessonWorkspaceIds)[number];
+export const lessonWorkspaceIds: readonly string[] = [LESSON_ID, ...engineLessons.map(({ id }) => id)];
 
 // What the Lesson page hands every Lesson workspace.
 export type LessonWorkspaceProps = {
@@ -22,8 +22,8 @@ export type LessonWorkspaceProps = {
   topicLink: TopicLink;
 };
 
-export function hasLessonWorkspace(lessonId: string): lessonId is LessonWorkspaceId {
-  return (lessonWorkspaceIds as readonly string[]).includes(lessonId);
+export function hasLessonWorkspace(lessonId: string): boolean {
+  return lessonWorkspaceIds.includes(lessonId);
 }
 
 export function canOpenLessonWorkspace(lesson: Pick<LessonEntry, 'id' | 'status'>): boolean {

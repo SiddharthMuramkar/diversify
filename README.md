@@ -23,8 +23,8 @@ Every page shares a skip link and the top bar with the Topics menu. Browsing pag
 ### Making a Lesson Available
 
 1. Author a definition with a stable Lesson id and version, ordered Key ideas, Widget settings, Checkpoint choices and hint, and review. [Company accounts](lib/accounting/company-accounts.ts) is the example. Add it to [the engine registry](lib/engine-lessons.ts).
-2. Add the id to [the workspace registry](lib/lesson-workspaces.ts) and connect the definition to `EngineWorkspace` in the Lesson route’s workspace map. The engine uses the shared [Lesson frame](DESIGN.md#516-lesson-workspace-page-and-pane-divider) and keeps progress by Lesson version. Follow the [Widget checklist](WIDGETS.md#13-checklist-for-a-new-widget).
-3. Review the In progress workspace at its catalogue URL in local development or on Vercel Preview. For Company accounts, open `/topics/numbers-and-stats/company-accounts`. Change the catalogue status to Available when it is ready for Production.
+2. Follow the [Widget checklist](WIDGETS.md#13-checklist-for-a-new-widget). Review the In progress workspace at its catalogue URL in local development or on Vercel Preview. For Company accounts, open `/topics/numbers-and-stats/company-accounts`.
+3. Change the catalogue status to Available when it is ready for Production. The engine uses the shared [Lesson frame](DESIGN.md#516-lesson-workspace-page-and-pane-divider) and keeps progress by Lesson version.
 
 The workspace check in `npm test` requires a workspace for each Available Lesson. The present-value Lesson has its own versioned definition and workspace.
 
