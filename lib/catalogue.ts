@@ -109,7 +109,7 @@ const content: readonly ClassContent[] = [
         status: 'In progress',
         goals: [
           'Work out what an amount becomes after several years of growth at a steady yearly rate',
-          'Explain why growth that earns its own growth pulls ahead of growth on the starting amount alone',
+          'Explain why earning growth on past growth beats earning it on the starting amount alone',
           'Estimate how long money takes to double at a given yearly rate',
         ],
         keyIdeas: [
@@ -270,7 +270,7 @@ const content: readonly ClassContent[] = [
           'Describe why buying something long-lived, such as a machine, hits cash at once but profit slowly',
         ],
         keyIdeas: [
-          'Profit counts a sale when it is made. Cash counts it when the customer pays. A shop that sells ₹1,00,000 of goods on credit has the profit today and the cash later.',
+          'Profit counts a sale when it is made. Cash counts it when the customer pays. A shop that sells ₹1,00,000 of goods on credit counts the sale today and gets the cash later.',
           'A machine bought for ₹10,00,000 takes that much cash out today, but its cost is spread over the years it is used. Each year’s share is called depreciation.',
           'Businesses fail when they run out of cash, not when they run out of profit. That is why finance follows the cash.',
         ],
@@ -630,7 +630,7 @@ const content: readonly ClassContent[] = [
         ],
         keyIdeas: [
           'Shareholders own a company but do not run it day to day. They elect a board of directors, and the board appoints and oversees the managers.',
-          'Managers decide how other people’s money is used. Their interests can drift from the owners’, for example toward size or pay over value.',
+          'Managers decide how other people’s money is used. What suits them, such as a bigger company or higher pay, is not always what makes the business worth more to its owners.',
           'Good governance lines the two up: independent directors, honest accounts checked by outside auditors, and voting rights that let owners be heard.',
         ],
       },

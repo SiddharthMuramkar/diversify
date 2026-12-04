@@ -4,6 +4,8 @@ import {
   availableLessonCount, findClass, findLesson, listClasses, nearestAvailableLesson, previousAndNext,
 } from '../lib/catalogue';
 
+const allLessons = () => listClasses().flatMap(({ lessons }) => lessons);
+
 test('the catalogue lists the five Classes in the agreed order', () => {
   assert.deepEqual(listClasses().map(({ number, title, slug }) => [number, title, slug]), [
     [1, 'Numbers and stats', 'numbers-and-stats'],
@@ -43,8 +45,6 @@ test('Class 5 covers basis points, money, central banks, politics, governance an
     'reading-financial-news',
   ]);
 });
-
-const allLessons = () => listClasses().flatMap(({ lessons }) => lessons);
 
 test('Class slugs and Lesson slugs are unique', () => {
   const classSlugs = listClasses().map(({ slug }) => slug);
@@ -157,15 +157,15 @@ test('a Lesson that is not in the catalogue is refused instead of being given ne
 test('every Lesson is Available or In progress, with exactly three goals and at least one key idea', () => {
   for (const lesson of allLessons()) {
     assert.ok(lesson.status === 'Available' || lesson.status === 'In progress', `${lesson.slug} has status ${lesson.status}`);
-    assert.equal(lesson.goals?.length, 3, `${lesson.slug} needs exactly three goals`);
-    assert.ok(lesson.keyIdeas?.length >= 1, `${lesson.slug} needs a key idea`);
+    assert.equal(lesson.goals.length, 3, `${lesson.slug} needs exactly three goals`);
+    assert.ok(lesson.keyIdeas.length >= 1, `${lesson.slug} needs a key idea`);
     for (const line of [...lesson.goals, ...lesson.keyIdeas]) assert.match(line, /\S/, `${lesson.slug} has an empty line`);
   }
 });
 
 test('every Class has a two or three sentence description and at least one outcome', () => {
   for (const { slug, description, outcomes } of listClasses()) {
-    const sentences = description?.match(/[.?!](?=\s|$)/g)?.length ?? 0;
+    const sentences = description.match(/[.?!](?=\s|$)/g)?.length ?? 0;
     assert.ok(sentences === 2 || sentences === 3, `${slug} has a description of ${sentences} sentences`);
     assert.ok(outcomes.length >= 1, `${slug} needs an outcome`);
     for (const outcome of outcomes) assert.match(outcome, /\S/, `${slug} has an empty outcome`);
