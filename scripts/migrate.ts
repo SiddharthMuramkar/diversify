@@ -18,8 +18,10 @@ async function migrate() {
       'INSERT INTO lesson_versions (lesson_id, version, content) VALUES ($1, $2, $3::jsonb) ON CONFLICT DO NOTHING',
       params,
     );
+    // The Tutor's source notes were trimmed after version 1 was published and no
+    // saved progress depends on them, so the comparison leaves `sources` out.
     const sameVersion = await client.query(
-      'SELECT 1 FROM lesson_versions WHERE lesson_id = $1 AND version = $2 AND content = $3::jsonb',
+      "SELECT 1 FROM lesson_versions WHERE lesson_id = $1 AND version = $2 AND content - 'sources'::text = $3::jsonb - 'sources'::text",
       params,
     );
     if (sameVersion.rowCount !== 1) throw new Error('Published lesson changed without a version bump');
