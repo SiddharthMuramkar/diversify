@@ -148,14 +148,14 @@ A page picks one of two containers:
 | Container | Class | Width |
 |---|---|---|
 | Reading width | `page-shell` | Up to 1440px (`--page-max`), centered, with the side gutters inside that width |
-| Full width | `page-shell full-width` | The whole window, with the same side gutters |
+| Full width | `page-shell full-width` | The whole window, with the same side gutters. Only the page of an Available Lesson uses it (§5.16), and that page stops at `--workspace-max` |
 
 - Side gutters are `--gutter`: 16px on a phone, 24px at 1440px, 32px at 2560px.
 - The top bar and the footer line up with the page's container. On a full-width page they span the window too.
 - Add `page-content` to the page's container for the usual space above and below the content (`--space-48` above, `--space-24` below). The Lesson workspace sets its own.
 - Running text stays within `--measure` (`62ch`), however wide the container is.
 - Nothing scrolls sideways at 375px, and everything reflows at 200% zoom.
-- The Lesson: a two-pane grid with a 44px divider column. Stack the panes when their minimums cannot fit.
+- The page of an Available Lesson: a two-pane grid with a 44px divider column, across the full width (§4.2, §5.16). Stack the panes when their minimums cannot fit.
 
 ### 4.2 Two panes
 
@@ -164,9 +164,16 @@ A page picks one of two containers:
 | Tutor (left) | 320px | 40% before clamping to available width |
 | Workspace (right) | 440px | Remaining width |
 
-The panes fit side by side on a 1024px landscape iPad. When they cannot fit, stack the tutor above the workspace and hide the divider. Let the page scroll naturally.
+The panes fit side by side on a 1024px landscape iPad. When they cannot fit, stack the Tutor above the workspace and hide the divider and its buttons. Let the page scroll naturally. The rule is a container query on the room the two panes really have: side by side from 804px (320 + 44 + 440), stacked below it. It never mentions the window's width, so it holds whatever the page's gutters are.
 
-The 44px divider supports touch and keyboard resizing, with buttons to widen either pane or reset the split. Save the manual split on the device. A comparison can request 600px of workspace while it is open. Clamp to the pane minimums, let the learner take over by resizing, and restore the saved split after the comparison closes. Widget layouts adapt to their own width.
+The 44px divider supports mouse, touch and keyboard resizing, with buttons to widen either pane or reset the split (§5.16). Save the manual split on the device, as a share of the width. A comparison can request 600px of workspace while it is open. Clamp to the pane minimums, let the learner take over by resizing, and restore the saved split after the comparison closes.
+
+**Wide screens.** The Lesson's page uses the whole window up to `--workspace-max` (`120rem`, 1920px). Wider than that it is centred, and the top bar and the footer keep in line with it. More width would add only empty space: a Widget stops at 760px and the Tutor's text at `--measure`.
+- The Tutor's text keeps to `--measure` however wide the learner draws its pane.
+- A Widget keeps its 760px maximum. When the Widget pane is 1056px or wider and a second Widget is open (the comparison), the two sit side by side, each taking half. Below that they stack.
+- At the default split, a 1920px window gives the Tutor about 750px and the Widgets about 1075px.
+
+**Widgets adapt to their own width.** Each Widget's shell is a size container (`WIDGETS.md` §3), so a Widget lays itself out from the width it has. It never reads the window's width or the pane's.
 
 ### 4.3 Spacing, radius, edges
 
@@ -213,13 +220,13 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 
 ### 5.2 Tutor pane
 - Container: `--surface`, 1px `--line`, radius 12px, flex column.
-- Header (padding 20px 24px 16px, bottom border): course name (`caption`, `--muted`), lesson title (`h2`).
+- Header (padding 20px 24px 16px, bottom border): the position line "Class N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title. The title is the page's `h1`, set at the `h2` size. Both come from the Class catalogue. Under them, the Lesson's steps.
 - Tutor message: name tag "Tutor" (`caption`, `--muted`, Geist) above serif `prose`. Paragraphs inside one message separated by 10px. No bubble around tutor text.
 - Learner message: right-aligned bubble, `max-width: 85%`, `--user` background, `--user-text` text, `chat` type, padding 10px 14px, radius `12px 12px 4px 12px`.
 - Composer (pinned to bottom of the pane via `margin-top: auto`, top border, padding 16px 24px 20px): visible `<label>` "Ask about this lesson" (`caption`, `--muted`), text input (44px, `--bg` fill, 1px `--line`, radius 8), primary "Send" button.
 
 ### 5.3 Widget pane header
-- Title in `display`; one-line description in `body`, `--muted`, `max-width: 62ch`.
+- "Workspace" in `h2`, the same size as the Lesson title across the split, so the Lesson title stays the page's main heading. The split buttons (§5.16) sit on the same line, at the pane's right edge. One-line description, when there is one, in `body`, `--muted`, `max-width: 62ch`.
 
 ### 5.4 Card
 - `--surface`, 1px `--line`, radius 12px, padding 24px, internal gap 16–18px.
@@ -311,8 +318,24 @@ All three are reading-width pages (`page-shell page-content`) and read every Cla
 - "You’ll be able to" (`h2`) over the Lesson's three goals as a bulleted list.
 - "Key ideas" (`h2`) over the key ideas in `prose`, with a 1px `--line` rule between them.
 - **In progress Lesson:** the sentence says the Lesson is still being built. Under the key ideas a `--surface` card, "A Lesson you can take now", names the nearest Available Lesson (position and Class in `caption`, title in Newsreader `h3`) with the page's one primary button, "Go to Class 2 · Lesson 1". So an In progress Lesson is never a dead end.
-- **Available Lesson:** the Lesson workspace (§4.2, §5.2 to §5.6), with the same breadcrumbs, position line and previous and next.
+- **Available Lesson:** a different page, the Lesson workspace (§5.16), with the same breadcrumbs, position line and previous and next. It has no intro sentence, goals or key ideas: the Tutor pane teaches them.
 - Previous and next close the page.
+
+### 5.16 Lesson workspace page and pane divider
+The page of an Available Lesson (`/classes/<class>/<lesson>`). It is the one full-width page (`page-shell full-width`, up to `--workspace-max`, §4.2). Top to bottom: breadcrumbs (§5.15), the two panes (§4.2), previous and next (§5.15). There is 8px above the breadcrumbs, so the panes start as high as they can. The position line and the Lesson title are in the Tutor pane's header (§5.2).
+
+The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). Making a Lesson Available means building its workspace, registering its id there and flipping its Lesson status in the catalogue. A test fails if an Available Lesson has no workspace.
+
+**Pane divider.** The bar between the Tutor pane and the Widget pane. (§5.6 is a different thing: a chart of two segments.)
+- A 44px column, the full height of the panes. The whole column is the hit area, with a `col-resize` cursor.
+- Down its middle, a 1px `--line` hairline.
+- On the hairline, a grip: 12px by 48px, `--surface`, 1px `--line`, 4px corners, with two short `--muted` lines inside. It is pinned under the top bar, so it stays in view while tall panes scroll past.
+- Hover: the hairline and the grip's border turn `--muted`, and the grip fills with `--raised`.
+- Keyboard focus and dragging: the hairline, the grip's border and its lines turn `--accent`. Focus also draws the usual 2px ring inside the column.
+- It is a focusable `separator` named "Tutor pane width". Left and Right move it 36px, Home and End go to the two limits. A vertical swipe that starts on it still scrolls the page.
+- No transition on any of it. Theme and reduced motion need no special case.
+
+**Split buttons.** "Widen workspace", "Widen Tutor" and "Reset split", for anyone who cannot or would rather not drag. One group labelled "Pane layout": a 1px `--line` border with 8px corners round three buttons, divided by 1px `--line`. Each is 44px tall, `caption`, weight 500, `--muted`; `--text` on `--raised` on hover. A button is disabled when its pane has reached its limit. The group is hidden with the divider when the panes stack.
 
 ---
 

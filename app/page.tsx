@@ -1,26 +1,11 @@
-import type { Metadata } from 'next';
-import LessonWorkspace from './lesson-workspace';
-import { BRAND_NAME } from '@/lib/brand';
-import { lessonDefinition } from '@/lib/lesson';
-import { getViewer, isLocalLesson } from '@/lib/server/auth';
-import { SIGN_IN_HREF } from '@/lib/site-nav';
+import { redirect } from 'next/navigation';
+import { listClasses, nearestAvailableLesson } from '@/lib/catalogue';
+import { CLASSES_HREF, lessonHref } from '@/lib/site-nav';
 
-export const dynamic = 'force-dynamic';
-
-// The root layout's title template only reaches pages in child segments, and
-// this page shares the root segment, so it spells the full title out.
-export const metadata: Metadata = {
-  title: { absolute: `${lessonDefinition.title} · ${BRAND_NAME}` },
-  description: 'Explore what a future payment is worth today in an interactive finance lesson.',
-};
-
-export default async function Home() {
-  const viewer = await getViewer();
-  return (
-    <LessonWorkspace
-      authenticated={Boolean(viewer)}
-      authEnabled={!isLocalLesson()}
-      signInPath={SIGN_IN_HREF}
-    />
-  );
+// Temporary: until the landing page is built, the home page sends visitors to
+// the Lesson they can take now. It is a temporary redirect (307), so browsers
+// do not remember it once the landing page replaces this file.
+export default function Home() {
+  const lesson = nearestAvailableLesson(listClasses()[0].lessons[0]);
+  redirect(lesson ? lessonHref(lesson) : CLASSES_HREF);
 }
