@@ -20,19 +20,17 @@ export function serifFonts() {
   ]);
 }
 
-// The "D" from the wordmark on the page background. Each cut lists its capital
-// height as a share of the font size; the line box puts the baseline 0.735 down.
-const BASELINE = 0.735;
-const letterCuts = {
-  display: { file: 'newsreader-wght600-opsz72.ttf', capHeight: 0.715, scale: 0.78 },
-  small: { file: 'newsreader-wght600-opsz24.ttf', capHeight: 0.675, scale: 0.86 },
-};
+// The mark: four bars rising left to right, on the brand blue. It is drawn on a
+// 32-unit grid and scaled to the requested size, so the tab icon lands on whole
+// pixels. The bars keep the top corners of the chart bars (§5.9).
+const markBlue = '#22396F';
+const GRID = 32;
+const bar = { width: 4, gap: 2, inset: 5, heights: [7, 12, 17, 22], corner: 1 };
 
 // `corner` rounds the tile for browser tabs. Home-screen icons stay square
 // because the device masks them.
-export async function letterMark(size: number, corner = 0) {
-  const cut = letterCuts[size < 64 ? 'small' : 'display'];
-  const fontSize = size * cut.scale;
+export function barsMark(size: number, corner = 0) {
+  const unit = size / GRID;
   return new ImageResponse(
     (
       <div
@@ -40,20 +38,28 @@ export async function letterMark(size: number, corner = 0) {
           width: '100%',
           height: '100%',
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-end',
           justifyContent: 'center',
-          background: ink.bg,
+          gap: bar.gap * unit,
+          paddingBottom: bar.inset * unit,
+          background: markBlue,
           borderRadius: corner,
-          color: ink.text,
-          fontFamily: 'Newsreader',
-          fontWeight: 600,
-          fontSize,
-          lineHeight: 1,
         }}
       >
-        <div style={{ position: 'relative', top: fontSize * (cut.capHeight / 2 + 0.5 - BASELINE) }}>D</div>
+        {bar.heights.map((height) => (
+          <div
+            key={height}
+            style={{
+              width: bar.width * unit,
+              height: height * unit,
+              background: ink.text,
+              borderTopLeftRadius: bar.corner * unit,
+              borderTopRightRadius: bar.corner * unit,
+            }}
+          />
+        ))}
       </div>
     ),
-    { width: size, height: size, fonts: [await serifCut(cut.file, 600)] },
+    { width: size, height: size },
   );
 }

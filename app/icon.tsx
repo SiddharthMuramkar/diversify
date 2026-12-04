@@ -1,8 +1,8 @@
-import { letterMark } from './brand-image';
+import { barsMark } from './brand-image';
 
 export const size = { width: 32, height: 32 };
 export const contentType = 'image/png';
 
 export default function Icon() {
-  return letterMark(size.width, 8);
+  return barsMark(size.width, 8);
 }
