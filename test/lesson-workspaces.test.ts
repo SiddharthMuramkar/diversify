@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { listClasses } from '../lib/catalogue';
+import { listTopics } from '../lib/catalogue';
 import { hasLessonWorkspace, lessonWorkspaceIds } from '../lib/lesson-workspaces';
 
-const lessons = listClasses().flatMap((classEntry) => classEntry.lessons);
+const lessons = listTopics().flatMap((topicEntry) => topicEntry.lessons);
 
 test('every Available Lesson in the catalogue has a workspace to open', () => {
   const missing = lessons.filter((lesson) => lesson.status === 'Available' && !hasLessonWorkspace(lesson.id)).map((lesson) => lesson.id);

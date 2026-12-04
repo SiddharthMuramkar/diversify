@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND_NAME, NOT_ADVICE_NOTE } from "@/lib/brand";
-import { findClass, listClasses } from "@/lib/catalogue";
-import { catalogueAvailability, lessonAvailability } from "@/lib/class-menu";
-import { lessonPosition } from "@/lib/class-pages";
+import { findTopic, listTopics } from "@/lib/catalogue";
+import { catalogueAvailability, lessonAvailability } from "@/lib/topic-menu";
+import { lessonPosition } from "@/lib/topic-pages";
 import { lessonGuideParts, lessonGuideStepNames } from "@/lib/lesson-guide";
-import { CLASSES_HREF, classHref, lessonHref } from "@/lib/site-nav";
+import { TOPICS_HREF, topicHref, lessonHref } from "@/lib/site-nav";
 
 export const metadata: Metadata = {
   title: "About",
@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 };
 
 // The About page. The copy is written here, apart from how a Lesson works,
-// which the landing page tells in the same words (`lib/lesson-guide.ts`); everything about the Classes
-// (their order, numbers, titles and Lesson statuses) is read from the Class
+// which the landing page tells in the same words (`lib/lesson-guide.ts`); everything about the Topics
+// (their order, numbers, titles and Lesson statuses) is read from the Topic
 // catalogue, so the roadmap changes when a Lesson's status does.
 export default function AboutPage() {
-  const classes = listClasses();
-  const firstAvailable = classes.flatMap((classEntry) => classEntry.lessons).find((lesson) => lesson.status === "Available");
-  const diversification = findClass("diversification");
-  const lastClass = classes[classes.length - 1];
+  const topics = listTopics();
+  const firstAvailable = topics.flatMap((topicEntry) => topicEntry.lessons).find((lesson) => lesson.status === "Available");
+  const diversification = findTopic("diversification");
+  const lastTopic = topics[topics.length - 1];
 
   return (
     <article className="page-shell page-content about">
@@ -70,12 +70,12 @@ export default function AboutPage() {
             </p>
             {diversification ? (
               <p>
-                So the Classes come in that order. The earlier ones build the pieces. Class {diversification.number},{" "}
-                <Link href={classHref(diversification)}>{diversification.title}</Link>, puts them together: you
+                So the Topics come in that order. The earlier ones build the pieces. Topic {diversification.number},{" "}
+                <Link href={topicHref(diversification)}>{diversification.title}</Link>, puts them together: you
                 watch the risk of a mix come out lower than the risk of its parts, and you work out the number
                 yourself.
-                {lastClass && lastClass.number > diversification.number ? (
-                  <> The last Class, {lastClass.title}, then connects what you have learned to interest rates, central banks and the news.</>
+                {lastTopic && lastTopic.number > diversification.number ? (
+                  <> The last Topic, {lastTopic.title}, then connects what you have learned to interest rates, central banks and the news.</>
                 ) : null}
               </p>
             ) : null}
@@ -159,27 +159,27 @@ export default function AboutPage() {
           </div>
           <p className="about-roadmap-total">{catalogueAvailability()}</p>
           <ol className="about-roadmap">
-            {classes.map((classEntry) => (
-              <li key={classEntry.slug}>
-                <Link className="about-roadmap-link" href={classHref(classEntry)}>
+            {topics.map((topicEntry) => (
+              <li key={topicEntry.slug}>
+                <Link className="about-roadmap-link" href={topicHref(topicEntry)}>
                   <span className="about-roadmap-name">
-                    <span className="about-roadmap-number">Class {classEntry.number}</span>
-                    <span className="about-roadmap-title">{classEntry.title}</span>
+                    <span className="about-roadmap-number">Topic {topicEntry.number}</span>
+                    <span className="about-roadmap-title">{topicEntry.title}</span>
                   </span>
                   <span className="about-roadmap-status">
                     <span className="about-roadmap-meter" aria-hidden="true">
-                      {classEntry.lessons.map((lesson) => (
+                      {topicEntry.lessons.map((lesson) => (
                         <span key={lesson.slug} data-status={lesson.status} />
                       ))}
                     </span>
-                    <span className="about-roadmap-count">{lessonAvailability(classEntry)}</span>
+                    <span className="about-roadmap-count">{lessonAvailability(topicEntry)}</span>
                   </span>
                 </Link>
               </li>
             ))}
           </ol>
           <p>
-            <Link className="button primary" href={CLASSES_HREF}>Browse the Classes</Link>
+            <Link className="button primary" href={TOPICS_HREF}>Browse the Topics</Link>
           </p>
         </div>
       </section>

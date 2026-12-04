@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  availableLessonCount, findClass, findLesson, listClasses, nearestAvailableLesson, nextAvailableLesson, previousAndNext,
+  availableLessonCount, findTopic, findLesson, listTopics, nearestAvailableLesson, nextAvailableLesson, previousAndNext,
 } from '../lib/catalogue';
 
-const allLessons = () => listClasses().flatMap(({ lessons }) => lessons);
+const allLessons = () => listTopics().flatMap(({ lessons }) => lessons);
 
-test('the catalogue lists the five Classes in the agreed order', () => {
-  assert.deepEqual(listClasses().map(({ number, title, slug }) => [number, title, slug]), [
+test('the catalogue lists the five Topics in the agreed order', () => {
+  assert.deepEqual(listTopics().map(({ number, title, slug }) => [number, title, slug]), [
     [1, 'Numbers and stats', 'numbers-and-stats'],
     [2, 'Basics of finance', 'basics-of-finance'],
     [3, 'Corporate finance and valuation', 'corporate-finance-and-valuation'],
@@ -16,17 +16,17 @@ test('the catalogue lists the five Classes in the agreed order', () => {
   ]);
 });
 
-test('"What is future money worth today?" is Class 2 · Lesson 1, with id present-value and status Available', () => {
+test('"What is future money worth today?" is Topic 2 · Lesson 1, with id present-value and status Available', () => {
   const lesson = findLesson('basics-of-finance', 'present-value');
   assert.ok(lesson);
   assert.deepEqual(
-    [lesson.title, lesson.id, lesson.status, lesson.classNumber, lesson.number],
+    [lesson.title, lesson.id, lesson.status, lesson.topicNumber, lesson.number],
     ['What is future money worth today?', 'present-value', 'Available', 2, 1],
   );
 });
 
-test('each Class holds its agreed number of Lessons', () => {
-  assert.deepEqual(listClasses().map(({ title, lessons }) => [title, lessons.length]), [
+test('each Topic holds its agreed number of Lessons', () => {
+  assert.deepEqual(listTopics().map(({ title, lessons }) => [title, lessons.length]), [
     ['Numbers and stats', 6],
     ['Basics of finance', 6],
     ['Corporate finance and valuation', 7],
@@ -35,8 +35,8 @@ test('each Class holds its agreed number of Lessons', () => {
   ]);
 });
 
-test('Class 5 covers basis points, money, central banks, politics, governance and financial news', () => {
-  assert.deepEqual(listClasses()[4].lessons.map(({ slug }) => slug), [
+test('Topic 5 covers basis points, money, central banks, politics, governance and financial news', () => {
+  assert.deepEqual(listTopics()[4].lessons.map(({ slug }) => slug), [
     'basis-points',
     'where-money-comes-from',
     'central-banks-and-interest-rates',
@@ -46,49 +46,49 @@ test('Class 5 covers basis points, money, central banks, politics, governance an
   ]);
 });
 
-test('Class slugs and Lesson slugs are unique', () => {
-  const classSlugs = listClasses().map(({ slug }) => slug);
+test('Topic slugs and Lesson slugs are unique', () => {
+  const topicSlugs = listTopics().map(({ slug }) => slug);
   const lessonSlugs = allLessons().map(({ slug }) => slug);
-  assert.equal(new Set(classSlugs).size, 5);
+  assert.equal(new Set(topicSlugs).size, 5);
   assert.equal(new Set(lessonSlugs).size, 32);
 });
 
-test('every Lesson belongs to exactly one Class', () => {
+test('every Lesson belongs to exactly one Topic', () => {
   const ids = allLessons().map(({ id }) => id);
   assert.equal(new Set(ids).size, 32);
-  for (const { slug, title, lessons } of listClasses()) {
+  for (const { slug, title, lessons } of listTopics()) {
     for (const lesson of lessons) {
-      assert.deepEqual([lesson.classSlug, lesson.classTitle], [slug, title]);
+      assert.deepEqual([lesson.topicSlug, lesson.topicTitle], [slug, title]);
       assert.equal(findLesson(slug, lesson.slug), lesson);
     }
   }
   assert.equal(findLesson('numbers-and-stats', 'present-value'), undefined);
 });
 
-test('Class and Lesson numbers come from position in the catalogue', () => {
-  listClasses().forEach((entry, classIndex) => {
-    assert.equal(entry.number, classIndex + 1);
+test('Topic and Lesson numbers come from position in the catalogue', () => {
+  listTopics().forEach((entry, topicIndex) => {
+    assert.equal(entry.number, topicIndex + 1);
     entry.lessons.forEach((lesson, lessonIndex) => {
-      assert.deepEqual([lesson.classNumber, lesson.number], [classIndex + 1, lessonIndex + 1]);
+      assert.deepEqual([lesson.topicNumber, lesson.number], [topicIndex + 1, lessonIndex + 1]);
     });
   });
   const last = findLesson('money-in-the-real-world', 'reading-financial-news');
-  assert.deepEqual([last?.classNumber, last?.number], [5, 6]);
+  assert.deepEqual([last?.topicNumber, last?.number], [5, 6]);
 });
 
-test('a Class is found by its slug, with its number and Lessons', () => {
-  const diversification = findClass('diversification');
+test('a Topic is found by its slug, with its number and Lessons', () => {
+  const diversification = findTopic('diversification');
   assert.deepEqual(
     [diversification?.number, diversification?.title, diversification?.lessons.length],
     [4, 'Diversification', 7],
   );
-  assert.equal(diversification, listClasses()[3]);
-  assert.equal(findClass('present-value'), undefined);
+  assert.equal(diversification, listTopics()[3]);
+  assert.equal(findTopic('present-value'), undefined);
 });
 
-test('previous and next walk the whole path, crossing from one Class into the next', () => {
-  const slugsAround = (classSlug: string, lessonSlug: string) => {
-    const lesson = findLesson(classSlug, lessonSlug);
+test('previous and next walk the whole path, crossing from one Topic into the next', () => {
+  const slugsAround = (topicSlug: string, lessonSlug: string) => {
+    const lesson = findLesson(topicSlug, lessonSlug);
     assert.ok(lesson);
     const { previous, next } = previousAndNext(lesson);
     return [previous?.slug, next?.slug];
@@ -116,8 +116,8 @@ test('the next Available Lesson skips previews and never points backwards', () =
   }
 });
 
-test('each Class counts how many of its Lessons are Available', () => {
-  assert.deepEqual(listClasses().map((entry) => [entry.title, availableLessonCount(entry)]), [
+test('each Topic counts how many of its Lessons are Available', () => {
+  assert.deepEqual(listTopics().map((entry) => [entry.title, availableLessonCount(entry)]), [
     ['Numbers and stats', 0],
     ['Basics of finance', 1],
     ['Corporate finance and valuation', 0],
@@ -143,13 +143,13 @@ test('from every Lesson, the nearest Available Lesson is found', () => {
   });
 });
 
-test('the first, the last and the Available Lesson itself all lead to Class 2 · Lesson 1', () => {
-  for (const [classSlug, lessonSlug] of [
+test('the first, the last and the Available Lesson itself all lead to Topic 2 · Lesson 1', () => {
+  for (const [topicSlug, lessonSlug] of [
     ['numbers-and-stats', 'percentages'],
     ['basics-of-finance', 'present-value'],
     ['money-in-the-real-world', 'reading-financial-news'],
   ]) {
-    const lesson = findLesson(classSlug, lessonSlug);
+    const lesson = findLesson(topicSlug, lessonSlug);
     assert.ok(lesson);
     assert.equal(nearestAvailableLesson(lesson)?.id, 'present-value');
   }
@@ -159,8 +159,8 @@ test('a Lesson that is not in the catalogue is refused instead of being given ne
   const lesson = findLesson('basics-of-finance', 'bonds');
   assert.ok(lesson);
   const stranger = { ...lesson, id: 'not-in-the-catalogue' };
-  assert.throws(() => previousAndNext(stranger), /not in the Class catalogue/);
-  assert.throws(() => nearestAvailableLesson(stranger), /not in the Class catalogue/);
+  assert.throws(() => previousAndNext(stranger), /not in the Topic catalogue/);
+  assert.throws(() => nearestAvailableLesson(stranger), /not in the Topic catalogue/);
 });
 
 test('every Lesson is Available or In progress, with exactly three goals and at least one key idea', () => {
@@ -172,8 +172,8 @@ test('every Lesson is Available or In progress, with exactly three goals and at 
   }
 });
 
-test('every Class has a two or three sentence description and at least one outcome', () => {
-  for (const { slug, description, outcomes } of listClasses()) {
+test('every Topic has a two or three sentence description and at least one outcome', () => {
+  for (const { slug, description, outcomes } of listTopics()) {
     const sentences = description.match(/[.?!](?=\s|$)/g)?.length ?? 0;
     assert.ok(sentences === 2 || sentences === 3, `${slug} has a description of ${sentences} sentences`);
     assert.ok(outcomes.length >= 1, `${slug} needs an outcome`);
@@ -181,10 +181,10 @@ test('every Class has a two or three sentence description and at least one outco
   }
 });
 
-test('catalogue copy keeps to the glossary: no course, module, session, WIP or coming soon', () => {
-  const copy = listClasses().flatMap(({ title, description, outcomes, lessons }) => [
+test('catalogue copy keeps to the glossary: no class, course, module, session, WIP or coming soon', () => {
+  const copy = listTopics().flatMap(({ title, description, outcomes, lessons }) => [
     title, description, ...outcomes,
     ...lessons.flatMap((lesson) => [lesson.title, ...lesson.goals, ...lesson.keyIdeas]),
   ]);
-  for (const line of copy) assert.doesNotMatch(line, /\b(courses?|modules?|sessions?|wip|coming soon)\b/i);
+  for (const line of copy) assert.doesNotMatch(line, /\b(class(?:es)?|courses?|modules?|sessions?|wip|coming soon)\b/i);
 });

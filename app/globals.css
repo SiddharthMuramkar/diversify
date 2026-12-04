@@ -210,7 +210,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   white-space: nowrap;
 }
 
-/* ---- Site frame: skip link, sticky bar, Classes menu, small-screen menu,
+/* ---- Site frame: skip link, sticky bar, Topics menu, small-screen menu,
         footer, not-found page (ticket #5, DESIGN.md §5.1, §5.10, §5.12, §5.13) ---- */
 
 .skip-link {
@@ -306,9 +306,9 @@ main:focus { outline: none; }
 .nav-chevron { flex: none; }
 .nav-link[aria-expanded="true"] .nav-chevron { rotate: 180deg; }
 
-.nav-classes { position: relative; }
+.nav-topics { position: relative; }
 
-.classes-menu {
+.topics-menu {
   position: absolute;
   inset-block-start: calc(100% + var(--space-8));
   inset-inline-start: 0;
@@ -322,7 +322,7 @@ main:focus { outline: none; }
 
 /* Covers the gap under the button, so moving the pointer down into the menu
    does not count as leaving it. */
-.classes-menu::before {
+.topics-menu::before {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -330,7 +330,7 @@ main:focus { outline: none; }
   block-size: calc(var(--space-8) + 1px);
 }
 
-.class-link {
+.topic-link {
   display: grid;
   gap: 1px;
   min-block-size: var(--target);
@@ -341,13 +341,13 @@ main:focus { outline: none; }
   text-decoration: none;
 }
 
-.class-link:hover, .class-link[aria-current] { background: var(--raised); }
-.class-link-title { font-size: var(--text-chat); font-weight: 500; }
-.class-link[aria-current] .class-link-title { font-weight: 600; }
-.class-link-meta { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
-.class-link:hover .class-link-meta, .class-link[aria-current] .class-link-meta { color: var(--text); }
+.topic-link:hover, .topic-link[aria-current] { background: var(--raised); }
+.topic-link-title { font-size: var(--text-chat); font-weight: 500; }
+.topic-link[aria-current] .topic-link-title { font-weight: 600; }
+.topic-link-meta { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.topic-link:hover .topic-link-meta, .topic-link[aria-current] .topic-link-meta { color: var(--text); }
 
-.classes-menu-all {
+.topics-menu-all {
   display: flex;
   align-items: center;
   min-block-size: var(--target);
@@ -360,7 +360,7 @@ main:focus { outline: none; }
   text-underline-offset: 3px;
 }
 
-.classes-menu-all[aria-current] { font-weight: 600; }
+.topics-menu-all[aria-current] { font-weight: 600; }
 
 /* The small-screen menu: a modal dialog that fills the screen. */
 .site-menu {
@@ -480,8 +480,8 @@ main:focus { outline: none; }
 @media (min-width: 48em) {
   .site-footer-shell { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-48); }
   .site-footer-nav { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
-  /* The six Class links run down two columns of three. */
-  .site-footer-classes { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: var(--space-24); }
+  /* The six Topic links run down two columns of three. */
+  .site-footer-topics { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: var(--space-24); }
   .site-footer-end { grid-column: 1 / -1; }
 }
 
@@ -489,9 +489,9 @@ main:focus { outline: none; }
 .not-found h1 { margin-block: var(--space-4) var(--space-16); }
 .not-found-lede { max-inline-size: var(--measure); color: var(--muted); }
 .not-found-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-24); }
-.not-found-classes h2 { margin-block-end: var(--space-12); font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
+.not-found-topics h2 { margin-block-end: var(--space-12); font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
 
-.not-found-classes ul {
+.not-found-topics ul {
   display: grid;
   gap: var(--space-4);
   padding: var(--space-8);
@@ -613,11 +613,11 @@ main:focus { outline: none; }
    fill its slot so takeaways line up when Widgets share a row. */
 .landing-widget > .widget { display: flex; flex-direction: column; block-size: 100%; }
 
-/* The eyebrow of every Widget, on the landing page and in a Lesson: its Class,
+/* The eyebrow of every Widget, on the landing page and in a Lesson: its Topic,
    as a link. The link is 44px tall; the negative margins take the extra height
    back, so the eyebrow sits where a line of caption text would. */
 .landing-widget-header { display: grid; justify-items: start; gap: var(--space-4); }
-.widget-class {
+.widget-topic {
   display: flex;
   inline-size: fit-content;
   align-items: center;
@@ -629,7 +629,7 @@ main:focus { outline: none; }
   text-decoration-color: var(--line);
   text-underline-offset: 3px;
 }
-.widget-class:hover { color: var(--text); text-decoration-color: currentColor; }
+.widget-topic:hover { color: var(--text); text-decoration-color: currentColor; }
 .landing-widget-header h3 { font: 500 clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem) / 1.2 var(--font-serif), Georgia, serif; }
 .landing-widget-description { max-inline-size: 62ch; color: var(--muted); font-size: var(--text-chat); line-height: 1.6; }
 
@@ -738,10 +738,10 @@ main:focus { outline: none; }
   .bps-figure { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--space-24); }
 }
 
-/* ---- Classes index, Class page, Lesson page (ticket #6, DESIGN.md §5.15) ---- */
+/* ---- Topics index, Topic page, Lesson page (ticket #6, DESIGN.md §5.15) ---- */
 
-/* Shared pieces: breadcrumbs, Lesson status tag, "Class N · Lesson M" line,
-   previous and next, and the list of Classes. */
+/* Shared pieces: breadcrumbs, Lesson status tag, "Topic N · Lesson M" line,
+   previous and next, and the list of Topics. */
 
 .breadcrumbs { margin-block: calc(-1 * var(--space-12)) var(--space-16); }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-8); margin: 0; padding: 0; list-style: none; }
@@ -812,9 +812,9 @@ main:focus { outline: none; }
   .previous-next-link[data-direction="next"] { grid-column: 2; justify-items: end; text-align: end; }
 }
 
-.class-list { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+.topic-list { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
 
-.class-card {
+.topic-card {
   position: relative;
   display: grid;
   gap: var(--space-8);
@@ -826,19 +826,19 @@ main:focus { outline: none; }
 
 /* The title is the link; its hit area covers the whole card, and the card
    shows the hover and the focus ring. */
-.class-card-link { color: var(--text); text-decoration: none; }
-.class-card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
-.class-card-link:focus-visible { outline: none; }
-.class-card:has(.class-card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.class-card:has(.class-card-link:hover) { border-color: var(--muted); }
-.class-card:has(.class-card-link:hover) .class-card-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.class-card-description { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
-.class-card-meta { margin-block-start: var(--space-4); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.topic-card-link { color: var(--text); text-decoration: none; }
+.topic-card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.topic-card-link:focus-visible { outline: none; }
+.topic-card:has(.topic-card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topic-card:has(.topic-card-link:hover) { border-color: var(--muted); }
+.topic-card:has(.topic-card-link:hover) .topic-card-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.topic-card-description { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
+.topic-card-meta { margin-block-start: var(--space-4); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
 @media (min-width: 60em) {
-  .class-card { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-48); }
-  .class-card > * { grid-column: 1; }
-  .class-card-meta { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 0; color: var(--muted); }
+  .topic-card { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-48); }
+  .topic-card > * { grid-column: 1; }
+  .topic-card-meta { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 0; color: var(--muted); }
 }
 
 /* The pages. */
@@ -849,14 +849,14 @@ main:focus { outline: none; }
 
 /* Below the intro: a rule, then two parts that sit side by side from 60em,
    in the same 4 to 8 split as the About page. */
-.class-page-body, .lesson-page-body {
+.topic-page-body, .lesson-page-body {
   display: grid;
   gap: var(--space-48);
   padding-block-start: var(--space-48);
   border-block-start: 1px solid var(--line);
 }
 
-.class-page-body > *, .lesson-page-body > * { min-inline-size: 0; }
+.topic-page-body > *, .lesson-page-body > * { min-inline-size: 0; }
 :is(.outcomes, .key-ideas) h2 { margin-block-end: var(--space-16); }
 
 .check-list { display: grid; gap: var(--space-12); max-inline-size: var(--measure); margin: 0; padding-inline-start: 1.25em; }
@@ -925,7 +925,7 @@ main:focus { outline: none; }
 .nearest-lesson .button { margin-block-start: var(--space-12); }
 
 @media (min-width: 60em) {
-  .class-page-body, .lesson-page-body { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+  .topic-page-body, .lesson-page-body { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
   .nearest-lesson { grid-column: 2; }
 }
 
@@ -1028,12 +1028,12 @@ main:focus { outline: none; }
   .landing-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .landing-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-  /* Beside the head the Class cards are narrower than on the Classes index,
+  /* Beside the head the Topic cards are narrower than on the Topics index,
      so each keeps its count under its description. */
-  .landing .class-card { grid-template-columns: minmax(0, 1fr); }
-  .landing .class-card-meta { grid-column: 1; grid-row: auto; margin-block-start: var(--space-4); color: var(--text); }
+  .landing .topic-card { grid-template-columns: minmax(0, 1fr); }
+  .landing .topic-card-meta { grid-column: 1; grid-row: auto; margin-block-start: var(--space-4); color: var(--text); }
 
-  /* The Classes: the head stays in the left column, in view, while the five
+  /* The Topics: the head stays in the left column, in view, while the five
      cards run down the right. */
   .landing-section.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
   .landing-section.split .landing-section-head { grid-template-columns: minmax(0, 1fr); position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); }
@@ -1081,7 +1081,7 @@ main:focus { outline: none; }
 
     .landing-section-head,
     .landing-widget-slot,
-    .landing .class-list > li,
+    .landing .topic-list > li,
     .landing-pair,
     .landing-steps > li,
     .landing-closing {
@@ -1371,7 +1371,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .widget-header h3 + p { margin-top: 5px; }
 .widget-header.with-action { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .widget-header-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); }
-.widget-header-row .widget-class { min-inline-size: 0; margin-block: 0; }
+.widget-header-row .widget-topic { min-inline-size: 0; margin-block: 0; }
 .widget-header-row .button { flex-shrink: 0; padding-inline: var(--space-8); color: var(--muted); font-size: var(--text-caption); }
 
 .rate-fields { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) minmax(6em, 18%); gap: 2px var(--space-12); }

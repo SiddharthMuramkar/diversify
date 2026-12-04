@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import type { ClassMenuEntry } from "@/lib/class-menu";
-import { ABOUT_HREF, CLASSES_HREF, HOME_HREF, navCurrent } from "@/lib/site-nav";
-import ClassRow from "./class-row";
+import type { TopicMenuEntry } from "@/lib/topic-menu";
+import { ABOUT_HREF, TOPICS_HREF, HOME_HREF, navCurrent } from "@/lib/site-nav";
+import TopicRow from "./topic-row";
 import ThemeToggle from "./theme-toggle";
 
 const MENU_ID = "site-menu";
@@ -17,7 +17,7 @@ const WIDE_BAR = "(min-width: 48em)";
 // It is a native modal dialog. The browser keeps focus inside it, closes it
 // on Escape or the back gesture, and returns focus to the "Menu" button, so
 // none of that is written here.
-export default function MobileMenu({ classes, children }: { classes: ClassMenuEntry[]; children: ReactNode }) {
+export default function MobileMenu({ topics, children }: { topics: TopicMenuEntry[]; children: ReactNode }) {
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
@@ -65,11 +65,11 @@ export default function MobileMenu({ classes, children }: { classes: ClassMenuEn
               <Link className="site-menu-link" href={HOME_HREF} aria-current={navCurrent(HOME_HREF, pathname)} onClick={close}>Home</Link>
             </li>
             <li>
-              <Link className="site-menu-link" href={CLASSES_HREF} aria-current={navCurrent(CLASSES_HREF, pathname)} onClick={close}>Classes</Link>
+              <Link className="site-menu-link" href={TOPICS_HREF} aria-current={navCurrent(TOPICS_HREF, pathname)} onClick={close}>Topics</Link>
               <ul>
-                {classes.map((entry) => (
+                {topics.map((entry) => (
                   <li key={entry.href}>
-                    <ClassRow entry={entry} current={navCurrent(entry.href, pathname)} onClick={close} />
+                    <TopicRow entry={entry} current={navCurrent(entry.href, pathname)} onClick={close} />
                   </li>
                 ))}
               </ul>

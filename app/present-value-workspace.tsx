@@ -54,7 +54,7 @@ function measureAfterPaint(name: string, start: number) {
 // The present-value Lesson: its Tutor pane, its Widgets and its saved
 // progress. It is wired to this one Lesson. The Lesson page picks it by
 // Lesson id.
-export default function PresentValueWorkspace({ authenticated, authEnabled, signInPath, heading, classLink, nextLessonHref }: LessonWorkspaceProps) {
+export default function PresentValueWorkspace({ authenticated, authEnabled, signInPath, heading, topicLink, nextLessonHref }: LessonWorkspaceProps) {
   const lesson = useLessonProgress(authenticated);
   const { progress, status } = lesson;
   const [selectedComparison, setSelectedComparison] = useState<string | null>(null);
@@ -283,7 +283,7 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
       )}
     >
       <LessonWidgets
-        classLink={classLink}
+        topicLink={topicLink}
         rateBps={progress.rateBps}
         changeRate={(rateBps) => {
           if (rateBps === lesson.getProgress().rateBps) return;

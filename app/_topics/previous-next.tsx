@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { previousAndNext, type LessonEntry } from "@/lib/catalogue";
-import { lessonPosition } from "@/lib/class-pages";
+import { lessonPosition } from "@/lib/topic-pages";
 import { lessonHref } from "@/lib/site-nav";
 
 // The Lessons just before and just after this one on the whole path. The
-// links cross from one Class into the next, and a side with no Lesson (before
-// the first, after the last) shows nothing. Reads the Class catalogue, so
+// links cross from one Topic into the next, and a side with no Lesson (before
+// the first, after the last) shows nothing. Reads the Topic catalogue, so
 // render it on the server.
 export default function PreviousNext({ lesson }: { lesson: LessonEntry }) {
   const { previous, next } = previousAndNext(lesson);

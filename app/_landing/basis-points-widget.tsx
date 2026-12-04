@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { ClassLink } from "@/lib/site-nav";
+import type { TopicLink } from "@/lib/site-nav";
 import { bpsToPercent, formatPercent, formatRupees0, interestForBps, percentToBps } from "@/lib/widget-maths";
 import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, SecondaryResult } from "./widget-parts";
 
@@ -10,7 +10,7 @@ const START_BPS = 25;
 const MAX_BPS = 100;
 const SQUARES = Array.from({ length: MAX_BPS }, (_, index) => index);
 
-export default function BasisPointsWidget({ classLink }: { classLink: ClassLink }) {
+export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink }) {
   const id = useId();
   const [bps, setBps] = useState(START_BPS);
   // The percent field keeps what the visitor typed while it is invalid, and the
@@ -40,7 +40,7 @@ export default function BasisPointsWidget({ classLink }: { classLink: ClassLink 
   return (
     <LandingWidgetShell
       titleId={`${id}-title`}
-      classLink={classLink}
+      topicLink={topicLink}
       title="A basis point is a hundredth of a percent"
       description={<>Rate changes are quoted in basis points, or bps. Move the change, or type it in percent, and see what it costs on a loan.</>}
       takeaway={<>{bpsText} is {percent} of the loan each year: {interest} on {loan}. Example home loan, one year of interest on the full amount, before any repayment.</>}

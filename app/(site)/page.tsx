@@ -4,20 +4,20 @@ import { BRAND_NAME, BRAND_TAGLINE, BRAND_TAGLINE_SENTENCES } from "@/lib/brand"
 import { landingCalls } from "@/lib/landing";
 import { lessonGuideParts, lessonGuideSteps } from "@/lib/lesson-guide";
 import { ABOUT_HREF } from "@/lib/site-nav";
-import ClassList from "../_classes/class-list";
+import TopicList from "../_topics/topic-list";
 import LandingWidgets from "../_landing/landing-widgets";
 
 // Use the root layout's default title, the product name alone.
 export const metadata: Metadata = {
-  description: `${BRAND_TAGLINE} Five Classes take you from percentages to a spread of investments, and you learn by moving the numbers yourself.`,
+  description: `${BRAND_TAGLINE} Five Topics take you from percentages to a spread of investments, and you learn by moving the numbers yourself.`,
 };
 
 // The landing page. The copy is written here, apart from how a Lesson works,
-// which the About page tells in the same words (`lib/lesson-guide.ts`). Which Class comes first, which
-// Lesson can be taken now, the five Classes and their counts all come from
-// the Class catalogue.
+// which the About page tells in the same words (`lib/lesson-guide.ts`). Which Topic comes first, which
+// Lesson can be taken now, the five Topics and their counts all come from
+// the Topic catalogue.
 export default function LandingPage() {
-  const { firstClass, availableLesson, total } = landingCalls();
+  const { firstTopic, availableLesson, total } = landingCalls();
 
   return (
     <div className="page-shell landing">
@@ -35,7 +35,7 @@ export default function LandingPage() {
             the answer changes in front of you.
           </p>
           <p className="landing-actions">
-            <Link className="button primary" href={firstClass.href}>Start with Class {firstClass.number}</Link>
+            <Link className="button primary" href={firstTopic.href}>Start with Topic {firstTopic.number}</Link>
             {availableLesson ? <Link className="button" href={availableLesson.href}>Take a Lesson now</Link> : null}
           </p>
           {/* Next.js links, not plain anchors: a plain anchor adds a history
@@ -44,7 +44,7 @@ export default function LandingPage() {
           <nav className="landing-jump" aria-label="On this page">
             <ul>
               <li><Link href="#widgets">Try the Widgets</Link></li>
-              <li><Link href="#classes">See the Classes</Link></li>
+              <li><Link href="#topics">See the Topics</Link></li>
               <li><Link href="#how-a-lesson-works">How a Lesson works</Link></li>
             </ul>
           </nav>
@@ -55,25 +55,25 @@ export default function LandingPage() {
         <div className="landing-section-head">
           <h2 id="widgets">Move a number and see what changes</h2>
           <p className="prose">
-            A Widget is a small working model of one idea. Here are four of them, from four Classes, each with one
+            A Widget is a small working model of one idea. Here are four of them, from four Topics, each with one
             number to watch.
           </p>
         </div>
         <LandingWidgets />
       </section>
 
-      <section className="landing-section split" aria-labelledby="classes">
+      <section className="landing-section split" aria-labelledby="topics">
         <div className="landing-section-head">
-          <h2 id="classes">One path, from a percentage to a portfolio</h2>
+          <h2 id="topics">One path, from a percentage to a portfolio</h2>
           <div className="landing-section-lede">
             <p className="prose">
-              The Classes come in order. The first ones cover the numbers that finance runs on. The later ones use
+              The Topics come in order. The first ones cover the numbers that finance runs on. The later ones use
               them to explain what things are worth, and how spreading your money lowers risk.
             </p>
             <p className="landing-total">{total}</p>
           </div>
         </div>
-        <ClassList headingLevel={3} />
+        <TopicList headingLevel={3} />
       </section>
 
       <section className="landing-section" aria-labelledby="how-a-lesson-works">
@@ -115,11 +115,11 @@ export default function LandingPage() {
       <section className="landing-closing" aria-labelledby="start">
         <h2 id="start">Start with what a percentage means</h2>
         <p className="prose">
-          Class {firstClass.number}, {firstClass.title}, assumes nothing. Each Class after it uses what the one
+          Topic {firstTopic.number}, {firstTopic.title}, assumes nothing. Each Topic after it uses what the one
           before it taught, until the last idea, diversification, is one you can work out yourself.
         </p>
         <p className="landing-actions">
-          <Link className="button primary" href={firstClass.href}>Start with Class {firstClass.number}</Link>
+          <Link className="button primary" href={firstTopic.href}>Start with Topic {firstTopic.number}</Link>
           <Link className="button" href={ABOUT_HREF}>Read about {BRAND_NAME}</Link>
         </p>
       </section>

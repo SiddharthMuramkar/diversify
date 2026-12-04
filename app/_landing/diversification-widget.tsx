@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { ClassLink } from "@/lib/site-nav";
+import type { TopicLink } from "@/lib/site-nav";
 import { formatCorrelation, formatPercent, portfolioVolatilityBps } from "@/lib/widget-maths";
 import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, SecondaryResult } from "./widget-parts";
 
@@ -23,7 +23,7 @@ function linePoints(correlationHundredths: number) {
   return WEIGHTS.map((weight) => `${weight},${100 - (100 * volatility(weight, correlationHundredths)) / TOP_BPS}`).join(" ");
 }
 
-export default function DiversificationWidget({ classLink }: { classLink: ClassLink }) {
+export default function DiversificationWidget({ topicLink }: { topicLink: TopicLink }) {
   const id = useId();
   const [weight, setWeight] = useState(START_WEIGHT);
   const [correlation, setCorrelation] = useState(START_CORRELATION);
@@ -37,7 +37,7 @@ export default function DiversificationWidget({ classLink }: { classLink: ClassL
   return (
     <LandingWidgetShell
       titleId={`${id}-title`}
-      classLink={classLink}
+      topicLink={topicLink}
       title="Mixing assets that move differently lowers risk"
       description={<>Split your money between two example assets. Correlation says how closely they move: 1 in step, 0 unrelated, −1 opposite.</>}
       takeaway={<>The lower the correlation, the less the mix swings compared with its parts. Example assets: A swings {formatPercent(VOL_A_BPS, 0)} a year, B {formatPercent(VOL_B_BPS, 0)}.</>}

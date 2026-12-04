@@ -1,34 +1,34 @@
-import type { ClassEntry, LessonEntry } from './catalogue';
+import type { TopicEntry, LessonEntry } from './catalogue';
 
 // Every page address the frame links to is built here, so a link and the
 // route it leads to cannot drift apart. This file imports only types from
-// the Class catalogue, so client components can use it without pulling the
+// the Topic catalogue, so client components can use it without pulling the
 // catalogue's copy into the browser.
 export const HOME_HREF = '/';
-export const CLASSES_HREF = '/classes';
+export const TOPICS_HREF = '/topics';
 export const ABOUT_HREF = '/about';
 export const SIGN_IN_HREF = '/auth/sign-in';
 export const SIGN_UP_HREF = `${SIGN_IN_HREF}?mode=signup`;
 
-export function classHref(classEntry: Pick<ClassEntry, 'slug'>) {
-  return `${CLASSES_HREF}/${classEntry.slug}`;
+export function topicHref(topicEntry: Pick<TopicEntry, 'slug'>) {
+  return `${TOPICS_HREF}/${topicEntry.slug}`;
 }
 
-// A Class as something to link to: its number, its title and its page. A menu
+// A Topic as something to link to: its number, its title and its page. A menu
 // row, a button and a Widget's eyebrow all take this shape.
-export type ClassLink = { number: number; title: string; href: string };
+export type TopicLink = { number: number; title: string; href: string };
 
-export function classLink(classEntry: Pick<ClassEntry, 'number' | 'title' | 'slug'>): ClassLink {
-  return { number: classEntry.number, title: classEntry.title, href: classHref(classEntry) };
+export function topicLink(topicEntry: Pick<TopicEntry, 'number' | 'title' | 'slug'>): TopicLink {
+  return { number: topicEntry.number, title: topicEntry.title, href: topicHref(topicEntry) };
 }
 
-// The Class a Lesson belongs to, as a link.
-export function lessonClassLink(lesson: Pick<LessonEntry, 'classNumber' | 'classTitle' | 'classSlug'>): ClassLink {
-  return classLink({ number: lesson.classNumber, title: lesson.classTitle, slug: lesson.classSlug });
+// The Topic a Lesson belongs to, as a link.
+export function lessonTopicLink(lesson: Pick<LessonEntry, 'topicNumber' | 'topicTitle' | 'topicSlug'>): TopicLink {
+  return topicLink({ number: lesson.topicNumber, title: lesson.topicTitle, slug: lesson.topicSlug });
 }
 
-export function lessonHref(lesson: Pick<LessonEntry, 'classSlug' | 'slug'>) {
-  return `${CLASSES_HREF}/${lesson.classSlug}/${lesson.slug}`;
+export function lessonHref(lesson: Pick<LessonEntry, 'topicSlug' | 'slug'>) {
+  return `${TOPICS_HREF}/${lesson.topicSlug}/${lesson.slug}`;
 }
 
 // The value for a link's aria-current attribute, or undefined when the link
