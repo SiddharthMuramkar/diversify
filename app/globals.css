@@ -1487,3 +1487,149 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
     text-underline-offset: .18em;
   }
 }
+
+/* Accounting Lessons fill the shared frame and Widget shell. */
+.phase-list.engine-phase-list { grid-template-columns: repeat(var(--engine-phases), minmax(0, 1fr)); }
+.engine-phase-list .phase-item { overflow-wrap: anywhere; }
+
+@container tutor (width < 23rem) {
+  .phase-list.engine-phase-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container tutor (width < 17rem) {
+  .phase-list.engine-phase-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.engine-tutor .lesson-copy + .lesson-copy { margin-block-start: var(--space-12); }
+.engine-tutor :is(.checkpoint, .engine-cast) { margin-block-start: var(--space-16); }
+.engine-tutor h3 {
+  font: 500 var(--text-h3) / 1.2 var(--font-serif), Georgia, serif;
+  margin-block-end: var(--space-4);
+}
+.engine-cast ul {
+  display: grid;
+  gap: var(--space-8);
+  padding-inline-start: var(--space-16);
+  margin-block-start: var(--space-12);
+  max-inline-size: var(--measure);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.engine-cast a { color: var(--accent); }
+.engine-tutor .checkpoint .answer-option { min-block-size: 48px; }
+.engine-tutor .checkpoint-feedback:empty { margin: 0; }
+
+.accounting-result { padding: clamp(12px, 3cqi, 20px); overflow-wrap: anywhere; }
+.accounting-result .key-number { display: block; color: var(--widget-primary); }
+.accounting-visual, .accounting-control-grid { display: grid; align-content: start; gap: var(--space-12); }
+.accounting-controls { grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 32%); }
+.accounting-controls:has(select) { grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 36%); }
+.accounting-controls .text-input { min-block-size: 48px; padding-inline: var(--space-8); font-size: 1rem; }
+.accounting-controls input[type="range"] { min-block-size: 48px; }
+.accounting-controls .accounting-control-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--space-8);
+}
+.accounting-control-label span { color: var(--widget-primary); font-variant-numeric: tabular-nums; }
+.accounting-controls :is(input, select):focus-visible,
+.accounting-event-choices input:focus-visible { outline-color: var(--widget-primary); }
+.accounting-controls [aria-invalid="true"] { border-color: var(--widget-loss); }
+
+.accounting-event-choices { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+.accounting-event-choices .answer-option { min-block-size: 48px; }
+.accounting-event-choices .answer-option input { accent-color: var(--widget-primary); }
+
+.accounting-rows, .accounting-table {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+.accounting-rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+  border-block-end: 1px solid var(--line);
+  padding-block: var(--space-4);
+}
+.accounting-rows dt, .accounting-table th { color: var(--muted); }
+.accounting-rows dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.accounting-statement-effects > div { display: grid; }
+.accounting-event { font-size: var(--text-small); }
+
+.accounting-balance-bars { display: grid; row-gap: var(--space-4); }
+.accounting-segments { display: flex; gap: 3px; block-size: 14px; }
+.accounting-segments > span { min-inline-size: 4px; flex-basis: 0; border-radius: 4px; }
+
+.accounting-visual [data-tone="reference"] { --accounting-tone: var(--widget-reference); }
+.accounting-visual [data-tone="primary"] { --accounting-tone: var(--widget-primary); }
+.accounting-visual [data-tone="neutral"] { --accounting-tone: var(--muted); }
+.accounting-visual [data-tone="gain"] { --accounting-tone: var(--widget-gain); }
+.accounting-visual [data-tone="loss"] { --accounting-tone: var(--widget-loss); }
+.accounting-segments > span { background: var(--accounting-tone); }
+.accounting-cash-track {
+  flex-basis: 100%;
+  block-size: 10px;
+  background: var(--line);
+  border-radius: 4px;
+}
+.accounting-cash-track > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--accounting-tone);
+}
+.accounting-rows dd, .accounting-event [data-tone] { color: var(--accounting-tone, var(--text)); }
+
+.accounting-table { inline-size: 100%; border-collapse: collapse; }
+.accounting-table caption { text-align: start; color: var(--muted); margin-block-end: var(--space-4); }
+.accounting-table :is(th, td) { border-block-end: 1px solid var(--line); padding-block: var(--space-4); }
+.accounting-table th { text-align: start; font-weight: 500; }
+.accounting-table th span { display: block; color: var(--text); }
+.accounting-table td {
+  text-align: end;
+  white-space: nowrap;
+  color: var(--widget-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@container widget (width < 19rem) {
+  .accounting-controls:has(select) { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container widget (width >= 37.5rem) {
+  .accounting-control-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+}
+
+@supports not (accent-color: white) {
+  .accounting-event-choices .answer-option { position: relative; padding-inline-start: 1.5rem; }
+  .accounting-event-choices input {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+  }
+  .accounting-event-choices .answer-option span::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(50% - .5rem);
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 1px solid var(--widget-primary);
+    border-radius: 50%;
+  }
+  .accounting-event-choices input:checked + span::before {
+    background: var(--widget-primary);
+    box-shadow: inset 0 0 0 3px var(--surface);
+  }
+  .accounting-event-choices input:focus-visible + span::before {
+    outline: 2px solid var(--widget-primary);
+    outline-offset: 2px;
+  }
+}

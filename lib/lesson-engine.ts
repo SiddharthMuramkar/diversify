@@ -1,0 +1,160 @@
+import { z } from 'zod';
+
+const range = z.object({
+  min: z.number().int(), max: z.number().int(), step: z.number().int().positive(), initial: z.number().int(),
+});
+const widgetText = { title: z.string(), setup: z.string() };
+export const timelineWidget = z.object({
+  ...widgetText, kind: z.literal('timeline'), openingDate: z.iso.date(), openingCash: z.number(),
+  events: z.array(z.object({ date: z.iso.date(), label: z.string(), sales: z.number(), cash: z.number() })).readonly(),
+});
+export const balanceWidget = z.object({
+  ...widgetText, kind: z.literal('balance-stack'), cost: z.number().positive(), loan: range,
+});
+export const statements = ['Balance sheet', 'Income statement', 'Cash flow statement'] as const;
+export const eventWidget = z.object({
+  ...widgetText, kind: z.literal('event-sorter'), initial: z.string(),
+  events: z.array(z.object({
+    id: z.string(), label: z.string(), amount: z.number().positive(), explanation: z.string(),
+    effects: z.record(z.enum(statements), z.string().nullable()),
+  })).readonly(),
+});
+export const saleWidget = z.object({
+  ...widgetText, kind: z.literal('statement-table'), cost: z.number().nonnegative(), sale: range, paid: range,
+});
+export type TimelineWidget = z.infer<typeof timelineWidget>;
+export type BalanceWidget = z.infer<typeof balanceWidget>;
+export type EventWidget = z.infer<typeof eventWidget>;
+export type SaleWidget = z.infer<typeof saleWidget>;
+export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget;
+
+type Choice = { readonly id: string; readonly text: string };
+
+export type KeyIdea = {
+  readonly id: string;
+  readonly title: string;
+  readonly label: string;
+  readonly explanation: readonly string[];
+  readonly widget: EngineWidget;
+  readonly checkpoint: {
+    readonly question: string;
+    readonly answers: readonly Choice[];
+    readonly reasons: readonly Choice[];
+    readonly correct: { readonly answer: string; readonly reason: string };
+    readonly hint: string;
+  };
+  readonly cast?: {
+    readonly intro: string;
+    readonly companies: readonly { name: string; role: string; figures: string; source: string }[];
+  };
+  readonly notes?: readonly string[];
+};
+
+export type LessonDefinition = {
+  readonly id: string;
+  readonly version: number;
+  readonly ideas: readonly [KeyIdea, ...KeyIdea[]];
+  readonly review: { readonly title: string; readonly paragraphs: readonly string[] };
+};
+
+export type WidgetInputs = Record<string, number | string>;
+
+export type LessonProgress = {
+  revision: number;
+  currentIdeaId: string | null;
+  ideas: Record<string, { inputs: WidgetInputs; attempts: number }>;
+};
+
+export type EngineWrite = {
+  ideaId: string;
+  inputs: WidgetInputs;
+  answer?: string;
+  reason?: string;
+};
+
+export function findKeyIdea(lesson: LessonDefinition, ideaId: string | null) {
+  return lesson.ideas.find((idea) => idea.id === ideaId);
+}
+
+export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
+  switch (widget.kind) {
+    case 'timeline': return { date: 0 };
+    case 'balance-stack': return { loan: widget.loan.initial };
+    case 'event-sorter': return { event: widget.initial };
+    case 'statement-table': return { sale: widget.sale.initial, paid: widget.paid.initial };
+  }
+}
+
+function rangeInput({ min, max, step }: z.infer<typeof range>) {
+  return z.number().int().min(min).max(max).refine((value) => (value - min) % step === 0);
+}
+
+/** Validate a complete input snapshot against the authored Widget's controls. */
+export function parseWidgetInputs(widget: EngineWidget, input: unknown): WidgetInputs | null {
+  const result = (() => {
+    switch (widget.kind) {
+      case 'timeline':
+        return z.strictObject({ date: z.number().int().min(0).max(widget.events.length) }).safeParse(input);
+      case 'balance-stack':
+        return z.strictObject({ loan: rangeInput(widget.loan) }).safeParse(input);
+      case 'event-sorter':
+        return z.strictObject({ event: z.string().refine((id) => widget.events.some((event) => event.id === id)) }).safeParse(input);
+      case 'statement-table':
+        return z.strictObject({ sale: rangeInput(widget.sale), paid: rangeInput(widget.paid) }).safeParse(input);
+    }
+  })();
+  return result.success ? result.data : null;
+}
+
+export function widgetInputsAt(idea: KeyIdea, progress: LessonProgress): WidgetInputs {
+  return progress.ideas[idea.id]?.inputs ?? initialWidgetInputs(idea.widget);
+}
+
+export function initialEngineProgress(lesson: LessonDefinition): LessonProgress {
+  return { revision: 0, currentIdeaId: lesson.ideas[0].id, ideas: {} };
+}
+
+const progressSchema = z.strictObject({
+  revision: z.number().int().nonnegative(),
+  currentIdeaId: z.string().nullable(),
+  ideas: z.record(z.string(), z.strictObject({
+    attempts: z.number().int().nonnegative(),
+    inputs: z.record(z.string(), z.union([z.number(), z.string()])),
+  })),
+});
+
+export function parseEngineProgress(lesson: LessonDefinition, input: unknown): LessonProgress | null {
+  const parsed = progressSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const progress = parsed.data;
+  const current = progress.currentIdeaId === null ? lesson.ideas.length : lesson.ideas.findIndex(({ id }) => id === progress.currentIdeaId);
+  if (current < 0) return null;
+  if (progress.revision === 0 && (current !== 0 || Object.keys(progress.ideas).length !== 0)) return null;
+  for (const [id, idea] of Object.entries(progress.ideas)) {
+    const index = lesson.ideas.findIndex((candidate) => candidate.id === id);
+    if (index < 0 || index > current || !parseWidgetInputs(lesson.ideas[index].widget, idea.inputs)) return null;
+  }
+  if (lesson.ideas.slice(0, current).some(({ id }) => !progress.ideas[id]?.attempts)) return null;
+  return progress;
+}
+
+export function isValidEngineWrite(lesson: LessonDefinition, { ideaId, inputs, answer, reason }: EngineWrite): boolean {
+  const idea = findKeyIdea(lesson, ideaId);
+  if (!idea || !parseWidgetInputs(idea.widget, inputs)) return false;
+  if (answer === undefined && reason === undefined) return true;
+  return idea.checkpoint.answers.some(({ id }) => id === answer) && idea.checkpoint.reasons.some(({ id }) => id === reason);
+}
+
+export function applyEngineWrite(lesson: LessonDefinition, progress: LessonProgress, write: EngineWrite): LessonProgress | null {
+  if (progress.currentIdeaId !== write.ideaId || !isValidEngineWrite(lesson, write)) return null;
+  const index = lesson.ideas.findIndex(({ id }) => id === write.ideaId);
+  const { correct } = lesson.ideas[index].checkpoint;
+  const passed = write.answer === correct.answer && write.reason === correct.reason;
+  const attempts = (progress.ideas[write.ideaId]?.attempts ?? 0) + (write.answer === undefined ? 0 : 1);
+
+  return {
+    revision: progress.revision + 1,
+    currentIdeaId: passed ? lesson.ideas[index + 1]?.id ?? null : write.ideaId,
+    ideas: { ...progress.ideas, [write.ideaId]: { inputs: write.inputs, attempts } },
+  };
+}

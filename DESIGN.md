@@ -222,8 +222,8 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 
 ### 5.2 Tutor pane
 - The Tutor pane shares the Lesson frame with Workspace. Its header and composer frame a scrollable body when the panes sit side by side.
-- The header shows the position line "Topic N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title as the page's `h1`. The four steps (Goal, Example, Experiment, Checkpoint) sit below in one row or two at narrow widths. A 2px rule marks each step: `--accent` and weight 600 for the current step, `--chart-2` for a finished one, `--line` for one to come. The labels come from `lib/lesson-guide.ts`.
-- Authored step: a heading in `h3`, the Tutor's text in `prose`, one secondary button that moves to the next step, and a `caption` line saying where progress is kept.
+- The header shows the position line "Topic N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title as the page's `h1`. The four steps (Goal, Example, Experiment, Checkpoint) sit below in one row or two at narrow widths. A 2px rule marks each step: `--accent` and weight 600 for the current step, `--chart-2` for a finished one, `--line` for one to come. Their labels come from `lib/lesson-guide.ts`. An engine Lesson uses the same progress row for its Key ideas and Review. Its definition supplies the Key idea labels.
+- Authored content has a heading, the Tutor’s text and a caption saying where progress is kept. An engine Key idea ends with a two-part Checkpoint. The learner submits an answer and a reason. A correct pair opens the next Key idea and resets the Tutor scroll to the top. The final Checkpoint opens Review.
 - Tutor message: name tag "Tutor" (`caption`, `--muted`, Geist) above serif `prose`. The tag reads "From the Lesson" over an answer that came from the authored fallback. Paragraphs inside one message separated by 10px. No bubble around Tutor text.
 - Learner message: right-aligned bubble, `max-width: 90%`, `--user` background, `--user-text` text, `chat` type, padding 9px 12px, radius `12px 12px 4px 12px`.
 - The composer has a top border, a visible "Ask about this Lesson" label, a text input and a primary "Send" button. It stays at the bottom of the Tutor pane on desktop and follows the Tutor content when stacked. A signed-out visitor sees "Sign in to ask the Tutor" when sign-in is configured.
@@ -331,7 +331,7 @@ All three are reading-width pages (`page-shell page-content`) and read every Top
 ### 5.16 Lesson workspace page and pane divider
 The page of an Available Lesson (`/topics/<topic>/<lesson>`) contains the top bar, breadcrumbs back to the Topic, and one shared Lesson frame. The frame spans the available width up to `--workspace-max` (§4.2). The position line and Lesson title sit in the Tutor pane's header. The completion step may offer a compact "Next Lesson" link to the next Available Lesson in catalogue order. Leave the footer and Previous/Next cards to browsing pages.
 
-The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). Every Available Lesson uses `SplitWorkspace` (`app/split-workspace.tsx`) for the frame, divider, reset, and narrow-screen layout. Author the Lesson's Tutor steps, Widgets and progress inside that frame. The Present Value workspace is the example.
+The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). `SplitWorkspace` (`app/split-workspace.tsx`) owns the frame, divider, reset and narrow-screen layout. The shared Lesson engine takes the Tutor text, Widgets and Checkpoints from a definition. The same frame also hosts the present-value workspace. A registered In progress workspace opens for review in local development and Vercel Preview.
 
 **Pane divider.** The bar between the Tutor pane and the Widget pane. (§5.6 is a different thing: a chart of two segments.)
 - An 8px column, the full height of the panes, with a 44px hit area centered on the seam and a `col-resize` cursor.

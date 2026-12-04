@@ -96,7 +96,7 @@ All numbers anywhere in a Widget use `font-variant-numeric: tabular-nums`.
 
 Start with these shared blocks and `squares` from §14. When a concept needs a different visual to explain it clearly, add a reviewed teaching block through the catalog (§11).
 
-Built so far: `controls`, `result`, `table` (as the comparison), `barChart`, `lineChart`, `squares` and `footnote`. The other blocks are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
+Built so far: `controls`, `result`, `table`, `explain`, `barChart`, `lineChart`, `stackedBar`, `squares` and `footnote`. The other blocks are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
 
 ### 5.1 `controls`
 - One row, `display: flex; gap: 20px; align-items: flex-end`. Wraps to one control per row below 600px.
@@ -295,6 +295,10 @@ Build the catalog in `@json-render/core` and register React components in `@json
 |---|---|
 | `PresentValueExperiment` | Reads and edits the shared Lesson rate. Renders the one-year payment, current present value, signed delta, and timeline from the tested calculation. |
 | `PresentValueComparison` | Accepts the fixed baseline rate, question rate, and `futureCashFlow` highlight. Renders a read-only table with starting and captured columns for the rate, present value, and unchanged payment. |
+| `AccountsTimeline` | Takes opening cash and dated changes in cash and sales. Shows totals through the date the learner picks. |
+| `BalanceStack` | Takes an asset price and a loan range. Splits the price between borrowing and the bakery’s own funds. |
+| `EventSorter` | Takes events and their effects on the three statements. Displays each statement’s response to the selected event. |
+| `CafeSale` | Takes the invoice and payment ranges and a fixed ingredient cost. Shows the sale’s profit, unpaid amount and cash received. |
 
 Example comparison spec for 10% versus 20%:
 

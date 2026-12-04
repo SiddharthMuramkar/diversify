@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { findLesson, nearestAvailableLesson, nextAvailableLesson, type LessonEntry } from "@/lib/catalogue";
 import { lessonPosition, lessonTrail } from "@/lib/topic-pages";
-import { hasLessonWorkspace, type LessonWorkspaceId, type LessonWorkspaceProps } from "@/lib/lesson-workspaces";
+import { canOpenLessonWorkspace, hasLessonWorkspace, type LessonWorkspaceId, type LessonWorkspaceProps } from "@/lib/lesson-workspaces";
+import { companyAccountsLesson } from "@/lib/accounting/company-accounts";
 import { signInHref } from "@/lib/return-path";
 import { getViewer, isLocalLesson } from "@/lib/server/auth";
 import { lessonTopicLink, lessonHref } from "@/lib/site-nav";
+import EngineWorkspace from "../../../engine-workspace";
 import PresentValueWorkspace from "../../../present-value-workspace";
 import Breadcrumbs from "../../../_topics/breadcrumbs";
 import LessonPosition from "../../../_topics/lesson-position";
@@ -28,21 +30,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: lesson.title, description: `${lessonPosition(lesson)} of ${lesson.topicTitle}. ${lesson.keyIdeas[0]}` };
 }
 
-// One page for every Lesson. What it shows depends only on the Lesson status.
+// Open a registered In progress Lesson for local and Preview review.
 export default async function LessonPage({ params }: Props) {
   const lesson = await lessonFor(params);
-  return lesson.status === "Available" ? <AvailableLesson lesson={lesson} /> : <LessonPreview lesson={lesson} />;
+  return canOpenLessonWorkspace(lesson) ? <WorkspaceLesson lesson={lesson} /> : <LessonPreview lesson={lesson} />;
 }
 
-// An Available Lesson opens its workspace: the Tutor pane, the split bar and
+// A Lesson opens its workspace: the Tutor pane, the split bar and
 // the Widgets, across the full width of the window. The workspace is picked
 // by Lesson id. Each workspace is wired to its own Lesson's progress and
 // Tutor, so a Lesson never opens another Lesson's workspace.
 const lessonWorkspaces: Record<LessonWorkspaceId, ComponentType<LessonWorkspaceProps>> = {
   "present-value": PresentValueWorkspace,
+  "company-accounts": (props) => <EngineWorkspace {...props} lesson={companyAccountsLesson} />,
 };
 
-async function AvailableLesson({ lesson }: { lesson: LessonEntry }) {
+async function WorkspaceLesson({ lesson }: { lesson: LessonEntry }) {
   // A test keeps the catalogue from marking a Lesson Available before its
   // workspace exists. If one slips through, show what the Lesson will teach.
   if (!hasLessonWorkspace(lesson.id)) return <LessonPreview lesson={lesson} />;
