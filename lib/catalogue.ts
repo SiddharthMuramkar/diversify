@@ -8,6 +8,7 @@ export type LessonEntry = {
   readonly number: number;
   readonly classSlug: string;
   readonly classNumber: number;
+  readonly classTitle: string;
 };
 
 export type ClassEntry = {
@@ -21,11 +22,39 @@ export function listClasses(): readonly ClassEntry[] {
   return classes;
 }
 
-export function findLesson(classSlug: string, lessonSlug: string): LessonEntry | undefined {
-  return classes.find(({ slug }) => slug === classSlug)?.lessons.find(({ slug }) => slug === lessonSlug);
+export function findClass(classSlug: string): ClassEntry | undefined {
+  return classes.find(({ slug }) => slug === classSlug);
 }
 
-type LessonContent = Omit<LessonEntry, 'number' | 'classSlug' | 'classNumber'>;
+export function findLesson(classSlug: string, lessonSlug: string): LessonEntry | undefined {
+  return findClass(classSlug)?.lessons.find(({ slug }) => slug === lessonSlug);
+}
+
+export function previousAndNext(lesson: LessonEntry): { previous: LessonEntry | undefined; next: LessonEntry | undefined } {
+  const position = positionOf(lesson);
+  return { previous: path[position - 1], next: path[position + 1] };
+}
+
+export function availableLessonCount(classEntry: ClassEntry): number {
+  return classEntry.lessons.filter(({ status }) => status === 'Available').length;
+}
+
+export function nearestAvailableLesson(lesson: LessonEntry): LessonEntry | undefined {
+  const position = positionOf(lesson);
+  for (let distance = 0; distance < path.length; distance += 1) {
+    const nearest = [path[position - distance], path[position + distance]].find((candidate) => candidate?.status === 'Available');
+    if (nearest) return nearest;
+  }
+  return undefined;
+}
+
+function positionOf(lesson: LessonEntry): number {
+  const position = path.findIndex(({ id }) => id === lesson.id);
+  if (position < 0) throw new Error(`Lesson "${lesson.id}" is not in the Class catalogue.`);
+  return position;
+}
+
+type LessonContent = Omit<LessonEntry, 'number' | 'classSlug' | 'classNumber' | 'classTitle'>;
 type ClassContent = Omit<ClassEntry, 'number' | 'lessons'> & { readonly lessons: readonly LessonContent[] };
 
 const content: readonly ClassContent[] = [
@@ -101,5 +130,8 @@ const classes: readonly ClassEntry[] = content.map((entry, classIndex) => ({
     number: lessonIndex + 1,
     classSlug: entry.slug,
     classNumber: classIndex + 1,
+    classTitle: entry.title,
   })),
 }));
+
+const path: readonly LessonEntry[] = classes.flatMap(({ lessons }) => lessons);
