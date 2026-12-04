@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { findLesson, nearestAvailableLesson, type LessonEntry } from "@/lib/catalogue";
 import { lessonPosition, lessonTrail } from "@/lib/class-pages";
-import { hasLessonWorkspace, type LessonWorkspaceId } from "@/lib/lesson-workspaces";
+import { hasLessonWorkspace, type LessonWorkspaceId, type LessonWorkspaceProps } from "@/lib/lesson-workspaces";
 import { signInHref } from "@/lib/return-path";
 import { getViewer, isLocalLesson } from "@/lib/server/auth";
-import { lessonHref } from "@/lib/site-nav";
-import PresentValueWorkspace, { type LessonWorkspaceProps } from "../../../lesson-workspace";
+import { lessonClassLink, lessonHref } from "@/lib/site-nav";
+import PresentValueWorkspace from "../../../present-value-workspace";
 import Breadcrumbs from "../../../_classes/breadcrumbs";
 import LessonPosition from "../../../_classes/lesson-position";
 import PreviousNext from "../../../_classes/previous-next";
@@ -55,6 +55,7 @@ async function AvailableLesson({ lesson }: { lesson: LessonEntry }) {
         authenticated={Boolean(viewer)}
         authEnabled={!isLocalLesson()}
         signInPath={signInHref(lessonHref(lesson))}
+        classLink={lessonClassLink(lesson)}
         heading={(
           <>
             <LessonPosition lesson={lesson} />

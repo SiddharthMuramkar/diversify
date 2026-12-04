@@ -174,7 +174,7 @@ export function streamTutorReply(input: TutorQuestion, requestSignal: AbortSigna
         // The authored explanation is available even when the provider fails before streaming.
       } finally {
         if (!completed) {
-          const intro = partialText ? "\n\nFrom the lesson: " : "";
+          const intro = partialText ? "\n\nFrom the Lesson: " : "";
           emit({ type: "text", text: intro + lessonExplanation(question.step, question.rateBps) });
         }
         emit({ type: "sources", sourceIds: lessonSources.map(({ id }) => id) });

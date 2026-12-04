@@ -1,14 +1,15 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { ClassLink } from "@/lib/site-nav";
 import { compoundGrowth, formatPercent, formatRupees0, growthOnGrowth } from "@/lib/widget-maths";
-import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, type WidgetClassLink } from "./widget-parts";
+import { KeyResult, LandingWidgetShell, RangeField, ResultPanel } from "./widget-parts";
 
 const PRINCIPAL_RUPEES = 1_00_000;
 const START_RATE_BPS = 800;
 const START_YEARS = 10;
 
-export default function CompoundGrowthWidget({ classLink }: { classLink: WidgetClassLink }) {
+export default function CompoundGrowthWidget({ classLink }: { classLink: ClassLink }) {
   const id = useId();
   const [rateBps, setRateBps] = useState(START_RATE_BPS);
   const [years, setYears] = useState(START_YEARS);

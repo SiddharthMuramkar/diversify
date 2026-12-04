@@ -1,13 +1,9 @@
-import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import WidgetShell from "../widget-shell";
+import type { ClassLink } from "@/lib/site-nav";
+import WidgetShell, { WidgetClass } from "../widget-shell";
 
 // Pieces shared by the four landing Widgets (WIDGETS.md §2 to §5). They hold no
 // state and import no catalogue copy, so client Widgets can use them freely.
-
-// The Class a Widget belongs to. The landing page builds it on the server from the
-// slot's Class (`app/_landing/landing-widgets.tsx`) and passes it down as a prop.
-export type WidgetClassLink = { number: number; title: string; href: string };
 
 // Header → controls → result → visual → takeaway, in the Widget shell every Widget
 // uses. The shell is a size container named `widget`, so everything inside lays out
@@ -21,7 +17,7 @@ export function LandingWidgetShell({
   takeaway,
 }: {
   titleId: string;
-  classLink: WidgetClassLink;
+  classLink: ClassLink;
   title: string;
   description: ReactNode;
   children: ReactNode;
@@ -30,9 +26,7 @@ export function LandingWidgetShell({
   return (
     <WidgetShell className="landing-widget" aria-labelledby={titleId}>
       <header className="landing-widget-header">
-        <Link className="landing-widget-class" href={classLink.href}>
-          Class {classLink.number} · {classLink.title}
-        </Link>
+        <WidgetClass classLink={classLink} />
         <h3 id={titleId}>{title}</h3>
         <p className="landing-widget-description">{description}</p>
       </header>

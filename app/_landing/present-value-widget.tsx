@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { ClassLink } from "@/lib/site-nav";
 import { formatPercent, formatRupees0, presentValuePaise } from "@/lib/widget-maths";
-import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, type WidgetClassLink } from "./widget-parts";
+import { KeyResult, LandingWidgetShell, RangeField, ResultPanel } from "./widget-parts";
 
 // Same maths as Class 2 · Lesson 1, at a size that reads as real money.
 const PAYMENT_PAISE = 1_10_00_000; // ₹1,10,000, due in one year
@@ -10,7 +11,7 @@ const START_RATE_BPS = 1000;
 const RATE_MAX_BPS = 3000;
 const RATE_STEP_BPS = 100;
 
-export default function PresentValueWidget({ classLink }: { classLink: WidgetClassLink }) {
+export default function PresentValueWidget({ classLink }: { classLink: ClassLink }) {
   const id = useId();
   const [rateBps, setRateBps] = useState(START_RATE_BPS);
   const todayPaise = presentValuePaise(PAYMENT_PAISE, rateBps);
@@ -49,14 +50,16 @@ export default function PresentValueWidget({ classLink }: { classLink: WidgetCla
           <span>The same promise, now and when it is paid</span>
           <span>Top of chart: {payment}</span>
         </figcaption>
-        <span className="pv-cell" aria-hidden="true">
-          <span className="pv-bar" data-series="main" style={{ blockSize: `${(100 * todayPaise) / PAYMENT_PAISE}%` }} />
-        </span>
-        <span className="pv-cell" aria-hidden="true">
-          <span className="pv-bar" style={{ blockSize: "100%" }} />
-        </span>
-        <span className="pv-label">Today <strong>{today}</strong></span>
-        <span className="pv-label">In 1 year <strong>{payment}</strong></span>
+        <div className="pv-plot" role="img" aria-label={`Bar chart: at ${rate} a year, ${payment} in one year is worth ${today} today.`}>
+          <span className="pv-cell">
+            <span className="pv-bar" data-series="main" style={{ blockSize: `${(100 * todayPaise) / PAYMENT_PAISE}%` }} />
+          </span>
+          <span className="pv-cell">
+            <span className="pv-bar" style={{ blockSize: "100%" }} />
+          </span>
+          <span className="pv-label">Today <strong>{today}</strong></span>
+          <span className="pv-label">In 1 year <strong>{payment}</strong></span>
+        </div>
       </figure>
     </LandingWidgetShell>
   );

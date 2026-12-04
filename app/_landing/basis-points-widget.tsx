@@ -1,15 +1,16 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { ClassLink } from "@/lib/site-nav";
 import { bpsToPercent, formatPercent, formatRupees0, interestForBps, percentToBps } from "@/lib/widget-maths";
-import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, SecondaryResult, type WidgetClassLink } from "./widget-parts";
+import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, SecondaryResult } from "./widget-parts";
 
 const LOAN_RUPEES = 50_00_000;
 const START_BPS = 25;
 const MAX_BPS = 100;
 const SQUARES = Array.from({ length: MAX_BPS }, (_, index) => index);
 
-export default function BasisPointsWidget({ classLink }: { classLink: WidgetClassLink }) {
+export default function BasisPointsWidget({ classLink }: { classLink: ClassLink }) {
   const id = useId();
   const [bps, setBps] = useState(START_BPS);
   // The percent field keeps what the visitor typed while it is invalid, and the

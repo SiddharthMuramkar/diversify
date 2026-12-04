@@ -15,7 +15,8 @@ import {
   presentValuePaise,
   rateSchema,
 } from "../lib/lesson";
-import WidgetShell from "./widget-shell";
+import type { ClassLink } from "../lib/site-nav";
+import WidgetShell, { WidgetClass } from "./widget-shell";
 
 export const comparisonSchema = z.object({
   baselineRateBps: z.literal(BASELINE_RATE_BPS),
@@ -26,6 +27,7 @@ export const comparisonSchema = z.object({
 export type Comparison = z.infer<typeof comparisonSchema>;
 
 type WorkspaceControls = {
+  classLink: ClassLink;
   rateBps: number;
   changeRate: (rateBps: number) => void;
   closeComparison: () => void;
@@ -87,7 +89,7 @@ export default function LessonWidgets({
 }
 
 function Experiment() {
-  const { rateBps, changeRate } = useWidgetControls();
+  const { classLink, rateBps, changeRate } = useWidgetControls();
   const id = useId();
   const [rateDraft, setRateDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -114,7 +116,7 @@ function Experiment() {
   return (
     <WidgetShell aria-labelledby={`${id}-title`}>
       <header className="widget-header">
-        <p className="eyebrow">Single future payment</p>
+        <WidgetClass classLink={classLink} />
         <h3 id={`${id}-title`}>What is {payment} worth today?</h3>
         <p>You receive {payment} in one year. Change the annual discount rate to see what that payment is worth today.</p>
       </header>
@@ -209,6 +211,7 @@ function ComparisonWidget({ comparison }: { comparison: Comparison }) {
     <WidgetShell className="comparison-widget" id="comparison" aria-labelledby={`${id}-title`}>
       <header className="widget-header with-action">
         <div>
+          <p className="eyebrow">Your question</p>
           <h3 id={`${id}-title`}>Compare discount rates</h3>
           <p>Present value in the scenarios captured for your question.</p>
         </div>

@@ -17,22 +17,22 @@ const tutorRequestSchema = z.strictObject({
 
 export async function POST(request: Request) {
   const input = await readJson(request, tutorRequestSchema);
-  if (!input) return json({ error: 'Send a valid lesson question.' }, 400);
+  if (!input) return json({ error: 'Send a valid Lesson question.' }, 400);
 
   if (isLocalLesson()) return streamTutorReply(input, request.signal, null);
 
   let reservation: Awaited<ReturnType<typeof reserveTutorTurn>>;
   try {
     const viewer = await getViewer();
-    if (!viewer) return json({ error: 'Sign in to ask the tutor.' }, 401);
+    if (!viewer) return json({ error: 'Sign in to ask the Tutor.' }, 401);
     request.signal.throwIfAborted();
     reservation = await reserveTutorTurn({ userId: viewer.id, questionId: input.questionId });
   } catch {
-    return json({ error: 'The tutor is temporarily unavailable. You can continue the lesson.' }, 503);
+    return json({ error: 'The Tutor is temporarily unavailable. You can continue the Lesson.' }, 503);
   }
 
   if (reservation === 'duplicate') return json({ error: 'This question was already submitted.' }, 409);
-  if (reservation === 'limited') return json({ error: 'You’ve used today’s tutor turns. You can continue the lesson.' }, 429);
+  if (reservation === 'limited') return json({ error: 'You’ve used today’s Tutor turns. You can continue the Lesson.' }, 429);
 
   return streamTutorReply(input, request.signal);
 }

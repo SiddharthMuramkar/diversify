@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ComponentProps } from "react";
+import type { ClassLink } from "@/lib/site-nav";
 
 // The frame every Widget sits in, inside a Lesson or anywhere else.
 //
@@ -11,5 +13,15 @@ export default function WidgetShell({ children, className, ...section }: Compone
     <section {...section} className={className ? `widget-shell ${className}` : "widget-shell"}>
       <div className="widget">{children}</div>
     </section>
+  );
+}
+
+// A Widget's eyebrow: the Class that teaches its idea, as a link to that
+// Class (WIDGETS.md §8). The same line on the landing page and in a Lesson.
+export function WidgetClass({ classLink }: { classLink: ClassLink }) {
+  return (
+    <Link className="widget-class" href={classLink.href}>
+      Class {classLink.number} · {classLink.title}
+    </Link>
   );
 }

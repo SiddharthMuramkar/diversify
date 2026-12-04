@@ -1,13 +1,10 @@
 import { ImageResponse } from 'next/og';
-import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
+import { BRAND_NAME, BRAND_TAGLINE, BRAND_TAGLINE_SENTENCES } from '@/lib/brand';
 import { ink, serifFonts } from './brand-image';
 
 export const alt = `${BRAND_NAME}. ${BRAND_TAGLINE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-
-// One sentence per line, so the tagline survives a square crop.
-const taglineLines = BRAND_TAGLINE.split(/(?<=\.)\s+/);
 
 export default async function OpenGraphImage() {
   return new ImageResponse(
@@ -37,7 +34,8 @@ export default async function OpenGraphImage() {
             lineHeight: 1.3,
           }}
         >
-          {taglineLines.map((line) => <div key={line}>{line}</div>)}
+          {/* One sentence per line, so the tagline survives a square crop. */}
+          {BRAND_TAGLINE_SENTENCES.map((line) => <div key={line}>{line}</div>)}
         </div>
       </div>
     ),

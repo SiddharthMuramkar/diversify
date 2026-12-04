@@ -131,7 +131,7 @@ test('a provider error after a partial reply sends the authored explanation with
 
   assert.deepEqual(result[0], expectedComparison());
   assert.equal(result[1].text, 'Consider the date');
-  assert.match(result[2].text, /From the lesson:.*₹91\.67/);
+  assert.match(result[2].text, /From the Lesson:.*₹91\.67/);
   assert.equal(result.at(-1).fallback, true);
   assert.doesNotMatch(JSON.stringify(result), /Provider request details/);
 });

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE, BRAND_TAGLINE_SENTENCES } from "@/lib/brand";
 import { landingCalls } from "@/lib/landing";
+import { lessonGuideParts, lessonGuideSteps } from "@/lib/lesson-guide";
 import { ABOUT_HREF } from "@/lib/site-nav";
 import ClassList from "./_classes/class-list";
 import LandingWidgets from "./_landing/landing-widgets";
@@ -12,18 +13,8 @@ export const metadata: Metadata = {
   description: `${BRAND_TAGLINE} Five Classes take you from percentages to a spread of investments, and you learn by moving the numbers yourself.`,
 };
 
-// The tagline's sentences, so each can start on its own line.
-const taglineSentences = BRAND_TAGLINE.split(/(?<=\.)\s+/);
-
-// The four steps a learner sees named across the top of a Lesson, in order.
-const lessonSteps = [
-  { name: "Goal", text: "The Lesson says what you will be able to do by the end." },
-  { name: "Example", text: "The Tutor works one case through, one number at a time." },
-  { name: "Experiment", text: "You change the inputs and watch what the idea does." },
-  { name: "Checkpoint", text: "A fresh case, answered by you, shows the idea has landed." },
-];
-
-// The landing page. The copy is written here. Which Class comes first, which
+// The landing page. The copy is written here, apart from how a Lesson works,
+// which the About page tells in the same words (`lib/lesson-guide.ts`). Which Class comes first, which
 // Lesson can be taken now, the five Classes and their counts all come from
 // the Class catalogue.
 export default function LandingPage() {
@@ -35,7 +26,8 @@ export default function LandingPage() {
         <h1 className="landing-title">
           <span className="landing-name">{BRAND_NAME}</span>{" "}
           <span className="landing-tagline">
-            {taglineSentences.map((sentence) => <span key={sentence}>{sentence} </span>)}
+            {/* Each sentence starts its own line. */}
+            {BRAND_TAGLINE_SENTENCES.map((sentence) => <span key={sentence}>{sentence} </span>)}
           </span>
         </h1>
         <div className="landing-hero-side">
@@ -95,24 +87,16 @@ export default function LandingPage() {
         </div>
         <div className="landing-lesson">
           <ul className="landing-pair">
-            <li>
-              <h3>The Tutor explains</h3>
-              <p>
-                The Tutor is the written guide. It takes the idea in short steps, points at what is on the screen and
-                answers the questions you ask about the Lesson.
-              </p>
-            </li>
-            <li>
-              <h3>You move the Widgets</h3>
-              <p>
-                Nothing asks you to take a result on trust. Raise an interest rate or stretch the years, and one key
-                number answers at once, worked out from the inputs you can see.
-              </p>
-            </li>
+            {lessonGuideParts.map((part) => (
+              <li key={part.title}>
+                <h3>{part.title}</h3>
+                <p>{part.text}</p>
+              </li>
+            ))}
           </ul>
           <ol className="landing-steps">
-            {lessonSteps.map((step, index) => (
-              <li key={step.name}>
+            {lessonGuideSteps.map((step, index) => (
+              <li key={step.id}>
                 <span className="landing-step-number">Step {index + 1}</span>
                 <h3>{step.name}</h3>
                 <p>{step.text}</p>
