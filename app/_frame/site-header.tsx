@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { BRAND_NAME } from "@/lib/brand";
 import { classMenuEntries } from "@/lib/class-menu";
 import { getFrameViewer, isLocalLesson } from "@/lib/server/auth";
-import { HOME_HREF } from "@/lib/site-nav";
+import BrandLink from "./brand-link";
 import AuthActions from "./auth-actions";
 import MobileMenu from "./mobile-menu";
 import SiteNav from "./site-nav";
@@ -18,7 +16,7 @@ export default async function SiteHeader() {
   return (
     <header className="site-header">
       <div className="page-shell site-bar">
-        <Link className="brand" href={HOME_HREF}>{BRAND_NAME}</Link>
+        <BrandLink />
         <SiteNav classes={classes} />
         <div className="site-actions">
           <ThemeToggle />
