@@ -8,7 +8,7 @@ const WIDE_WORKSPACE = 600;
 const HANDLE_SIZE = 44;
 const DEFAULT_RATIO = 0.4;
 const WIDTH_STEP = 36;
-const SPLIT_KEY = "value-it-tutor-width";
+const SPLIT_KEY = "diversify-tutor-width";
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));

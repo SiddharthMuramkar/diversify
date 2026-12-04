@@ -14,7 +14,6 @@ import {
   formatRate,
   formatRupees,
   lessonDefinition,
-  lessonSources,
   lessonSteps,
   presentValuePaise,
   type CheckpointDirection,
@@ -34,7 +33,6 @@ const phaseLabels: Record<LessonStep, string> = {
   review: "Review",
 };
 
-type SourceId = (typeof lessonSources)[number]["id"];
 const tutorEvent = z.discriminatedUnion("type", [
   z.object({ questionId: z.string(), type: z.literal("text"), text: z.string() }),
   comparisonSchema.extend({ questionId: z.string(), type: z.literal("comparison") }),
@@ -46,14 +44,13 @@ type TutorTurn = {
   id: string;
   question: string;
   text: string;
-  sources: SourceId[];
   comparison?: Comparison;
   finished?: boolean;
   error?: string;
   fallback?: boolean;
 };
 
-const THEME_KEY = "value-it-theme";
+const THEME_KEY = "diversify-theme";
 const tutorError = z.object({ error: z.string().min(1).max(250) });
 
 function measureAfterPaint(name: string, start: number) {
@@ -107,7 +104,7 @@ export default function LessonWorkspace({
     questionInFlight.current = true;
     setQuestion("");
     setStreaming(true);
-    setTurns((previous) => [...previous, { id, question: text, text: "", sources: [] }]);
+    setTurns((previous) => [...previous, { id, question: text, text: "" }]);
 
     let finished = false;
     let firstText = true;
@@ -124,7 +121,7 @@ export default function LessonWorkspace({
           updateTurn(id, (turn) => ({ ...turn, text: turn.text + part.text }));
           if (firstText && /\p{L}/u.test(part.text)) {
             firstText = false;
-            measureAfterPaint("value-it:tutor-first-text", start);
+            measureAfterPaint("diversify:tutor-first-text", start);
           }
           break;
         case "comparison":
@@ -134,12 +131,12 @@ export default function LessonWorkspace({
             setSelectedComparison(id);
             if (firstComparison) {
               firstComparison = false;
-              measureAfterPaint("value-it:tutor-comparison", start);
+              measureAfterPaint("diversify:tutor-comparison", start);
             }
           }
           break;
         case "sources":
-          updateTurn(id, (turn) => ({ ...turn, sources: [...new Set(part.sourceIds)] }));
+          // Part of the Tutor's event contract. Nothing is shown for it.
           break;
         case "done":
           finished = true;
@@ -207,7 +204,7 @@ export default function LessonWorkspace({
     <>
       <header className="app-header">
         <div className="page-shell header-shell">
-          <a className="brand" href="/">Value It</a>
+          <a className="brand" href="/">Diversify</a>
           <div className="header-actions">
             <button className="button quiet" type="button" onClick={toggleTheme}>
               <span className="theme-to-light">Light theme</span>
@@ -275,13 +272,6 @@ export default function LessonWorkspace({
                       {turn.text && <p className="tutor-copy">{turn.text}</p>}
                       {!turn.finished && !turn.text && !turn.error && <p className="tutor-copy">Thinking…</p>}
                       {turn.error && <p className="tutor-notice" role="status">{turn.error}</p>}
-                      {turn.sources.length > 0 && (
-                        <ul className="source-list" aria-label="Lesson references">
-                          {lessonSources.filter(({ id }) => turn.sources.includes(id)).map((source) => (
-                            <li key={source.id}><a className="source-link" href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a></li>
-                          ))}
-                        </ul>
-                      )}
                       {turn.comparison && (
                         <button
                           className="button"
@@ -321,7 +311,7 @@ export default function LessonWorkspace({
               if (rateBps === lesson.getProgress().rateBps) return;
               const start = performance.now();
               lesson.changeRate(rateBps);
-              if (rateBps === lesson.getProgress().rateBps) measureAfterPaint("value-it:rate-to-paint", start);
+              if (rateBps === lesson.getProgress().rateBps) measureAfterPaint("diversify:rate-to-paint", start);
             }}
             comparison={comparison}
             closeComparison={closeComparison}

@@ -241,7 +241,6 @@ button:disabled { opacity: .6; cursor: default; }
 .chat-tutor > .eyebrow { margin-bottom: 4px; }
 .chat-tutor .button { margin-top: 5px; }
 .source-link { display: inline-flex; align-items: center; min-block-size: 44px; text-underline-offset: 3px; }
-.source-list { display: flex; flex-wrap: wrap; column-gap: 12px; margin: 2px 0 0; padding: 0; list-style: none; }
 .tutor-notice { color: var(--muted); font-size: .875rem; margin-block-start: 7px; }
 
 .splitter {
