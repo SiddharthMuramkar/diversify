@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
+import { availableLessonCount, listClasses } from "../lib/catalogue";
 import {
   BASELINE_RATE_BPS,
   CHECKPOINT_FUTURE_CASH_FLOW_PAISE,
@@ -10,7 +11,6 @@ import {
   checkpointDirections,
   checkpointReasons,
   checkpointResultRates,
-  courseOutline,
   formatRate,
   formatRupees,
   lessonDefinition,
@@ -327,14 +327,24 @@ export default function LessonWorkspace({
             closeComparison={closeComparison}
           />
         </SplitWorkspace>
-        <details className="course-outline">
-          <summary>Course outline</summary>
+        <details className="class-outline">
+          <summary>Classes and Lessons</summary>
           <ol>
-            {courseOutline.map(({ title, concepts }) => (
-              <li key={title}>
-                <strong>{title}</strong>
-                <p>{concepts}</p>
-                {title === "Finance basics" && <a className="source-link" href="#lesson-title">Available lesson: {lessonDefinition.title}</a>}
+            {listClasses().map((classEntry) => (
+              <li key={classEntry.slug}>
+                <strong>{classEntry.title}</strong>
+                <p>{classEntry.description}</p>
+                <p>{availableLessonCount(classEntry)} of {classEntry.lessons.length} Lessons available</p>
+                <ol>
+                  {classEntry.lessons.map((lesson) => (
+                    <li key={lesson.id}>
+                      <div className="class-outline-lesson">
+                        {lesson.id === lessonDefinition.id ? <a href="#lesson-title">{lesson.title}</a> : <span>{lesson.title}</span>}
+                        <span data-status={lesson.status}>{lesson.status}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </li>
             ))}
           </ol>

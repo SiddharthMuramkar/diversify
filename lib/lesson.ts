@@ -95,14 +95,6 @@ export const lessonSources = [
   },
 ] as const;
 
-export const courseOutline = [
-  { title: 'Numbers and stats', concepts: 'Percentages, compounding, probability, distributions, and correlation' },
-  { title: 'Finance basics', concepts: 'Cash versus profit, financial statements, risk, discounting, and bonds' },
-  { title: 'Corporate finance and valuation', concepts: 'Investment decisions, cost of capital, DCF, and multiples' },
-  { title: 'Diversification', concepts: 'Portfolio weights, correlation, concentration, and risk' },
-  { title: 'Fun learning', concepts: 'Basis points, money and inflation, politics and markets, and corporate governance' },
-] as const;
-
 export const lessonDefinition = {
   id: LESSON_ID,
   version: LESSON_VERSION,
