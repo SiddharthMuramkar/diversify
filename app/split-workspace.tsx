@@ -8,7 +8,7 @@ const WIDE_WORKSPACE = 600;
 const HANDLE_SIZE = 44;
 const DEFAULT_RATIO = 0.4;
 const WIDTH_STEP = 36;
-const SPLIT_KEY = "value-it-tutor-width";
+const SPLIT_KEY = "diversify-tutor-width";
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
@@ -28,6 +28,7 @@ export default function SplitWorkspace({
   const [layoutWidth, setLayoutWidth] = useState(0);
   const [preference, setPreference] = useState(DEFAULT_RATIO);
   const [manualToken, setManualToken] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     const element = layout.current;
@@ -79,11 +80,15 @@ export default function SplitWorkspace({
     saveSplit(DEFAULT_RATIO);
   }
 
+  // The outer element is the size container that decides when the panes
+  // stack. A container cannot restyle itself, so the grid is one level in.
   return (
+    <div className="lesson-frame">
     <div ref={layout} className="lesson-layout" style={sizeStyle}>
       {tutor}
       <div
         className="splitter"
+        data-dragging={dragging || undefined}
         role="separator"
         tabIndex={0}
         aria-label="Tutor pane width"
@@ -97,6 +102,7 @@ export default function SplitWorkspace({
           if (event.button !== 0) return;
           pointerOffset.current = event.clientX - event.currentTarget.getBoundingClientRect().left;
           event.currentTarget.setPointerCapture(event.pointerId);
+          setDragging(true);
         }}
         onPointerMove={(event) => {
           const left = layout.current?.getBoundingClientRect().left;
@@ -111,7 +117,10 @@ export default function SplitWorkspace({
           }
           pointerOffset.current = null;
         }}
-        onLostPointerCapture={() => { pointerOffset.current = null; }}
+        onLostPointerCapture={() => {
+          pointerOffset.current = null;
+          setDragging(false);
+        }}
         onKeyDown={(event) => {
           const targets: Record<string, number> = {
             ArrowLeft: tutorWidth - WIDTH_STEP,
@@ -124,18 +133,21 @@ export default function SplitWorkspace({
           event.preventDefault();
           moveSplit(target, true);
         }}
-      />
+      >
+        <span className="splitter-grip" aria-hidden="true" />
+      </div>
       <section className="workspace" aria-labelledby="workspace-title">
         <header className="workspace-header">
           <h2 id="workspace-title">Workspace</h2>
-          <div className="split-controls" aria-label="Pane layout">
-            <button className="button quiet" type="button" onClick={() => moveSplit(tutorWidth - WIDTH_STEP, true)} disabled={tutorWidth <= MIN_TUTOR}>Widen workspace</button>
-            <button className="button quiet" type="button" onClick={() => moveSplit(tutorWidth + WIDTH_STEP, true)} disabled={tutorWidth >= maxTutor}>Widen tutor</button>
-            <button className="button quiet" type="button" onClick={resetSplit}>Reset split</button>
+          <div className="split-controls" role="group" aria-label="Pane layout">
+            <button type="button" onClick={() => moveSplit(tutorWidth - WIDTH_STEP, true)} disabled={tutorWidth <= MIN_TUTOR}>Widen workspace</button>
+            <button type="button" onClick={() => moveSplit(tutorWidth + WIDTH_STEP, true)} disabled={tutorWidth >= maxTutor}>Widen Tutor</button>
+            <button type="button" onClick={resetSplit}>Reset split</button>
           </div>
         </header>
         {children}
       </section>
+    </div>
     </div>
   );
 }

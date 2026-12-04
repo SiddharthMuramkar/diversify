@@ -78,6 +78,25 @@ test('the validated comparison tool uses the question snapshot and runs at most 
   assert.ok(!metricLine.includes(question.questionId) && !metricLine.includes(input.question));
 });
 
+test('the Tutor is briefed as Diversify’s Tutor, with no references for the learner to look for', async (context) => {
+  context.mock.method(console, 'info', () => {});
+  const model = new MockLanguageModelV4({
+    doStream: { stream: simulateReadableStream({ chunks: [
+      { type: 'text-start', id: 'answer' },
+      { type: 'text-delta', id: 'answer', delta: 'The payment stays fixed.' },
+      { type: 'text-end', id: 'answer' },
+      { type: 'finish', finishReason: { unified: 'stop', raw: undefined }, usage },
+    ] }) },
+  });
+  await events(streamTutorReply(question, new AbortController().signal, model));
+
+  const [brief] = model.doStreamCalls[0].prompt;
+  assert.equal(brief.role, 'system');
+  assert.match(brief.content, /^You are Diversify’s Tutor\./);
+  assert.doesNotMatch(brief.content, /Value It/);
+  assert.doesNotMatch(brief.content, /references?/i);
+});
+
 test('the direct OpenAI provider uses Responses with xhigh and storage disabled', async () => {
   const requests: { url: string; body: string }[] = [];
   const model = createOpenAI({
@@ -112,7 +131,7 @@ test('a provider error after a partial reply sends the authored explanation with
 
   assert.deepEqual(result[0], expectedComparison());
   assert.equal(result[1].text, 'Consider the date');
-  assert.match(result[2].text, /From the lesson:.*₹91\.67/);
+  assert.match(result[2].text, /From the Lesson:.*₹91\.67/);
   assert.equal(result.at(-1).fallback, true);
   assert.doesNotMatch(JSON.stringify(result), /Provider request details/);
 });

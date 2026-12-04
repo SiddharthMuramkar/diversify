@@ -15,6 +15,8 @@ import {
   presentValuePaise,
   rateSchema,
 } from "../lib/lesson";
+import type { ClassLink } from "../lib/site-nav";
+import WidgetShell, { WidgetClass } from "./widget-shell";
 
 export const comparisonSchema = z.object({
   baselineRateBps: z.literal(BASELINE_RATE_BPS),
@@ -25,6 +27,7 @@ export const comparisonSchema = z.object({
 export type Comparison = z.infer<typeof comparisonSchema>;
 
 type WorkspaceControls = {
+  classLink: ClassLink;
   rateBps: number;
   changeRate: (rateBps: number) => void;
   closeComparison: () => void;
@@ -76,15 +79,17 @@ export default function LessonWidgets({
   return (
     <WidgetControls.Provider value={controls}>
       <JSONUIProvider registry={registry}>
-        <Renderer spec={experimentSpec} registry={registry} />
-        {comparisonSpec && <Renderer spec={comparisonSpec} registry={registry} />}
+        <div className="widget-stack">
+          <Renderer spec={experimentSpec} registry={registry} />
+          {comparisonSpec && <Renderer spec={comparisonSpec} registry={registry} />}
+        </div>
       </JSONUIProvider>
     </WidgetControls.Provider>
   );
 }
 
 function Experiment() {
-  const { rateBps, changeRate } = useWidgetControls();
+  const { classLink, rateBps, changeRate } = useWidgetControls();
   const id = useId();
   const [rateDraft, setRateDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -109,9 +114,9 @@ function Experiment() {
   }
 
   return (
-    <section className="widget" aria-labelledby={`${id}-title`}>
+    <WidgetShell aria-labelledby={`${id}-title`}>
       <header className="widget-header">
-        <p className="eyebrow">Single future payment</p>
+        <WidgetClass classLink={classLink} />
         <h3 id={`${id}-title`}>What is {payment} worth today?</h3>
         <p>You receive {payment} in one year. Change the annual discount rate to see what that payment is worth today.</p>
       </header>
@@ -180,7 +185,7 @@ function Experiment() {
       <div className="widget-actions">
         <button type="button" className="button quiet" onClick={() => updateRate(BASELINE_RATE_BPS)}>Reset to {formatRate(BASELINE_RATE_BPS)}</button>
       </div>
-    </section>
+    </WidgetShell>
   );
 }
 
@@ -203,9 +208,10 @@ function ComparisonWidget({ comparison }: { comparison: Comparison }) {
   const after = presentValuePaise(FUTURE_CASH_FLOW_PAISE, comparison.rateBps);
 
   return (
-    <section className="widget comparison-widget" id="comparison" aria-labelledby={`${id}-title`}>
+    <WidgetShell className="comparison-widget" id="comparison" aria-labelledby={`${id}-title`}>
       <header className="widget-header with-action">
         <div>
+          <p className="eyebrow">Your question</p>
           <h3 id={`${id}-title`}>Compare discount rates</h3>
           <p>Present value in the scenarios captured for your question.</p>
         </div>
@@ -239,6 +245,6 @@ function ComparisonWidget({ comparison }: { comparison: Comparison }) {
         </tbody>
       </table>
       <ValueDelta from={before} to={after} suffix="in present value" />
-    </section>
+    </WidgetShell>
   );
 }
