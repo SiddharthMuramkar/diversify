@@ -102,11 +102,38 @@ Every number uses `font-variant-numeric: tabular-nums` so columns and changing v
 | `chat` | Geist | 15 / 22px | 400 | Learner's own messages |
 | `key-number` | Geist | 52 / 57px, tracking −0.02em, tabular | 600 | The main result in a widget |
 
+The sizes above are what a 1440px-wide window shows. §3.3 says how each one scales.
+
 Rules:
 - Sentence case everywhere. No all-caps labels, no letter-spaced eyebrows.
 - Two weights per family: Newsreader 400/500 (600 only for the wordmark), Geist 400/600 (500 allowed for buttons and nav).
 - Line length: tutor prose ~45–55 characters; descriptions and any running text max `62ch`.
 - Italic only for genuine emphasis inside tutor prose, never in UI.
+
+### 3.3 Fluid scale
+
+Type sizes are `clamp()` tokens in `app/globals.css`. Use the token, never a raw size.
+
+| Token | 375px | 1440px | 2560px | Use it for |
+|---|---|---|---|---|
+| `--text-display` | 32 | 40 | 48 | Page title (`h1`), Widget pane title |
+| `--text-h2` | 24 | 26 | 28 | Section heading (`h2`), Lesson title in the tutor pane |
+| `--text-h3` | 20 | 22 | 24 | Card heading (`h3`) |
+| `--text-wordmark` | 24 | 26 | 28 | "Diversify" in the top bar and footer |
+| `--text-prose` | 18 | 18 | 20 | Serif running text: tutor prose, long-form pages |
+| `--text-body` | 16 | 16 | 18 | Default UI text. `body` already has it |
+| `--text-chat` | 15 | 15 | 17 | Nav links, the learner's messages |
+| `--text-small` | 14 | 14 | 16 | Buttons, labels, footer links, tables |
+| `--text-caption` | 13 | 13 | 14.5 | Eyebrows, field labels, the line under a Class name |
+
+Rules:
+- **A 1440px window shows the §3.2 size exactly.** Wider windows get a little more, up to 2560px.
+- **Reading and interface text never goes below its §3.2 size.** `prose` down to `caption` hold their size from 1440px all the way down to a phone. Only headings shrink on small screens.
+- Every bound is in `rem`, and every middle term mixes `rem` with `vw`. Text therefore still grows with browser zoom and with the reader's own text size. A size written in `vw` alone would not.
+- Plain `h1`, `h2` and `h3` already use `--text-display`, `--text-h2` and `--text-h3` in the serif. A page does not restate them.
+- `.prose` gives serif running text at `--text-prose`, line height 1.65, at most `62ch` wide.
+- A component that sizes itself from its own width (a Widget) may use container units (`cqi`) inside `clamp()` with `rem` bounds instead.
+- The largest size of a token is never more than 2.5 times its smallest.
 
 ---
 
@@ -114,9 +141,21 @@ Rules:
 
 ### 4.1 Page
 
-- Container: `max-width: 1280px`, centered, `padding-inline: 24px` (16px below 640px).
-- Top bar: full width, 1px `--line` bottom border, inner container same 1280px, 12px vertical padding.
-- Main area: a two-pane grid with a 44px divider column and 24px vertical padding. Stack the panes when their minimums cannot fit.
+Every page sits inside the site frame, which the root layout (`app/layout.tsx`) draws: a skip link, the top bar (§5.1), one `<main id="main">` and the footer (§5.12). A page returns only its own content. It never adds a second `<main>`, header or footer.
+
+A page picks one of two containers:
+
+| Container | Class | Width |
+|---|---|---|
+| Reading width | `page-shell` | Up to 1440px (`--page-max`), centered, with the side gutters inside that width |
+| Full width | `page-shell full-width` | The whole window, with the same side gutters |
+
+- Side gutters are `--gutter`: 16px on a phone, 24px at 1440px, 32px at 2560px.
+- The top bar and the footer line up with the page's container. On a full-width page they span the window too.
+- Add `page-content` to the page's container for the usual space above and below the content (`--space-48` above, `--space-24` below). The Lesson workspace sets its own.
+- Running text stays within `--measure` (`62ch`), however wide the container is.
+- Nothing scrolls sideways at 375px, and everything reflows at 200% zoom.
+- The Lesson: a two-pane grid with a 44px divider column. Stack the panes when their minimums cannot fit.
 
 ### 4.2 Two panes
 
@@ -135,16 +174,42 @@ The 44px divider supports touch and keyboard resizing, with buttons to widen eit
   - Card padding 24px · gap between cards 16px · gap between panes 24px · gap between chat messages 18px.
 - Radius: **8px** buttons, inputs · **12px** cards, panes, split bars' container · **4px** small swatches and bar segments · **50%** avatar only.
 - Edges: 1px `--line` borders. **No shadows**, no glows, no gradients.
-- Touch targets: every button, input and slider hit area at least **44px** tall.
+- Touch targets: every button, link in a menu, input and slider hit area at least **44px** tall (`--target`).
+
+### 4.4 Fluid spacing
+
+Spacing tokens are named after their size at 1440px. The four small steps are fixed. The four large steps shrink on small screens and grow a little on very wide ones.
+
+| Token | 375px | 1440px | 2560px |
+|---|---|---|---|
+| `--space-4`, `--space-8`, `--space-12`, `--space-16` | 4, 8, 12, 16 | same | same |
+| `--space-24` | 16 | 24 | 32 |
+| `--space-32` | 24 | 32 | 40 |
+| `--space-48` | 32 | 48 | 64 |
+| `--space-56` | 40 | 56 | 72 |
+
+- Use `--space-4` to `--space-16` inside a component, and `--space-24` and up between components and sections.
+- `--radius-control` is the 8px corner and `--radius-card` the 12px corner.
+- `--bar-height` is the full height of the top bar, border included (68px). Anything that must clear the pinned bar uses it: the page's scroll offset already does, so a heading reached by a link or a focused control is never hidden under the bar.
 
 ---
 
 ## 5. Components
 
 ### 5.1 Top bar
-- Left: wordmark "Diversify" (Newsreader 26/600, `--text`, no underline).
-- Nav links: Geist 15px. Active = `--text`, weight 600, `aria-current="page"`. Inactive = `--muted`, 400. No underline.
-- Right: theme toggle (secondary button, label "Light theme" / "Dark theme"), account icon button (44px circle, `--surface` fill, 1px `--line`, stroke icon).
+- One row, `--bar-height` tall, `--bg` fill, 1px `--line` bottom border. It stays pinned to the top while the page scrolls. On a very short window (under about 416px tall: a phone on its side, or heavy zoom) it scrolls away with the page so it cannot cover the content.
+- Left: wordmark "Diversify" (Newsreader `--text-wordmark`/600, `--text`, no underline). It links to the home page.
+- Nav: "Classes" and "About", Geist `--text-chat`. Inactive = `--muted`, 400. Hover = `--raised` fill, `--text`.
+- **Current section** = `--text`, weight 600 and a 2px `--accent` rule under the label, so it never rests on color alone. A link to the page being shown carries `aria-current="page"`. A link or button for a section that contains it carries `aria-current="true"`. "Classes" is current on `/classes` and on every page below it.
+- **Classes menu**: "Classes" is a button with a small chevron that opens a panel under it (`--surface`, 1px `--line`, radius 12px, 8px padding). The panel lists the five Classes. Each row is the Class name over a `caption` line such as "Class 2 · 1 of 6 Lessons available", read from the catalogue. A last row, "All Classes", goes to `/classes`.
+  - It opens on click, Enter or Space, and also while a mouse pointer rests on it. Moving focus onto the button does not open it.
+  - It closes on Escape (focus returns to the button), on a click outside, when focus leaves it, and after a link in it is followed.
+  - It is a plain list of links behind a button with `aria-expanded`. Tab moves through it. No menu roles, no arrow keys.
+- Right: theme toggle (quiet button, label "Light theme" / "Dark theme"), then the account actions: "Sign in" (quiet) and "Sign up" (secondary) for a visitor, or the learner's name (`caption`, `--muted`, cut with an ellipsis) and "Sign out". When sign-in is not set up, there are no account actions.
+- **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the wordmark and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Classes with the five Classes, About), the theme toggle and the account actions, and a "Close" button at the top.
+  - The dialog is a native modal `<dialog>`: focus stays inside it, Escape closes it and focus returns to "Menu". The page behind cannot be reached or scrolled.
+  - It also closes after a link is followed, and if the window grows wide enough for the full bar.
+  - The breakpoint is in `em`, so a reader with large text gets the menu sooner instead of a crowded bar.
 
 ### 5.2 Tutor pane
 - Container: `--surface`, 1px `--line`, radius 12px, flex column.
@@ -192,12 +257,26 @@ All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover:
 
 ### 5.10 Focus
 - `:focus-visible` → `outline: 2px solid var(--accent); outline-offset: 2px` on every interactive element. Never remove focus outlines.
+- **Skip link**: the first thing Tab reaches on every page is "Skip to content". It is hidden until focused, then shows at the top left above the bar as a primary button. It moves the reader to `<main id="main">`.
 
 ### 5.11 Icon and share image
 - Both are drawn by code in `app/` in the dark theme's colors, whichever theme the visitor uses.
 - **Icon:** the wordmark's "D" in Newsreader 600, `--text` on `--bg`, centered on its capital height. The browser-tab icon is 32px with 8px corners. The home-screen icon is 180px and square, because the device rounds it.
 - **Share image:** 1200 × 630, `--bg` background. The wordmark "Diversify" (Newsreader 600, 152px, `--text`) sits centered above the tagline "Learn how money works. Then learn to diversify." (Newsreader 400, 46px, `--muted`), one sentence per line so a square crop keeps both. Nothing else is drawn.
 - Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and `assets/fonts` holds static Newsreader cuts. This is the one place raw hex is allowed. Update it when a token or the serif changes.
+
+### 5.12 Footer
+- On every page, under `<main>`: 1px `--line` top border, `--bg` fill, text in `small`, `--muted`.
+- Left: the wordmark and the tagline (Newsreader `prose`, `--muted`).
+- Right: two link lists with a `small`/600 `--text` heading each. "Classes" lists the five Classes and "All Classes". "Diversify" lists Home and About. Links are `--muted`, and `--text` with an underline on hover.
+- Bottom row, above a 1px `--line` rule: the note "Diversify is educational, not investment advice. It explains how money works. It does not tell you what to buy or sell." and a second theme toggle (secondary button). The sentence lives in `lib/brand.ts` so every page that repeats it says the same thing.
+- Below `48em` the three parts stack.
+
+### 5.13 Not-found page
+- Shown inside the frame for any address that has no page.
+- Left: eyebrow "Error 404" (`caption`, `--muted`), title "We can’t find that page" (`display`), one `--muted` sentence, then two buttons: "Browse the Classes" (primary, to `/classes`) and "Go to the home page" (secondary).
+- Right (below on small screens): "Or go straight to a Class" (`h3`) over the five Classes in one card, each row as in the Classes menu.
+- No illustration.
 
 ---
 
@@ -217,7 +296,7 @@ Widgets are the heart of the product. Visual rules for them:
 - No entrance animations on load or scroll.
 - Live values (sliders, recalculated numbers, bar heights) update instantly or with a ≤150ms ease-out height/width transition.
 - Theme switch: no transition flash; apply the theme before first paint.
-- Respect `prefers-reduced-motion: reduce` by disabling all transitions.
+- Respect `prefers-reduced-motion: reduce` by disabling all transitions. One rule at the end of the frame's styles in `app/globals.css` does this for every element, including smooth scrolling. New motion needs no rule of its own to be switched off.
 
 ---
 
@@ -259,23 +338,25 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
+  font: 400 var(--text-body) / 1.6 var(--font-sans), system-ui, sans-serif;
 }
-.serif { font-family: var(--font-serif), Georgia, serif; }
-.num   { font-variant-numeric: tabular-nums; }
 
-:where(a, button, input, select, textarea):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 input[type="range"] { accent-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 ```
+
+The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` block under the color tokens.
 
 If the project uses Tailwind v4, expose the tokens as utilities:
 
@@ -294,6 +375,7 @@ If the project uses Tailwind v4, expose the tokens as utilities:
 - Theme lives on `<html data-theme="dark|light">`. Default `dark`.
 - Persist the choice (localStorage, or a cookie if you want it server-rendered) and apply it before first paint to avoid a flash. `next-themes` with `attribute="data-theme"` and `defaultTheme="dark"` does this.
 - The toggle's label names the theme it switches *to*.
+- The storage key and the inline script that restores the theme are both in `lib/theme.ts`. The toggle is `app/_frame/theme-toggle.tsx`. Both labels are in the markup and CSS shows the right one, so any number of toggles on a page stay in step without sharing state.
 
 ---
 
@@ -316,7 +398,9 @@ A screen is done when:
 - [ ] Uses only the tokens in §2.1, and looks right in **both** themes.
 - [ ] Accent covers roughly 10% of the area or less.
 - [ ] Tutor text is Newsreader `prose`; all UI and numbers are Geist; numbers are tabular.
-- [ ] Content max 1280px. Panes fit at 1024px and stack cleanly at 390px. Divider works by touch, keyboard, and buttons.
+- [ ] Sits in the site frame, in a `page-shell` (reading width, up to 1440px) or `page-shell full-width` container. Sizes and gaps come from the §3.3 and §4.4 tokens.
+- [ ] No sideways scrolling at 375px. Reflows and stays readable at 200% zoom.
+- [ ] Lesson panes fit at 1024px and stack cleanly at 390px. Divider works by touch, keyboard, and buttons.
 - [ ] All interactive elements ≥44px, real `<button>`/`<a>`/`<label>`, visible focus ring.
 - [ ] Text contrast ≥4.5:1, chart marks ≥3:1.
 - [ ] Every chart has a legend and an accessible summary.

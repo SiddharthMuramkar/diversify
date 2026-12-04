@@ -3,6 +3,7 @@ import LessonWorkspace from './lesson-workspace';
 import { BRAND_NAME } from '@/lib/brand';
 import { lessonDefinition } from '@/lib/lesson';
 import { getViewer, isLocalLesson } from '@/lib/server/auth';
+import { SIGN_IN_HREF } from '@/lib/site-nav';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,7 @@ export default async function Home() {
     <LessonWorkspace
       authenticated={Boolean(viewer)}
       authEnabled={!isLocalLesson()}
-      userLabel={viewer?.label}
-      signInPath="/auth/sign-in"
+      signInPath={SIGN_IN_HREF}
     />
   );
 }
