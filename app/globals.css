@@ -789,14 +789,28 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   }
 }
 
-/* ---- Lesson workspace ---- */
+/* ---- Lesson workspace (ticket #8, DESIGN.md §4.2, §5.2, §5.3, §5.16) ---- */
+
+/* The page of an Available Lesson spans the window up to --workspace-max.
+   Past that the two panes would only gain empty space, so the page is
+   centred, and the bar and the footer keep in line with it. */
+:root { --workspace-max: 120rem; }
+
+.lesson-workspace-page,
+body:has(main .lesson-workspace-page) :is(.site-header, .site-footer) > .page-shell { max-inline-size: var(--workspace-max); }
+
+.lesson-workspace-page { padding-block: var(--space-8) var(--space-24); }
+.lesson-workspace-page .breadcrumbs { margin-block: 0 var(--space-8); }
+
+/* The size container that decides whether the panes sit side by side. It
+   measures the room the panes really have, whatever the page's gutters are. */
+.lesson-frame { container: lesson / inline-size; }
 
 .lesson-layout {
-  --split-target: 44px;
+  --split-target: var(--target);
   display: grid;
   grid-template-columns: clamp(320px, var(--tutor-width, 40%), calc(100% - var(--split-target) - 440px)) var(--split-target) minmax(0, 1fr);
   align-items: start;
-  padding-block: 28px 52px;
 }
 
 .lesson-pane {
@@ -819,7 +833,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 }
 
 .lesson-panel-header h1 {
-  margin-block-start: 4px;
+  margin-block-start: var(--space-8);
   font: 500 var(--text-h2) / 1.15 var(--font-serif), Georgia, serif;
   letter-spacing: 0;
 }
@@ -857,7 +871,9 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   margin-block-end: 7px;
 }
 
+/* The Tutor's text keeps a readable line however wide the pane is drawn. */
 .lesson-copy, .tutor-copy {
+  max-inline-size: var(--measure);
   font: 400 var(--text-prose) / 1.65 var(--font-serif), Georgia, serif;
   white-space: pre-wrap;
 }
@@ -898,10 +914,13 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .source-link { display: inline-flex; align-items: center; min-block-size: 44px; text-underline-offset: 3px; }
 .tutor-notice { color: var(--muted); font-size: var(--text-small); margin-block-start: 7px; }
 
+/* The split bar: a 44px column to grab, a hairline down its middle and a
+   grip that stays in view while the panes scroll past. */
 .splitter {
   position: relative;
   align-self: stretch;
-  min-block-size: 44px;
+  min-block-size: var(--target);
+  border-radius: var(--radius-control);
   cursor: col-resize;
   touch-action: pan-y;
   user-select: none;
@@ -911,45 +930,89 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .splitter::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - .5px);
-  width: 1px;
+  inset-block: 0;
+  inset-inline-start: calc(50% - .5px);
+  inline-size: 1px;
   background: var(--line);
 }
 
-.splitter::after {
-  content: "";
-  position: absolute;
-  top: 53px;
-  left: calc(50% - 4px);
-  width: 8px;
-  height: 32px;
-  border-inline: 2px solid var(--chart-2);
+.splitter-grip {
+  position: sticky;
+  inset-block-start: calc(var(--bar-height) + var(--space-48));
+  display: block;
+  inline-size: 12px;
+  block-size: 48px;
+  margin: var(--space-48) auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 4px;
-  background: var(--bg);
 }
 
-.splitter:hover::after, .splitter:focus-visible::after { border-color: var(--accent); }
+/* Two short lines on the grip say "drag me sideways". */
+.splitter-grip::before {
+  content: "";
+  position: absolute;
+  inset: 14px 3px;
+  border-inline: 1px solid var(--muted);
+}
 
+.splitter:hover::before { background: var(--muted); }
+.splitter:hover .splitter-grip { background: var(--raised); border-color: var(--muted); }
+.splitter:hover .splitter-grip::before { border-color: var(--text); }
+.splitter:is(:focus-visible, [data-dragging])::before { background: var(--accent); }
+.splitter:is(:focus-visible, [data-dragging]) .splitter-grip { background: var(--raised); border-color: var(--accent); }
+.splitter:is(:focus-visible, [data-dragging]) .splitter-grip::before { border-color: var(--accent); }
+
+/* The Widget pane. It is a size container too, so two Widgets can sit side
+   by side when the pane has room for both. */
 .workspace { min-inline-size: 0; container: workspace / inline-size; }
-.workspace-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 5px 16px; margin-bottom: 16px; }
-.workspace-header h2 { font: 500 var(--text-display) / 1.15 var(--font-serif), Georgia, serif; letter-spacing: -0.01em; }
-.split-controls { justify-content: flex-end; }
-.split-controls .button { color: var(--muted); padding-inline: 8px; }
+.workspace-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-16); min-block-size: var(--target); margin-block-end: var(--space-16); }
+.workspace-header h2 { font: 500 var(--text-h2) / 1.15 var(--font-serif), Georgia, serif; }
+
+/* The visible buttons for the split: one bordered group of three. */
+.split-controls {
+  flex-wrap: nowrap;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.split-controls button {
+  min-block-size: calc(var(--target) - 2px);
+  padding: 6px var(--space-12);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 1px);
+  cursor: pointer;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.split-controls button + button { border-inline-start: 1px solid var(--line); border-start-start-radius: 0; border-end-start-radius: 0; }
+.split-controls button:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+.split-controls button:hover:not(:disabled) { color: var(--text); background: var(--raised); }
+.split-controls button:disabled { cursor: default; }
+
+.widget-stack { display: grid; grid-template-columns: minmax(0, 760px); align-items: start; gap: var(--space-16); }
+
+/* The Widget shell is the size container for everything inside a Widget, in
+   a Lesson or anywhere else (app/widget-shell.tsx). The surface is one level
+   in, because a container cannot restyle itself. */
+.widget-shell { container: widget / inline-size; min-inline-size: 0; max-inline-size: 760px; }
 
 .widget {
   display: grid;
   gap: 16px;
   min-inline-size: 0;
-  max-inline-size: 760px;
   padding: 20px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 }
 
-.workspace > .widget + .widget { margin-block-start: 16px; }
 .widget-header h3 { font: 500 1.65rem / 1.2 var(--font-serif), Georgia, serif; }
 .widget-header .eyebrow + h3 { margin-top: 4px; }
 .widget-header p:not(.eyebrow), .widget-footnote { color: var(--muted); font-size: var(--text-small); }
@@ -1012,41 +1075,30 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .comparison-fixed th { border-inline-start: 2px solid var(--chart-2); }
 .comparison-fixed th span { display: block; color: var(--muted); font-size: var(--text-caption); }
 
-.class-outline {
-  border-top: 1px solid var(--line);
-  margin-block-end: 36px;
-  padding-block-start: 4px;
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-
-.class-outline summary { min-block-size: 44px; padding-block: 10px; cursor: pointer; width: fit-content; }
-.class-outline ol { display: grid; gap: 20px; max-inline-size: 72ch; margin: 3px 0 0; padding-inline-start: 22px; }
-.class-outline ol ol { gap: 4px; margin-block: 8px 0; }
-.class-outline strong { color: var(--text); font-weight: 600; }
-.class-outline p { max-inline-size: 62ch; }
-.class-outline-lesson { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; }
-.class-outline-lesson a { color: var(--text); text-underline-offset: 3px; }
-.class-outline-lesson [data-status] { white-space: nowrap; }
-.class-outline-lesson [data-status="Available"] { color: var(--text); font-weight: 600; }
-
-@container workspace (min-width: 470px) {
+@container widget (min-width: 470px) {
   .comparison-table :is(th, td) { padding: 11px 13px; }
   .comparison-result td { font-size: 1.3rem; }
 }
 
-@container workspace (min-width: 620px) {
-  .widget { padding: 25px 28px; gap: 19px; }
+@container widget (min-width: 600px) {
+  .widget { padding: 28px 32px; gap: 20px; }
   .widget-header h3 { font-size: 1.875rem; }
 }
 
-@container workspace (max-width: 360px) {
+@container widget (max-width: 360px) {
   .value-panel { grid-template-columns: minmax(0, 1fr); }
   .value-panel > :nth-child(2) { border-left: 0; border-top: 1px solid var(--line); padding: 9px 0 0; }
 }
 
-@media (max-width: 851px) {
-  .lesson-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block-start: 20px; }
+/* Room for two Widgets: the comparison opens beside the experiment. */
+@container workspace (min-width: 1056px) {
+  .widget-stack:has(> .widget-shell + .widget-shell) { grid-template-columns: repeat(2, minmax(0, 760px)); }
+}
+
+/* The panes need 320px, 44px and 440px to sit side by side. With less, the
+   Tutor goes above the Widgets and the split bar and its buttons go away. */
+@container lesson (width < 804px) {
+  .lesson-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
   .lesson-pane { min-block-size: 0; }
   .splitter, .split-controls { display: none; }
 }
