@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND_NAME, BRAND_TAGLINE, BRAND_TAGLINE_SENTENCES } from "@/lib/brand";
 import { landingCalls } from "@/lib/landing";
-import { lessonGuideParts, lessonGuideSteps } from "@/lib/lesson-guide";
+import { lessonGuideIntro, lessonGuideParts, lessonGuideReview } from "@/lib/lesson-guide";
 import { ABOUT_HREF } from "@/lib/site-nav";
 import TopicList from "../_topics/topic-list";
 import LandingWidgets from "../_landing/landing-widgets";
@@ -78,10 +78,7 @@ export default function LandingPage() {
       <section className="landing-section" aria-labelledby="how-a-lesson-works">
         <div className="landing-section-head">
           <h2 id="how-a-lesson-works">How a Lesson works</h2>
-          <p className="prose">
-            A Lesson teaches one idea. It has two parts that sit side by side: the Tutor, which explains, and the
-            Widgets, which you move yourself.
-          </p>
+          <p className="prose">{lessonGuideIntro}</p>
         </div>
         <div className="landing-lesson">
           <ul className="landing-pair">
@@ -92,15 +89,7 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
-          <ol className="landing-steps">
-            {lessonGuideSteps.map((step, index) => (
-              <li key={step.id}>
-                <span className="landing-step-number">Step {index + 1}</span>
-                <h3>{step.name}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
+          <p className="prose">{lessonGuideReview}</p>
           {availableLesson ? (
             <p>
               <Link className="button" href={availableLesson.href}>

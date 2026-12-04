@@ -11,7 +11,7 @@ export function lessonAvailability(topicEntry: TopicEntry) {
 }
 
 // The same count for the whole catalogue, in the one sentence every page uses:
-// "1 of 40 Lessons available across 5 Topics".
+// "2 of 40 Lessons available across 5 Topics".
 export function catalogueAvailability() {
   const topics = listTopics();
   const lessons = topics.flatMap((topicEntry) => topicEntry.lessons);

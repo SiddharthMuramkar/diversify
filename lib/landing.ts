@@ -13,7 +13,7 @@ export type LandingCalls = {
   firstTopic: TopicLink;
   /** The Available Lesson nearest the start of the path, if there is one. */
   availableLesson: { position: string; title: string; href: string } | undefined;
-  /** "1 of 40 Lessons available across 5 Topics". */
+  /** "2 of 40 Lessons available across 5 Topics". */
   total: string;
 };
 

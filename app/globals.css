@@ -997,19 +997,12 @@ main:focus { outline: none; }
 .landing-widgets { display: grid; gap: var(--space-16); }
 .landing-widget-slot { display: grid; min-inline-size: 0; container: landing-widget / inline-size; }
 
-/* How a Lesson works: one card in two halves with a rule between them, as
-   the two panes of a Lesson sit, then the Lesson's steps in order. */
+/* The guide card mirrors the two panes of the Lesson workspace. */
 .landing-lesson { display: grid; gap: var(--space-32); justify-items: start; }
-.landing-lesson > :is(ul, ol) { justify-self: stretch; }
-.landing-pair { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.landing-pair { display: grid; justify-self: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
 .landing-pair li { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-24); }
 .landing-pair li + li { border-block-start: 1px solid var(--line); }
 .landing-pair p { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
-
-.landing-steps { display: grid; gap: var(--space-24); }
-.landing-steps li { display: grid; align-content: start; gap: var(--space-4); padding-block-start: var(--space-12); border-block-start: 2px solid var(--line); }
-.landing-step-number { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
-.landing-steps p { color: var(--muted); text-wrap: pretty; }
 
 .landing-closing {
   display: grid;
@@ -1024,10 +1017,6 @@ main:focus { outline: none; }
 .landing-closing .prose { color: var(--muted); }
 .landing-closing .landing-actions { margin-block-start: var(--space-8); }
 
-@media (min-width: 30em) {
-  .landing-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (min-width: 40em) {
   .landing-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .landing-pair li + li { border-block-start: 0; border-inline-start: 1px solid var(--line); }
@@ -1037,8 +1026,6 @@ main:focus { outline: none; }
 @media (min-width: 60em) {
   .landing-section-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
   .landing-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .landing-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
   /* Beside the head the Topic cards are narrower than on the Topics index,
      so each keeps its count under its description. */
   .landing .topic-card { grid-template-columns: minmax(0, 1fr); }
@@ -1094,7 +1081,6 @@ main:focus { outline: none; }
     .landing-widget-slot,
     .landing .topic-list > li,
     .landing-pair,
-    .landing-steps > li,
     .landing-closing {
       animation: landing-reveal linear backwards;
       animation-timeline: view();
@@ -1499,6 +1485,10 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 @container tutor (width < 17rem) {
   .phase-list.engine-phase-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.engine-composer .text-input { font-size: max(1rem, 1em); }
+.engine-composer .button { flex-shrink: 0; }
+.engine-chat { overflow-wrap: anywhere; }
 
 .engine-tutor .lesson-copy + .lesson-copy { margin-block-start: var(--space-12); }
 .engine-tutor :is(.checkpoint, .engine-cast) { margin-block-start: var(--space-16); }

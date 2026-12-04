@@ -15,12 +15,12 @@ import {
   formatRupees,
   lessonDefinition,
   lessonSteps,
+  presentValueStepLabels,
   presentValuePaise,
   type CheckpointDirection,
   type CheckpointReason,
   type LessonStep,
 } from "../lib/lesson";
-import { lessonGuideSteps } from "../lib/lesson-guide";
 import type { LessonWorkspaceProps } from "../lib/lesson-workspaces";
 import { reportProgressSaving } from "./_frame/progress-saving";
 import SplitWorkspace from "./split-workspace";
@@ -204,7 +204,7 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
         <>
           {heading}
           <ol className="phase-list" aria-label="Lesson steps">
-            {lessonGuideSteps.map(({ id: step, name }) => {
+            {presentValueStepLabels.map(({ id: step, name }) => {
               const index = lessonSteps.indexOf(step);
               const isCurrent = progress.step === step || (progress.completed && step === "checkpoint");
               return (

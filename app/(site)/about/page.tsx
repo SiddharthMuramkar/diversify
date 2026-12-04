@@ -4,7 +4,7 @@ import { BRAND_NAME, NOT_ADVICE_NOTE } from "@/lib/brand";
 import { findTopic, listTopics } from "@/lib/catalogue";
 import { catalogueAvailability, lessonAvailability } from "@/lib/topic-menu";
 import { lessonPosition } from "@/lib/topic-pages";
-import { lessonGuideParts, lessonGuideStepNames } from "@/lib/lesson-guide";
+import { lessonGuideIntro, lessonGuideParts, lessonGuideReview } from "@/lib/lesson-guide";
 import { TOPICS_HREF, topicHref, lessonHref } from "@/lib/site-nav";
 
 export const metadata: Metadata = {
@@ -86,10 +86,7 @@ export default function AboutPage() {
         <h2 id="about-lesson">How a Lesson works</h2>
         <div className="about-body">
           <div className="prose about-prose">
-            <p>
-              A Lesson teaches one idea. It has two parts that sit side by side on a wide screen and stack on a
-              phone.
-            </p>
+            <p>{lessonGuideIntro}</p>
           </div>
           <ul className="about-cards">
             {lessonGuideParts.map((part) => (
@@ -100,11 +97,7 @@ export default function AboutPage() {
             ))}
           </ul>
           <div className="prose about-prose">
-            <p>
-              Each Lesson moves through the same steps, in order: {lessonGuideStepNames()}.
-              You are not told that a higher rate makes future money worth less today. You move the rate and
-              watch the number fall, then a fresh case checks that the idea has landed.
-            </p>
+            <p>{lessonGuideReview}</p>
           </div>
           {firstAvailable ? (
             <p>

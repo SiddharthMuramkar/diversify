@@ -3,15 +3,15 @@ import test from 'node:test';
 import { landingCalls, landingWidgetSlots } from '../lib/landing';
 import { BRAND_TAGLINE_SENTENCES } from '../lib/brand';
 
-test('the landing page starts a visitor at Topic 1 and offers the Available Lesson', () => {
+test('the landing page starts a visitor at Topic 1 and offers its first Lesson', () => {
   assert.deepEqual(landingCalls(), {
     firstTopic: { number: 1, title: 'Numbers and stats', href: '/topics/numbers-and-stats' },
     availableLesson: {
-      position: 'Topic 2 · Lesson 2',
-      title: 'What is future money worth today?',
-      href: '/topics/basics-of-finance/present-value',
+      position: 'Topic 1 · Lesson 1',
+      title: "What do a company's accounts tell you?",
+      href: '/topics/numbers-and-stats/company-accounts',
     },
-    total: '1 of 40 Lessons available across 5 Topics',
+    total: '2 of 40 Lessons available across 5 Topics',
   });
 });
 

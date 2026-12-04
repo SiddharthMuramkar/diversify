@@ -98,7 +98,7 @@ const content: readonly TopicContent[] = [
         id: 'company-accounts',
         slug: 'company-accounts',
         title: "What do a company's accounts tell you?",
-        status: 'In progress',
+        status: 'Available',
         minutes: 25,
         goals: [
           'Explain what a company’s accounts can tell you about its past',

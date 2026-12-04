@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { findKeyIdea, widgetInputsAt, type KeyIdea, type LessonDefinition } from "@/lib/lesson-engine";
 import type { LessonWorkspaceProps } from "@/lib/lesson-workspaces";
 import { reportProgressSaving } from "./_frame/progress-saving";
+import { useEngineTutor } from "./engine-tutor";
 import EngineWidgetView from "./engine-widgets";
 import SplitWorkspace from "./split-workspace";
 import { useEngineProgress } from "./use-engine-progress";
@@ -21,7 +22,7 @@ const statusText = {
 };
 
 export default function EngineWorkspace({
-  lesson, authenticated, heading, topicLink, nextLessonHref,
+  lesson, authenticated, authEnabled, signInPath, heading, topicLink, nextLessonHref,
 }: LessonWorkspaceProps & { lesson: LessonDefinition }) {
   const state = useEngineProgress(lesson, authenticated);
   const { progress, status, ready, grading } = state;
@@ -33,6 +34,23 @@ export default function EngineWorkspace({
   const previousIndex = useRef<number | null>(null);
   const canEdit = ready && !grading && status !== "conflict";
   const completionSaved = !idea && (status === "saved" || status === "local");
+  const tutor = useEngineTutor({
+    scope: `${lesson.id}:${lesson.version}:${currentIndex}`,
+    available: canEdit,
+    canAsk: authenticated || !authEnabled,
+    signInPath,
+    tutorScroll,
+    questionContext: () => {
+      const current = state.getSnapshot();
+      if (current.currentIdeaId !== progress.currentIdeaId) return null;
+      return {
+        lessonId: lesson.id,
+        version: lesson.version,
+        ideaId: visibleWidget.id,
+        widgetValues: widgetInputsAt(visibleWidget, current),
+      };
+    },
+  });
 
   useEffect(() => {
     reportProgressSaving(status === "saving" || grading);
@@ -51,7 +69,8 @@ export default function EngineWorkspace({
   return (
     <SplitWorkspace
       tutorScrollRef={tutorScroll}
-      composer={null}
+      onTutorScroll={tutor.onTutorScroll}
+      composer={tutor.composer}
       heading={(
         <>
           {heading}
@@ -69,23 +88,26 @@ export default function EngineWorkspace({
         </>
       )}
       tutor={(
-        <div className="lesson-content engine-tutor" aria-busy={status === "loading"}>
-          <h2 ref={tutorHeading} tabIndex={-1}>{idea?.title ?? lesson.review.title}</h2>
-          {(idea?.explanation ?? lesson.review.paragraphs).map((paragraph) =>
-            <p className="lesson-copy" key={paragraph}>{paragraph}</p>
-          )}
-          {idea?.cast && <CastIntroduction cast={idea.cast} />}
-          {idea && <Checkpoint key={idea.id} idea={idea} state={state} disabled={!canEdit} />}
-          {completionSaved && nextLessonHref && <Link className="button" href={nextLessonHref}>Next Lesson</Link>}
-          <p className="save-status" aria-live={status === "error" || status === "conflict" || status === "checkpoint-error" ? "polite" : "off"}>
-            {statusText[status]}
-          </p>
-          {(status === "conflict" || status === "error") && (
-            <button className="button" type="button" onClick={state.retry}>
-              {status === "conflict" ? "Load saved progress" : authenticated ? "Retry sync" : "Save again"}
-            </button>
-          )}
-        </div>
+        <>
+          <div className="lesson-content engine-tutor" aria-busy={status === "loading"}>
+            <h2 ref={tutorHeading} tabIndex={-1}>{idea?.title ?? lesson.review.title}</h2>
+            {(idea?.explanation ?? lesson.review.paragraphs).map((paragraph) =>
+              <p className="lesson-copy" key={paragraph}>{paragraph}</p>
+            )}
+            {idea?.cast && <CastIntroduction cast={idea.cast} />}
+            {idea && <Checkpoint key={idea.id} idea={idea} state={state} disabled={!canEdit} />}
+            {completionSaved && nextLessonHref && <Link className="button" href={nextLessonHref}>Next Lesson</Link>}
+            <p className="save-status" aria-live={status === "error" || status === "conflict" || status === "checkpoint-error" ? "polite" : "off"}>
+              {statusText[status]}
+            </p>
+            {(status === "conflict" || status === "error") && (
+              <button className="button" type="button" onClick={state.retry}>
+                {status === "conflict" ? "Load saved progress" : authenticated ? "Retry sync" : "Save again"}
+              </button>
+            )}
+          </div>
+          {tutor.conversation}
+        </>
       )}
     >
       <EngineWidgetView key={visibleWidget.id} topicLink={topicLink} widget={visibleWidget.widget}
