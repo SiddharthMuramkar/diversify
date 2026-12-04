@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-
-export const MAIN_ID = "main";
+import { MAIN_ID } from "./main-id";
 
 // "Skip to content", the first thing Tab reaches on every page.
 //

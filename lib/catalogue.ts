@@ -51,6 +51,12 @@ export function previousAndNext(lesson: LessonEntry): { previous: LessonEntry | 
   return { previous: path[position - 1], next: path[position + 1] };
 }
 
+/** The first Available Lesson after this one on the path. */
+export function nextAvailableLesson(lesson: LessonEntry): LessonEntry | undefined {
+  const position = positionOf(lesson);
+  return path.slice(position + 1).find(({ status }) => status === 'Available');
+}
+
 export function availableLessonCount(classEntry: ClassEntry): number {
   return classEntry.lessons.filter(({ status }) => status === 'Available').length;
 }

@@ -50,7 +50,7 @@ Where this file says "widget", "lesson" or "tutor" in lower case, or uses words 
 
 ### R1.1 Blue's jobs (amends the blue row of 2.1)
 
-> **Superseded** by `DESIGN.md` §2.1 and §2.2. The accent is maximum-contrast ink (`--accent`), not blue; the blues are for the learner's chat bubble and the second chart series only.
+> **Superseded** by `DESIGN.md` §2.1 and §2.2 for the site palette and `WIDGETS.md` §3 for Widget palettes.
 
 | Blue keeps ("You") | Blue gives up, and what replaces it |
 |---|---|
@@ -264,7 +264,7 @@ A tag is 22px high, padding 0 8px, radius 6px, 600 12px/1, `-tint` background an
 
 ### R5.6 Segmented control (new)
 
-> **Superseded** by `WIDGETS.md` §5.1. The theme control is a labelled button with two states (`DESIGN.md` §5.1, §9.3), not a segmented control in an account menu.
+> **Superseded** by `DESIGN.md` §5.1 and §9.3 for the theme button and `WIDGETS.md` §5.1 for Widget controls.
 
 Used for the theme switch in the account menu and for any two-to-four way toggle (for example the compounding split toggle may use it).
 
@@ -359,7 +359,7 @@ Every H1 header uses the page H1 size, left aligned on the grid (8 columns), wit
 
 ## R7. Theme switching (new)
 
-> **Superseded** in part by `DESIGN.md` §5.1 and §9.3. Dark is the default whatever the system setting; the choice is stored under `diversify-theme`, not `vi-theme`; the control is a labelled button ("Light theme" / "Dark theme") with two states, and there is no System option and no account menu. The rows "Attribute", "No flash" and "Motion" stand.
+> **Superseded** in part by `DESIGN.md` §5.1 and §9.3. Dark is the default, `diversify-theme` stores the choice, and an icon button with an accessible name switches themes. The rows "Attribute", "No flash" and "Motion" stand.
 
 | Item | Spec |
 |---|---|
@@ -420,7 +420,7 @@ Every mark clears 3:1 on the dark stage, so the two exceptions in 2.4 (green and
 
 ## R9. Accessibility additions (extends 9)
 
-> **Superseded** in part. Point 2: the theme toggle's label is always visible (`DESIGN.md` §5.1). Point 4: targets are at least 44px (§4.3). Point 3 is not built. `DESIGN.md` §11 and `WIDGETS.md` §10 are the current accessibility rules.
+> **Superseded** in part. The current theme button and target sizes are in `DESIGN.md` §5.1 and §4.3. Follow the accessibility rules in `DESIGN.md` §11 and `WIDGETS.md` §10.
 
 1. Both themes meet every rule in section 9. Contrast is checked per theme (R8).
 2. The theme button has a visible label on focus (tooltip) and its `aria-label` names the theme it switches to.

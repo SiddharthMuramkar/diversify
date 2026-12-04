@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  availableLessonCount, findClass, findLesson, listClasses, nearestAvailableLesson, previousAndNext,
+  availableLessonCount, findClass, findLesson, listClasses, nearestAvailableLesson, nextAvailableLesson, previousAndNext,
 } from '../lib/catalogue';
 
 const allLessons = () => listClasses().flatMap(({ lessons }) => lessons);
@@ -105,6 +105,15 @@ test('the first Lesson has no previous Lesson and the last Lesson has no next Le
   assert.ok(first && last);
   assert.deepEqual(previousAndNext(first), { previous: undefined, next: findLesson('numbers-and-stats', 'compound-growth') });
   assert.deepEqual(previousAndNext(last), { previous: findLesson('money-in-the-real-world', 'corporate-governance'), next: undefined });
+});
+
+test('the next Available Lesson skips previews and never points backwards', () => {
+  const path = allLessons();
+  let next: (typeof path)[number] | undefined;
+  for (const lesson of path.toReversed()) {
+    assert.equal(nextAvailableLesson(lesson), next, lesson.slug);
+    if (lesson.status === 'Available') next = lesson;
+  }
 });
 
 test('each Class counts how many of its Lessons are Available', () => {
