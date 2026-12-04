@@ -50,7 +50,7 @@ type TutorTurn = {
   fallback?: boolean;
 };
 
-const THEME_KEY = "value-it-theme";
+const THEME_KEY = "diversify-theme";
 const tutorError = z.object({ error: z.string().min(1).max(250) });
 
 function measureAfterPaint(name: string, start: number) {
@@ -121,7 +121,7 @@ export default function LessonWorkspace({
           updateTurn(id, (turn) => ({ ...turn, text: turn.text + part.text }));
           if (firstText && /\p{L}/u.test(part.text)) {
             firstText = false;
-            measureAfterPaint("value-it:tutor-first-text", start);
+            measureAfterPaint("diversify:tutor-first-text", start);
           }
           break;
         case "comparison":
@@ -131,7 +131,7 @@ export default function LessonWorkspace({
             setSelectedComparison(id);
             if (firstComparison) {
               firstComparison = false;
-              measureAfterPaint("value-it:tutor-comparison", start);
+              measureAfterPaint("diversify:tutor-comparison", start);
             }
           }
           break;
@@ -204,7 +204,7 @@ export default function LessonWorkspace({
     <>
       <header className="app-header">
         <div className="page-shell header-shell">
-          <a className="brand" href="/">Value It</a>
+          <a className="brand" href="/">Diversify</a>
           <div className="header-actions">
             <button className="button quiet" type="button" onClick={toggleTheme}>
               <span className="theme-to-light">Light theme</span>
@@ -311,7 +311,7 @@ export default function LessonWorkspace({
               if (rateBps === lesson.getProgress().rateBps) return;
               const start = performance.now();
               lesson.changeRate(rateBps);
-              if (rateBps === lesson.getProgress().rateBps) measureAfterPaint("value-it:rate-to-paint", start);
+              if (rateBps === lesson.getProgress().rateBps) measureAfterPaint("diversify:rate-to-paint", start);
             }}
             comparison={comparison}
             closeComparison={closeComparison}

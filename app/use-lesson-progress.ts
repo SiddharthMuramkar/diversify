@@ -15,7 +15,9 @@ import {
   type Progress,
 } from "../lib/lesson";
 
-const PROGRESS_KEY = `value-it-progress-v${LESSON_VERSION}`;
+const PROGRESS_KEY = `diversify-progress-v${LESSON_VERSION}`;
+// Where a guest's progress was kept before the product was renamed.
+const LEGACY_PROGRESS_KEY = `value-it-progress-v${LESSON_VERSION}`;
 const progressResponse = z.object({
   progress: z.object({
     step: z.enum(lessonSteps),
@@ -28,6 +30,18 @@ const progressResponse = z.object({
 });
 
 type SaveStatus = "loading" | "local" | "saved" | "saving" | "error" | "conflict";
+
+function readLocalProgress() {
+  const saved = localStorage.getItem(PROGRESS_KEY);
+  if (saved !== null) return saved;
+
+  const legacy = localStorage.getItem(LEGACY_PROGRESS_KEY);
+  if (legacy !== null) {
+    localStorage.setItem(PROGRESS_KEY, legacy);
+    localStorage.removeItem(LEGACY_PROGRESS_KEY);
+  }
+  return legacy;
+}
 
 async function writeProgress(path: string, method: "PUT" | "POST", body: object) {
   const response = await fetch(path, {
@@ -87,7 +101,7 @@ export function useLessonProgress(authenticated: boolean) {
       }
 
       try {
-        const raw = localStorage.getItem(PROGRESS_KEY);
+        const raw = readLocalProgress();
         const saved = raw && progressResponse.safeParse(JSON.parse(raw));
         if (saved && saved.success) apply(saved.data.progress);
       } catch {
