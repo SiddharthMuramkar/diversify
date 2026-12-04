@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createOpenAI } from '@ai-sdk/openai';
+import { simulateReadableStream } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
+import { streamTutorReply } from '../lib/server/tutor';
+
+const question = {
+  questionId: 'e8f9949d-e798-4f58-8e41-8f8ccc19694a',
+  step: 'experiment',
+  rateBps: 2000,
+  question: 'Where did the money go?',
+} as const;
+
+const usage = {
+  inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
+  outputTokens: { total: 5, text: 5, reasoning: 0 },
+};
+
+function expectedComparison() {
+  return {
+    type: 'comparison', questionId: question.questionId,
+    baselineRateBps: 1000, rateBps: 2000, highlight: 'futureCashFlow',
+  };
+}
+
+async function events(response: Response) {
+  return (await response.text()).trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+}
+
+test('preview provides the authored comparison, exact values, and source IDs without a model', async (context) => {
+  const metrics = context.mock.method(console, 'info', () => {});
+  const result = await events(streamTutorReply(question, new AbortController().signal, null));
+
+  assert.deepEqual(result[0], expectedComparison());
+  assert.match(result[1].text, /₹110.*₹100.*₹91\.67/);
+  assert.deepEqual(result[2].sourceIds, ['discounting', 'simple-cash-flows']);
+  assert.deepEqual(result[3], { type: 'done', questionId: question.questionId, fallback: true });
+  assert.equal(metrics.mock.callCount(), 0);
+});
+
+test('the validated comparison tool uses the question snapshot and runs at most two model steps', async (context) => {
+  const metrics = context.mock.method(console, 'info', (_line: string) => {});
+  const model = new MockLanguageModelV4({
+    doStream: [
+      { stream: simulateReadableStream({ chunks: [
+        { type: 'tool-call', toolName: 'compareScenarios', toolCallId: 'compare-1', input: '{}' },
+        { type: 'finish', finishReason: { unified: 'tool-calls', raw: undefined }, usage },
+      ] }) },
+      { stream: simulateReadableStream({ chunks: [
+        { type: 'text-start', id: 'answer' },
+        { type: 'text-delta', id: 'answer', delta: 'The payment stays fixed.' },
+        { type: 'text-end', id: 'answer' },
+        { type: 'finish', finishReason: { unified: 'stop', raw: undefined }, usage },
+      ] }) },
+    ],
+  });
+  const input = { ...question, rateBps: 2000, question: 'Show me the two values next to each other.' };
+  const response = streamTutorReply(input, new AbortController().signal, model);
+  input.rateBps = 2500;
+  const result = await events(response);
+
+  assert.deepEqual(result[0], expectedComparison());
+  assert.equal(result[1].text, 'The payment stays fixed.');
+  assert.equal(result.at(-1).fallback, false);
+  assert.equal(model.doStreamCalls.length, 2);
+  assert.equal(model.doStreamCalls[0].reasoning, 'xhigh');
+  assert.equal(model.doStreamCalls[1].tools?.length ?? 0, 0);
+  assert.equal(metrics.mock.callCount(), 1);
+  const metricLine = metrics.mock.calls[0].arguments[0];
+  const metric = JSON.parse(metricLine);
+  assert.equal(metric.event, 'value_it_tutor');
+  assert.equal(metric.outcome, 'complete');
+  assert.ok(Number.isInteger(metric.firstTextMs) && metric.firstTextMs <= metric.finishedMs);
+  assert.equal(metric.inputTokens, 20);
+  assert.equal(metric.outputTokens, 10);
+  assert.equal(metric.reasoningTokens, 0);
+  assert.ok(!metricLine.includes(question.questionId) && !metricLine.includes(input.question));
+});
+
+test('the direct OpenAI provider uses Responses with xhigh and storage disabled', async () => {
+  const requests: { url: string; body: string }[] = [];
+  const model = createOpenAI({
+    apiKey: 'test-key',
+    async fetch(input, init) {
+      assert.equal(typeof init?.body, 'string');
+      requests.push({ url: String(input), body: String(init?.body) });
+      return Response.json({ error: { message: 'Unavailable' } }, { status: 503 });
+    },
+  }).responses('gpt-6.2-sol');
+
+  const result = await events(streamTutorReply(question, new AbortController().signal, model));
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].url, 'https://api.openai.com/v1/responses');
+  const body = JSON.parse(requests[0].body);
+  assert.equal(body.model, 'gpt-6.2-sol');
+  assert.equal(body.reasoning.effort, 'xhigh');
+  assert.equal(body.store, false);
+  assert.ok(body.include.includes('reasoning.encrypted_content'));
+  assert.equal(result.at(-1).fallback, true);
+});
+
+test('a provider error after a partial reply sends the authored explanation without provider details', async () => {
+  const model = new MockLanguageModelV4({
+    doStream: { stream: simulateReadableStream({ chunks: [
+      { type: 'text-start', id: 'answer' },
+      { type: 'text-delta', id: 'answer', delta: 'Consider the date' },
+      { type: 'error', error: new Error('Provider request details') },
+    ] }) },
+  });
+  const result = await events(streamTutorReply(question, new AbortController().signal, model));
+
+  assert.deepEqual(result[0], expectedComparison());
+  assert.equal(result[1].text, 'Consider the date');
+  assert.match(result[2].text, /From the lesson:.*₹91\.67/);
+  assert.equal(result.at(-1).fallback, true);
+  assert.doesNotMatch(JSON.stringify(result), /Provider request details/);
+});
+
+test('closing the browser stream aborts a stalled provider', async () => {
+  const modelStarted = Promise.withResolvers<AbortSignal | undefined>();
+  const model = new MockLanguageModelV4({
+    async doStream(options) {
+      modelStarted.resolve(options.abortSignal);
+      return { stream: new ReadableStream() };
+    },
+  });
+  const response = streamTutorReply(question, new AbortController().signal, model);
+  const providerSignal = await modelStarted.promise;
+  assert.ok(providerSignal);
+  await response.body?.cancel();
+
+  assert.equal(providerSignal.aborted, true);
+});
+
+test('the provider deadline still delivers the authored reply when upstream stalls', { timeout: 2000 }, async (context) => {
+  const deadline = new AbortController();
+  context.mock.method(AbortSignal, 'timeout', (milliseconds: number) => {
+    assert.equal(milliseconds, 10_000);
+    return deadline.signal;
+  });
+  const started = Promise.withResolvers<void>();
+  const model = new MockLanguageModelV4({
+    async doStream() {
+      started.resolve();
+      return { stream: new ReadableStream() };
+    },
+  });
+  const response = streamTutorReply(question, new AbortController().signal, model);
+  await started.promise;
+  deadline.abort();
+
+  const result = await events(response);
+  assert.match(result[1].text, /₹110.*₹100.*₹91\.67/);
+  assert.equal(result.at(-1).fallback, true);
+});
