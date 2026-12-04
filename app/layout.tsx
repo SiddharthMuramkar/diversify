@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/newsreader/standard.css';
 import './globals.css';
-import SiteFooter from './_frame/site-footer';
 import SiteHeader from './_frame/site-header';
-import SkipLink, { MAIN_ID } from './_frame/skip-link';
+import SkipLink from './_frame/skip-link';
 import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
 import { THEME_RESTORE_SCRIPT } from '@/lib/theme';
 
@@ -31,9 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SkipLink />
         <SiteHeader />
-        {/* tabIndex: the skip link moves keyboard focus here. */}
-        <main id={MAIN_ID} tabIndex={-1}>{children}</main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

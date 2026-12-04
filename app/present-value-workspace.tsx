@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
@@ -24,7 +25,7 @@ import type { LessonWorkspaceProps } from "../lib/lesson-workspaces";
 import { reportProgressSaving } from "./_frame/progress-saving";
 import SplitWorkspace from "./split-workspace";
 import { useLessonProgress } from "./use-lesson-progress";
-import LessonWidgets, { comparisonSchema, type Comparison } from "./widgets";
+import LessonWidgets, { COMPARISON_WIDGET_ID, comparisonSchema, type Comparison } from "./widgets";
 
 const tutorEvent = z.discriminatedUnion("type", [
   z.object({ questionId: z.string(), type: z.literal("text"), text: z.string() }),
@@ -53,7 +54,7 @@ function measureAfterPaint(name: string, start: number) {
 // The present-value Lesson: its Tutor pane, its Widgets and its saved
 // progress. It is wired to this one Lesson. The Lesson page picks it by
 // Lesson id.
-export default function PresentValueWorkspace({ authenticated, authEnabled, signInPath, heading, classLink }: LessonWorkspaceProps) {
+export default function PresentValueWorkspace({ authenticated, authEnabled, signInPath, heading, classLink, nextLessonHref }: LessonWorkspaceProps) {
   const lesson = useLessonProgress(authenticated);
   const { progress, status } = lesson;
   const [selectedComparison, setSelectedComparison] = useState<string | null>(null);
@@ -61,6 +62,8 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
   const [question, setQuestion] = useState("");
   const [streaming, setStreaming] = useState(false);
   const questionInFlight = useRef(false);
+  const tutorScroll = useRef<HTMLDivElement>(null);
+  const followReply = useRef(false);
   const canAsk = authenticated || !authEnabled;
   const comparison = turns.find((turn) => turn.id === selectedComparison)?.comparison;
 
@@ -69,6 +72,11 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
     reportProgressSaving(status === "saving");
     return () => reportProgressSaving(false);
   }, [status]);
+
+  useEffect(() => {
+    const pane = tutorScroll.current;
+    if (pane && followReply.current) pane.scrollTop = pane.scrollHeight;
+  }, [turns]);
 
   function updateTurn(id: string, update: (turn: TutorTurn) => TutorTurn) {
     setTurns((previous) => previous.map((turn) => turn.id === id ? update(turn) : turn));
@@ -83,6 +91,7 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
     const id = crypto.randomUUID();
     const { step, rateBps } = lesson.getProgress();
     questionInFlight.current = true;
+    followReply.current = true;
     setQuestion("");
     setStreaming(true);
     setTurns((previous) => [...previous, { id, question: text, text: "" }]);
@@ -173,6 +182,8 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
 
   function advance(next: LessonStep) {
     setSelectedComparison(null);
+    followReply.current = false;
+    if (tutorScroll.current) tutorScroll.current.scrollTop = 0;
     lesson.advance(next);
   }
 
@@ -184,28 +195,36 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
   return (
     <SplitWorkspace
       wideToken={selectedComparison}
+      wideWidgetId={COMPARISON_WIDGET_ID}
+      tutorScrollRef={tutorScroll}
+      onTutorScroll={({ currentTarget: pane }) => {
+        followReply.current = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 48;
+      }}
+      heading={(
+        <>
+          {heading}
+          <ol className="phase-list" aria-label="Lesson steps">
+            {lessonGuideSteps.map(({ id: step, name }) => {
+              const index = lessonSteps.indexOf(step);
+              const isCurrent = progress.step === step || (progress.completed && step === "checkpoint");
+              return (
+                <li key={step}>
+                  <span className="phase-item" data-complete={index < lessonSteps.indexOf(progress.step)} data-current={isCurrent} aria-current={isCurrent ? "step" : undefined}>
+                    {name}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
       tutor={(
-        <section className="lesson-pane" id="tutor-pane" aria-labelledby="lesson-title">
-          <header className="lesson-panel-header">
-            {heading}
-            <ol className="phase-list" aria-label="Lesson steps">
-              {/* Named in the words the landing page and the About page use. */}
-              {lessonGuideSteps.map(({ id: step, name }) => {
-                const index = lessonSteps.indexOf(step);
-                const isCurrent = progress.step === step || (progress.completed && step === "checkpoint");
-                return (
-                  <li key={step}>
-                    <span className="phase-item" data-complete={index < lessonSteps.indexOf(progress.step)} data-current={isCurrent} aria-current={isCurrent ? "step" : undefined}>
-                      {name}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </header>
-
+        <>
           <div className="lesson-content" aria-busy={status === "loading"}>
             <AuthoredStep key={progress.step} lesson={lesson} advance={advance} />
+            {progress.completed && nextLessonHref && (status === "saved" || status === "local") && (
+              <Link className="button" href={nextLessonHref}>Next Lesson</Link>
+            )}
             <p className="save-status" aria-live={status === "error" || status === "conflict" ? "polite" : "off"}>
               {status === "loading" && "Loading your progress…"}
               {status === "local" && "Progress stays on this device"}
@@ -239,26 +258,28 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
                       {selectedComparison === turn.id ? "Hide comparison" : "Show comparison"}
                     </button>
                   )}
+                  {selectedComparison === turn.id && (
+                    <a className="comparison-jump" href={`#${COMPARISON_WIDGET_ID}`}>Jump to comparison</a>
+                  )}
                 </div>
               </div>
             ))}
           </div>
-
-          {canAsk ? (
-            <form className="composer" onSubmit={ask}>
-              <label className="field-label" htmlFor="question">Ask about this Lesson</label>
-              <div className="form-row">
-                <input id="question" className="text-input" name="question" value={question} maxLength={600} onChange={(event) => setQuestion(event.currentTarget.value)} placeholder="Where did the money go?" />
-                <button className="button primary" type="submit" disabled={!question.trim() || streaming || status === "loading"}>Send</button>
-              </div>
-              <p className="visually-hidden" role="status">{streaming ? "Tutor replying" : turns.at(-1)?.finished ? "Tutor reply ready" : ""}</p>
-            </form>
-          ) : (
-            <div className="composer">
-              <a className="button" href={signInPath}>Sign in to ask the Tutor</a>
-            </div>
-          )}
-        </section>
+        </>
+      )}
+      composer={canAsk ? (
+        <form className="composer" onSubmit={ask}>
+          <label className="field-label" htmlFor="question">Ask about this Lesson</label>
+          <div className="form-row">
+            <input id="question" className="text-input" name="question" value={question} maxLength={600} onChange={(event) => setQuestion(event.currentTarget.value)} placeholder="Where did the money go?" />
+            <button className="button primary" type="submit" disabled={!question.trim() || streaming || status === "loading"}>Send</button>
+          </div>
+          <p className="visually-hidden" role="status">{streaming ? "Tutor replying" : turns.at(-1)?.finished ? "Tutor reply ready" : ""}</p>
+        </form>
+      ) : (
+        <div className="composer">
+          <a className="button" href={signInPath}>Sign in to ask the Tutor</a>
+        </div>
       )}
     >
       <LessonWidgets

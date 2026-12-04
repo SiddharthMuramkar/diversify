@@ -21,12 +21,12 @@ This file is the source of truth for how Diversify looks and behaves visually. `
 
 ### 2.1 Tokens
 
-All colors are CSS custom properties. Components use tokens only, never raw hex.
+Site colors are CSS custom properties. The site frame and Lesson panes use the site tokens below. A Widget can use its own palette for controls, results, and data visuals. See [Widget palette](WIDGETS.md#palette).
 
 | Token | Dark (default) | Light | Used for |
 |---|---|---|---|
 | `--bg` | `#000212` | `#FFFFFF` | Page background |
-| `--surface` | `#070D24` | `#F5F7FC` | Tutor pane, cards, Widgets. Inputs and a Widget's inner panels sit on these, so they use `--bg` |
+| `--surface` | `#070D24` | `#F5F7FC` | Lesson panes, cards, default Widget shell |
 | `--raised` | `#22396F` | `#E6EBF5` | Hover and selected fills |
 | `--line` | `#1B2B55` | `#DCE2F0` | All 1px borders, dividers, chart baseline |
 | `--text` | `#FFFFFF` | `#000212` | Primary text |
@@ -43,7 +43,7 @@ Light mode is a mirror of dark: background and text swap, the accent stays "maxi
 
 ### 2.2 The 60-30-10 rule
 
-Measured by screen **area**, not text.
+Measured by screen **area**. Widget palettes follow [their own rules](WIDGETS.md#palette).
 
 | Share | Dark | Light |
 |---|---|---|
@@ -53,7 +53,7 @@ Measured by screen **area**, not text.
 
 Rules:
 - Accent area is reserved for: the one primary button per view, the key number, the main chart series, the learner's chat bubbles, focus rings. If more than ~10% of a screen is accent, something is wrong.
-- Gain and loss colors sit outside the ratio. Use them only on numbers and always with a sign or arrow (`▲` / `▼`, `+` / `−`) so color is never the only signal.
+- When the site uses gain and loss colors on numbers, include a sign or arrow (`▲` / `▼`, `+` / `−`).
 - Never use the blues as page or card backgrounds. The brand mark and icons use the same fixed blue tile (§5.11).
 
 ### 2.3 Contrast (checked, WCAG 2.x)
@@ -92,7 +92,7 @@ Every number uses `font-variant-numeric: tabular-nums` so columns and changing v
 | Token | Family | Size / line-height | Weight | Use |
 |---|---|---|---|---|
 | `display` | Newsreader | 40 / 46px, tracking −0.01em | 500 | Page title, and a section heading on the landing page |
-| `h2` | Newsreader | 26 / 32px | 500 | Section heading, the Lesson title in the Tutor pane, "Workspace" |
+| `h2` | Newsreader | 26 / 32px | 500 | Section heading, the Lesson title in the Tutor pane |
 | `h3` | Newsreader | 22 / 29px | 500 | Card headings |
 | `prose` | Newsreader | 18 / 30px (1.65) | 400 | Everything the Tutor says, and long-form text on pages |
 | `wordmark` | Newsreader | 26px | 600 | "Diversify" in the top bar, the footer and the landing hero |
@@ -117,7 +117,7 @@ Type sizes are `clamp()` tokens in `app/globals.css`. Use the token, never a raw
 | Token | 375px | 1440px | 2560px | Use it for |
 |---|---|---|---|---|
 | `--text-display` | 32 | 40 | 48 | Page title (`h1`), a section heading on the landing page |
-| `--text-h2` | 24 | 26 | 28 | Section heading (`h2`), the Lesson title in the Tutor pane, "Workspace" |
+| `--text-h2` | 24 | 26 | 28 | Section heading (`h2`), the Lesson title in the Tutor pane |
 | `--text-h3` | 20 | 22 | 24 | Card heading (`h3`) |
 | `--text-wordmark` | 24 | 26 | 28 | "Diversify" in the top bar and footer |
 | `--text-prose` | 18 | 18 | 20 | Serif running text: Tutor prose, long-form pages |
@@ -142,7 +142,7 @@ Rules:
 
 ### 4.1 Page
 
-Every page sits inside the site frame, which the root layout (`app/layout.tsx`) draws: a skip link, the top bar (§5.1), one `<main id="main">` and the footer (§5.12). A page returns only its own content. It never adds a second `<main>`, header or footer.
+Every page sits inside the site frame with a skip link, the top bar (§5.1), and one `<main id="main">`. Landing, About, Classes and Lesson previews also have the footer (§5.12). An Available Lesson opens a focused workspace (§5.16).
 
 A page picks one of two containers:
 
@@ -152,27 +152,26 @@ A page picks one of two containers:
 | Full width | `page-shell full-width` | The whole window, with the same side gutters. Only the page of an Available Lesson uses it (§5.16), and that page stops at `--workspace-max` |
 
 - Side gutters are `--gutter`: 16px on a phone, 24px at 1440px, 32px at 2560px.
-- The top bar and the footer line up with the page's container. On a full-width page they span the window too.
+- The top bar lines up with the page's container. The footer lines up with the reading-width container.
 - Add `page-content` to the page's container for the usual space above and below the content (`--space-48` above, `--space-24` below). The Lesson workspace sets its own.
 - Running text stays within `--measure` (`62ch`), however wide the container is.
 - Nothing scrolls sideways at 375px, and everything reflows at 200% zoom.
-- The page of an Available Lesson: a two-pane grid with a 44px divider column, across the full width (§4.2, §5.16). Stack the panes when their minimums cannot fit.
+- The page of an Available Lesson uses a two-pane grid with a narrow divider (§4.2, §5.16). Stack the panes when their minimums cannot fit.
 
 ### 4.2 Two panes
 
 | Pane | Minimum width | Default share |
 |---|---|---|
-| Tutor (left) | 320px | 40% before clamping to available width |
-| Widget pane (right, headed "Workspace") | 440px | Remaining width |
+| Tutor (left) | 320px | Half the space after the divider, subject to pane minimums |
+| Widget pane (right, headed "Workspace") | 440px | Half the space after the divider, subject to pane minimums |
 
-The panes fit side by side on a 1024px landscape iPad. When they cannot fit, stack the Tutor above the Widget pane and hide the divider and its buttons. Let the page scroll naturally. The rule is a container query on the room the two panes really have: side by side from 804px (320 + 44 + 440), stacked below it. It never mentions the window's width, so it holds whatever the page's gutters are.
+On a wide, tall screen, fill the viewport space below the top bar and breadcrumbs with one frame. Align the panes at the top and bottom, separate them with a thin rule, and scroll their contents independently. Keep the Tutor composer in view while its content scrolls. A short window uses document scrolling so controls leave room for the learning content. When the panes cannot fit side by side, stack the Tutor above Workspace, hide the divider and Reset split, and provide a jump link to Workspace.
 
-The 44px divider supports mouse, touch and keyboard resizing, with buttons to widen either pane or reset the split (§5.16). Save the manual split on the device, as a share of the width. A comparison can request 600px of Widget pane while it is open. Clamp to the pane minimums, let the learner take over by resizing, and restore the saved split after the comparison closes.
+The divider supports pointer and keyboard resizing (§5.16). Save the learner's preferred split on the device. When a Widget needs more room, the shared frame may widen Workspace temporarily within the pane minimums. Manual resizing takes precedence and updates the saved preference. Closing the wide Widget restores the preferred split. Reset split restores and saves an even split where the minimums allow.
 
-**Wide screens.** The Lesson's page uses the whole window up to `--workspace-max` (`120rem`, 1920px). Wider than that it is centred, and the top bar and the footer keep in line with it. More width would add only empty space: a Widget stops at 760px and the Tutor's text at `--measure`.
+**Wide screens.** The Lesson's page uses the whole window up to `--workspace-max` (`120rem`, 1920px). The page and top bar share the same alignment.
 - The Tutor's text keeps to `--measure` however wide the learner draws its pane.
 - A Widget keeps its 760px maximum. When the Widget pane is 1056px or wider and a second Widget is open (the comparison), the two sit side by side, each taking half. Below that they stack.
-- At the default split, a 1920px window gives the Tutor about 750px and the Widgets about 1075px.
 
 **Widgets adapt to their own width.** Each Widget's shell is a size container (`WIDGETS.md` §3), so a Widget lays itself out from the width it has. It never reads the window's width or the pane's.
 
@@ -215,22 +214,22 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
   - It opens on click, Enter or Space, and also while a mouse pointer rests on it. Moving focus onto the button does not open it.
   - It closes on Escape (focus returns to the button), on a click outside, when focus leaves it, and after a link in it is followed.
   - It is a plain list of links behind a button with `aria-expanded`. Tab moves through it. No menu roles, no arrow keys.
-- Right: theme toggle (quiet button, label "Light theme" / "Dark theme"), then the account actions: "Sign in" (quiet) and "Sign up" (secondary) for a visitor, or the learner's name (`caption`, `--muted`, cut with an ellipsis) and "Sign out". When sign-in is not set up, there are no account actions.
+- Right, an icon-only theme button shows a sun in dark mode or a moon in light mode. Its accessible name describes the action. A visitor sees "Sign in" and "Sign up". A signed-in learner sees "Sign out". Display account actions only when sign-in is configured.
 - **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the lockup and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Classes with the five Classes, About), the theme toggle and the account actions, and a "Close" button at the top.
   - The dialog is a native modal `<dialog>`: focus stays inside it, Escape closes it and focus returns to "Menu". The page behind cannot be reached or scrolled.
   - It also closes after a link is followed, and if the window grows wide enough for the full bar.
   - The breakpoint is in `em`, so a reader with large text gets the menu sooner instead of a crowded bar.
 
 ### 5.2 Tutor pane
-- Container: `--surface`, 1px `--line`, radius 12px, flex column, at least 550px tall when the panes sit side by side.
-- Header (padding 18px above, 16px below, 16 to 24px at the sides, bottom border): the position line "Class N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title. The title is the page's `h1`, set at the `h2` size. Both come from the Class catalogue. Under them, the Lesson's four steps (Goal, Example, Experiment, Checkpoint) as a row of `caption` labels, each under a 2px rule: `--accent` and weight 600 for the current step, `--chart-2` for a finished one, `--line` for one to come. The names are the ones the landing page and the About page use (`lib/lesson-guide.ts`).
+- The Tutor pane shares the Lesson frame with Workspace. Its header and composer frame a scrollable body when the panes sit side by side.
+- The header shows the position line "Class N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title as the page's `h1`. The four steps (Goal, Example, Experiment, Checkpoint) sit below in one row or two at narrow widths. A 2px rule marks each step: `--accent` and weight 600 for the current step, `--chart-2` for a finished one, `--line` for one to come. The labels come from `lib/lesson-guide.ts`.
 - Authored step: a heading in `h3`, the Tutor's text in `prose`, one secondary button that moves to the next step, and a `caption` line saying where progress is kept.
 - Tutor message: name tag "Tutor" (`caption`, `--muted`, Geist) above serif `prose`. The tag reads "From the Lesson" over an answer that came from the authored fallback. Paragraphs inside one message separated by 10px. No bubble around Tutor text.
 - Learner message: right-aligned bubble, `max-width: 90%`, `--user` background, `--user-text` text, `chat` type, padding 9px 12px, radius `12px 12px 4px 12px`.
-- Composer (pinned to bottom of the pane via `margin-top: auto`, top border, padding 16px above and 20px below): visible `<label>` "Ask about this Lesson" (`caption`, `--muted`), text input (44px, `--bg` fill, 1px `--line`, radius 8), primary "Send" button. Where sign-in is set up and the visitor is signed out, one secondary button, "Sign in to ask the Tutor", takes the composer's place.
+- The composer has a top border, a visible "Ask about this Lesson" label, a text input and a primary "Send" button. It stays at the bottom of the Tutor pane on desktop and follows the Tutor content when stacked. A signed-out visitor sees "Sign in to ask the Tutor" when sign-in is configured.
 
 ### 5.3 Widget pane header
-- "Workspace" in `h2`, the same size as the Lesson title across the split, so the Lesson title stays the page's main heading. The split buttons (§5.16) sit on the same line, at the pane's right edge.
+- "Workspace" is an `h2` in small, semibold UI type, with the compact Reset split button on the right in the side-by-side layout. The Lesson title is the page's main heading.
 
 ### 5.4 Card
 - `--surface`, 1px `--line`, radius 12px, padding 24px, internal gap 16–18px.
@@ -239,12 +238,12 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 ### 5.5 Key number block
 - Label above (`small`, `--muted`), e.g. "Value of the business today".
 - Number in `key-number`, `--text`. Currency through `Intl.NumberFormat('en-IN')`: `₹91.67`, `₹1,00,000`.
-- Change line below (`caption`): a signed amount and what it is measured from, `−₹8.33 from the 10% starting rate`, in `--loss` or `--gain`; with no change, the same sentence in `--muted`. The sign carries the meaning, the colour repeats it.
+- Change line below in `caption` shows a signed amount and its reference point, for example `−₹8.33 from the 10% starting rate`. Use the Widget's gain or loss color for direction and a neutral color for zero change.
 
 ### 5.6 Split bar
 A chart of what a total is made of (`WIDGETS.md` §5.10). No Widget on the site draws one yet; these are the rules for the first that does.
 - 14px tall, segments separated by a 3px gap, each segment radius 4px.
-- Segment 1 `--chart-2`, segment 2 `--accent`.
+- Choose fills from the Widget's palette to distinguish the segments.
 - Legend rows below: 10px swatch, label, value (tabular, right-aligned), percent (`--muted`, 40px column).
 - Container gets `role="img"` and an `aria-label` summarising the split.
 
@@ -260,7 +259,7 @@ A chart of what a total is made of (`WIDGETS.md` §5.10). No Widget on the site 
 | Secondary | transparent | `--text` | 1px `--line` | 500 |
 | Quiet | transparent | `--text` | none | 500 |
 
-All: min-height 44px, radius 8px, padding 8px above and below and 16px at the sides (12px for quiet, 18px for the landing page's calls to action), Geist 14–15px. Hover: secondary and quiet get `--raised` fill; primary lowers opacity to 0.9. One primary button per view. Quiet is for an action that sits beside others and must not compete: the theme toggle and "Sign in" in the bar, a Widget's reset. There is no icon-only button on the site; one would need an `aria-label` and the same 44px.
+All: min-height 44px, radius 8px, padding 8px above and below and 16px at the sides (12px for quiet, 18px for the landing page's calls to action), Geist 14–15px. Hover: secondary and quiet get `--raised` fill; primary lowers opacity to 0.9. One primary button per view. Quiet works for secondary actions such as the theme toggle, "Sign in", and a Widget's reset. The icon-only theme control has a 44px target and an accessible action name.
 
 ### 5.9 Charts
 - Main series `--accent`, second series `--chart-2`. Baseline and gridlines `--line`. Axis and labels `caption`, `--muted`; values tabular.
@@ -279,10 +278,10 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and `assets/fonts` holds static Newsreader cuts for the share image. Update them when a token or the serif changes.
 
 ### 5.12 Footer
-- On every page, under `<main>`: 1px `--line` top border, `--bg` fill, text in `small`, `--muted`.
+- The footer sits below the content on browsing pages and Lesson previews, with a 1px `--line` top border, `--bg` fill, and `small` text in `--muted`.
 - Left: the same home-link lockup as the top bar (§5.1) above the tagline (Newsreader `prose`, `--muted`).
 - Right: two link lists with a `small`/600 `--text` heading each. "Classes" lists the five Classes and "All Classes". "Diversify" lists Home and About. Links are `--muted`, and `--text` with an underline on hover.
-- Bottom row, above a 1px `--line` rule: the note "Diversify is educational, not investment advice. It explains how money works. It does not tell you what to buy or sell." and a second theme toggle (secondary button). The sentence lives in `lib/brand.ts` so every page that repeats it says the same thing.
+- The bottom row pairs the note from `lib/brand.ts` with the same sun or moon theme button as the top bar.
 - Below `48em` the three parts stack.
 
 ### 5.13 Not-found page
@@ -311,7 +310,7 @@ All three are reading-width pages (`page-shell page-content`) and read every Cla
 - **Breadcrumbs:** Classes › Class › Lesson, above the title of a Class page and a Lesson page. A `nav` labelled "Breadcrumbs" holding an ordered list of links in `small`, `--muted`, each 44px tall, underlined on hover. The last link is the page itself: `--text`, weight 600, `aria-current="page"`. The "›" between steps is drawn in CSS and is not read out. A long trail wraps; nothing is cut short.
 - **Lesson status tag:** the exact word "Available" or "In progress" and no other. `caption`, 1px border, 4px corners, 2px by 8px padding. Not a pill, and never green or red: `--gain` and `--loss` are for signed numbers. "In progress" is `--muted` at 400 with a `--line` border. "Available" is `--text` at 600 with a `--muted` border. The word carries the meaning, not the colour.
 - **Position line:** "Class N · Lesson M" (`small`, `--muted`, tabular) with the Lesson status tag beside it, directly above a Lesson's title.
-- **Previous and next:** at the foot of every Lesson page, two bordered links (1px `--line`, 12px corners, `--raised` on hover). Each has a `caption` line, "Previous · Class 1 · Lesson 6" or "Next · Class 2 · Lesson 2", over the Lesson title in Newsreader `h3`. They follow the whole path, so they cross from one Class into the next. The first Lesson has no previous link and the last has no next link: the link is left out, not disabled. From `40em` they sit side by side with next on the right, right-aligned. Below that they stack.
+- **Previous and next** appear below In progress Lesson previews. Each bordered link shows the position above the Lesson title. They follow the catalogue order across Classes. At the ends of the path, show only the link that exists. From `40em` they sit side by side with next on the right. Below that they stack.
 - **Class list:** an ordered list of the five Classes, one §5.4 card each: "Class N" (`caption`, `--muted`), the title (Newsreader `h2`, or `h3` under a section heading), the description (`body`, `--muted`, within `--measure`) and "N of M Lessons available" (`small`, tabular). The title is the link and its hit area covers the card. On hover the border turns `--muted` and the title is underlined; the focus ring goes round the whole card. From `60em` the count moves to the card's top right. The landing page uses the same list.
 
 **Page intro.** The three pages open the same way: the title (`display`) over `prose` in `--muted`, as the About header and the landing hero set theirs.
@@ -326,24 +325,21 @@ All three are reading-width pages (`page-shell page-content`) and read every Cla
 - "You’ll be able to" (`h2`) over the Lesson's three goals as a bulleted list.
 - "Key ideas" (`h2`) over the key ideas in `prose`, with a 1px `--line` rule between them.
 - **In progress Lesson:** the sentence says the Lesson is still being built. Under the key ideas a `--surface` card, "A Lesson you can take now", names the nearest Available Lesson (position and Class in `caption`, title in Newsreader `h3`) with the page's one primary button, "Go to Class 2 · Lesson 1". So an In progress Lesson is never a dead end.
-- **Available Lesson:** a different page, the Lesson workspace (§5.16), with the same breadcrumbs, position line and previous and next. It has no intro sentence, goals or key ideas: the Tutor pane teaches them.
-- Previous and next close the page.
+- **Available Lesson:** opens the Lesson workspace (§5.16), with breadcrumbs and the position line. The Tutor introduces and teaches the Lesson.
 
 ### 5.16 Lesson workspace page and pane divider
-The page of an Available Lesson (`/classes/<class>/<lesson>`). It is the one full-width page (`page-shell full-width`, up to `--workspace-max`, §4.2). Top to bottom: breadcrumbs (§5.15), the two panes (§4.2), previous and next (§5.15). There is 8px above the breadcrumbs, so the panes start as high as they can. The position line and the Lesson title are in the Tutor pane's header (§5.2).
+The page of an Available Lesson (`/classes/<class>/<lesson>`) contains the top bar, breadcrumbs back to the Class, and one shared Lesson frame. The frame spans the available width up to `--workspace-max` (§4.2). The position line and Lesson title sit in the Tutor pane's header. The completion step may offer a compact "Next Lesson" link to the next Available Lesson in catalogue order. Leave the footer and Previous/Next cards to browsing pages.
 
-The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). A workspace belongs to one Lesson: the only one today is `app/present-value-workspace.tsx`, for Class 2 · Lesson 1. Making a Lesson Available means building its workspace, registering its id there and flipping its Lesson status in the catalogue. A test fails if an Available Lesson has no workspace.
+The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). Every Available Lesson uses `SplitWorkspace` (`app/split-workspace.tsx`) for the frame, divider, reset, and narrow-screen layout. Author the Lesson's Tutor steps, Widgets and progress inside that frame. The Present Value workspace is the example.
 
 **Pane divider.** The bar between the Tutor pane and the Widget pane. (§5.6 is a different thing: a chart of two segments.)
-- A 44px column, the full height of the panes. The whole column is the hit area, with a `col-resize` cursor.
-- Down its middle, a 1px `--line` hairline.
-- On the hairline, a grip: 12px by 48px, `--surface`, 1px `--line`, 4px corners, with two short `--muted` lines inside. It is pinned under the top bar, so it stays in view while tall panes scroll past.
-- Hover: the hairline and the grip's border turn `--muted`, and the grip fills with `--raised`.
-- Keyboard focus and dragging: the hairline, the grip's border and its lines turn `--accent`. Focus also draws the usual 2px ring inside the column.
+- An 8px column, the full height of the panes, with a 44px hit area centered on the seam and a `col-resize` cursor.
+- A 1px hairline runs down its middle.
+- A small grip marks where to drag. Hover, keyboard focus, and dragging emphasize the divider. Keyboard focus has a visible ring.
 - It is a focusable `separator` named "Tutor pane width". Left and Right move it 36px, Home and End go to the two limits. A vertical swipe that starts on it still scrolls the page.
 - No transition on any of it. Theme and reduced motion need no special case.
 
-**Split buttons.** "Widen workspace", "Widen Tutor" and "Reset split", for anyone who cannot or would rather not drag. One group labelled "Pane layout": a 1px `--line` border with 8px corners round three buttons, divided by 1px `--line`. Each is 44px tall, `caption`, weight 500, `--muted`; `--text` on `--raised` on hover. A button is disabled when its pane has reached its limit. The group is hidden with the divider when the panes stack.
+**Reset split** is the only visible split button. Its target is at least 44px tall. The divider and reset disappear together when the panes stack.
 
 ### 5.17 Landing page
 At `/`, title "Diversify" alone (the page shares the root segment with the layout, so it takes the layout's default title). A reading-width `page-shell` with the class `landing`; it sets its own space above and below, so no `page-content`. Which Class comes first, which Lesson can be taken now, the five Classes, their counts and each Widget's Class are read from the Class catalogue through `lib/landing.ts`. No link on the page is a hard-coded slug.
@@ -459,7 +455,7 @@ The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` 
 ### 9.3 Theme switching
 - Theme lives on `<html data-theme="dark|light">`. Default `dark`.
 - The choice is kept in `localStorage` under `diversify-theme`. A small inline script in `<head>` applies it before first paint, so there is no flash. No theme library is used.
-- The toggle's label names the theme it switches *to*.
+- The icon and accessible name indicate the theme the button switches to.
 - The storage key and the inline script that restores the theme are both in `lib/theme.ts`. The toggle is `app/_frame/theme-toggle.tsx`. Both labels are in the markup and CSS shows the right one, so any number of toggles on a page stay in step without sharing state.
 
 ---
@@ -480,14 +476,17 @@ The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` 
 
 A screen is done when:
 
-- [ ] Uses only the tokens in §2.1, and looks right in **both** themes.
-- [ ] Accent covers roughly 10% of the area or less.
+- [ ] Site chrome uses the tokens in §2.1. Widgets may use their own accessible palettes. Check both themes.
+- [ ] Site accent covers roughly 10% of the chrome or less.
 - [ ] Tutor text is Newsreader `prose`; all UI and numbers are Geist; numbers are tabular.
 - [ ] Sits in the site frame, in a `page-shell` (reading width, up to 1440px) or `page-shell full-width` container. Sizes and gaps come from the §3.3 and §4.4 tokens.
 - [ ] No sideways scrolling at 375px. Reflows and stays readable at 200% zoom.
-- [ ] Lesson panes fit at 1024px and stack cleanly at 375px. Divider works by touch, keyboard, and buttons.
+- [ ] Lesson panes share a frame and scroll independently at 1024 × 768, with the Tutor composer reachable after a long reply.
+- [ ] The divider works by pointer and keyboard. Reset gives an even split within pane minimums. The learner's preferred split survives a reload.
+- [ ] Lesson panes stack cleanly at 375px. The Workspace jump works and content fits without horizontal overflow.
+- [ ] The active Lesson shows the Class breadcrumb and keeps progression inside the Tutor's completion step.
 - [ ] All interactive elements ≥44px, real `<button>`/`<a>`/`<label>`, visible focus ring.
 - [ ] Text contrast ≥4.5:1, chart marks ≥3:1.
-- [ ] Every chart has a legend and an accessible summary.
+- [ ] Every chart has direct labels or a legend and a text equivalent.
 - [ ] Class, Lesson, Widget and Tutor are capitalised in every string a learner reads (§8).
 - [ ] No item from §10.

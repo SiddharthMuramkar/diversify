@@ -4,11 +4,10 @@ import { BRAND_NAME, BRAND_TAGLINE, BRAND_TAGLINE_SENTENCES } from "@/lib/brand"
 import { landingCalls } from "@/lib/landing";
 import { lessonGuideParts, lessonGuideSteps } from "@/lib/lesson-guide";
 import { ABOUT_HREF } from "@/lib/site-nav";
-import ClassList from "./_classes/class-list";
-import LandingWidgets from "./_landing/landing-widgets";
+import ClassList from "../_classes/class-list";
+import LandingWidgets from "../_landing/landing-widgets";
 
-// No title here: this page shares the root segment with the layout, so it
-// takes the layout's default title, the product name alone.
+// Use the root layout's default title, the product name alone.
 export const metadata: Metadata = {
   description: `${BRAND_TAGLINE} Five Classes take you from percentages to a spread of investments, and you learn by moving the numbers yourself.`,
 };

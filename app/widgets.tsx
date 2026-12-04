@@ -25,6 +25,7 @@ export const comparisonSchema = z.object({
 });
 
 export type Comparison = z.infer<typeof comparisonSchema>;
+export const COMPARISON_WIDGET_ID = "comparison";
 
 type WorkspaceControls = {
   classLink: ClassLink;
@@ -67,6 +68,8 @@ const experimentSpec: Spec = {
   elements: { experiment: { type: "PresentValueExperiment", props: {}, children: [] } },
 };
 
+const discountFactorFormat = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+
 export default function LessonWidgets({
   comparison,
   ...controls
@@ -98,6 +101,11 @@ function Experiment() {
   const payment = formatRupees(FUTURE_CASH_FLOW_PAISE);
   const rate = formatRate(rateBps);
   const presentValue = formatRupees(presentPaise);
+  const startingRate = formatRate(BASELINE_RATE_BPS);
+  const direction = valueDirection(baselinePaise, presentPaise);
+  const factorBps = 10_000 + rateBps;
+  const discountFactor = discountFactorFormat.format(factorBps / 10_000);
+  const roundsToPaise = presentPaise * factorBps !== FUTURE_CASH_FLOW_PAISE * 10_000;
 
   function updateRate(nextRate: number) {
     setRateDraft(null);
@@ -116,16 +124,17 @@ function Experiment() {
   return (
     <WidgetShell aria-labelledby={`${id}-title`}>
       <header className="widget-header">
-        <WidgetClass classLink={classLink} />
+        <div className="widget-header-row">
+          <WidgetClass classLink={classLink} />
+          <button type="button" className="button quiet" onClick={() => updateRate(BASELINE_RATE_BPS)}>Reset to {startingRate}</button>
+        </div>
         <h3 id={`${id}-title`}>What is {payment} worth today?</h3>
-        <p>You receive {payment} in one year. Change the annual discount rate to see what that payment is worth today.</p>
+        <p>Change the annual discount rate and watch today’s value move.</p>
       </header>
 
       <div className="rate-fields">
         <div className="range-field">
-          <label className="field-label range-label" htmlFor={`${id}-range`}>
-            Discount rate <span className="rate-number" aria-hidden="true">{rate}</span>
-          </label>
+          <label className="field-label" htmlFor={`${id}-range`}>Discount rate</label>
           <input
             id={`${id}-range`}
             type="range"
@@ -150,43 +159,43 @@ function Experiment() {
             aria-describedby={invalid ? `${id}-error` : undefined}
           />
         </div>
-        {invalid && <p id={`${id}-error`} className="field-error" role="status">Enter 0 to 40 in steps of 0.25.</p>}
+        {invalid && <p id={`${id}-error`} className="field-error" role="status">Enter 0 to 40 in steps of 0.25. Using {rate} for now.</p>}
       </div>
 
-      <div className="value-panel">
-        <div>
-          <p className="field-label">Present value today</p>
-          <p className="key-number" data-testid="present-value">{presentValue}</p>
-          <ValueDelta from={baselinePaise} to={presentPaise} suffix={`from the ${formatRate(BASELINE_RATE_BPS)} starting rate`} />
-        </div>
-        <div>
-          <p className="field-label">Payment in one year</p>
-          <p className="value-secondary">{payment}</p>
-          <p className="field-label">Fixed in this example</p>
-        </div>
-      </div>
-
-      <figure className="cash-timeline">
-        <div className="timeline-chart" aria-hidden="true">
-          <div className="timeline-row">
-            <span>Today</span>
-            <div className="timeline-bar"><span style={{ width: `${100 * presentPaise / FUTURE_CASH_FLOW_PAISE}%` }} /></div>
-            <strong>{presentValue}</strong>
+      <figure className="present-value-visual">
+        <div className="present-value-chart">
+          <div className="value-readout" data-direction={direction}>
+            <p className="field-label">Present value today</p>
+            <div className="value-readout-detail">
+              <p className="key-number" data-testid="present-value">{presentValue}</p>
+              <ValueDelta from={baselinePaise} to={presentPaise} suffix={`vs. the ${startingRate} starting rate`} />
+            </div>
+            <div className="value-track" aria-hidden="true">
+              <span style={{ inlineSize: `${100 * presentPaise / FUTURE_CASH_FLOW_PAISE}%` }} />
+            </div>
           </div>
-          <div className="timeline-row">
-            <span>In 1 year</span>
-            <div className="timeline-bar"><span style={{ width: "100%" }} /></div>
-            <strong>{payment}</strong>
+          <div className="value-readout value-readout-fixed">
+            <p className="field-label">Payment in one year</p>
+            <div className="value-readout-detail">
+              <p className="value-secondary">{payment}</p>
+              <p className="field-label">Stays fixed</p>
+            </div>
+            <div className="value-track" aria-hidden="true"><span /></div>
           </div>
         </div>
-        <figcaption>{presentValue} today is equivalent to {payment} in one year at {rate}.</figcaption>
+        <figcaption className="present-value-explanation">
+          <p className="present-value-formula">{payment} ÷ {discountFactor} {roundsToPaise ? "≈" : "="} {presentValue}</p>
+          <p>A higher rate grows money faster, so a smaller amount today can reach the same payment in a year.</p>
+        </figcaption>
       </figure>
-
-      <div className="widget-actions">
-        <button type="button" className="button quiet" onClick={() => updateRate(BASELINE_RATE_BPS)}>Reset to {formatRate(BASELINE_RATE_BPS)}</button>
-      </div>
     </WidgetShell>
   );
+}
+
+function valueDirection(from: number, to: number) {
+  if (to < from) return "loss";
+  if (to > from) return "gain";
+  return undefined;
 }
 
 function ValueDelta({ from, to, suffix }: { from: number; to: number; suffix: string }) {
@@ -194,8 +203,8 @@ function ValueDelta({ from, to, suffix }: { from: number; to: number; suffix: st
   if (change === 0) return <p className="delta">No change {suffix}</p>;
 
   return (
-    <p className="delta" data-direction={change < 0 ? "loss" : "gain"}>
-      {change < 0 ? "−" : "+"}{formatRupees(Math.abs(change))} {suffix}
+    <p className="delta" data-direction={valueDirection(from, to)}>
+      <strong>{change < 0 ? "−" : "+"}{formatRupees(Math.abs(change))}</strong> {suffix}
     </p>
   );
 }
@@ -208,7 +217,7 @@ function ComparisonWidget({ comparison }: { comparison: Comparison }) {
   const after = presentValuePaise(FUTURE_CASH_FLOW_PAISE, comparison.rateBps);
 
   return (
-    <WidgetShell className="comparison-widget" id="comparison" aria-labelledby={`${id}-title`}>
+    <WidgetShell className="comparison-widget" id={COMPARISON_WIDGET_ID} tabIndex={-1} aria-labelledby={`${id}-title`}>
       <header className="widget-header with-action">
         <div>
           <p className="eyebrow">Your question</p>

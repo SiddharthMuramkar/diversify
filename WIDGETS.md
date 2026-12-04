@@ -13,8 +13,8 @@ A Widget is an interactive teaching tool: the learner moves an input and one key
 1. **One idea per Widget.** A Widget proves one claim ("When rates rise, bond prices fall"). If you need two claims, make two Widgets.
 2. **The learner moves something, a number answers.** At least one input, exactly one key number, at most one chart.
 3. **Compute every result from the inputs.** Show units and distinguish example assumptions from calculated results. Use full calculation precision until display rounding.
-4. **Same anatomy every time.** Header → controls → result → visual → takeaway. Learners should never have to re-learn how a Widget works.
-5. **Quiet chrome, loud numbers.** Borders and labels recede; the key number and the main chart series carry the accent.
+4. **Use a familiar teaching sequence.** Set up the example, give the learner a control, show the result and visual, then explain what happened. Keep the explanation next to the thing it describes.
+5. **Give color a job.** Use a Widget palette to highlight the input, the result and the relationships the learner should notice.
 6. **No illustration.** No characters, mascots, 3D scenes or decorative icons. Shapes exist only to encode data. (A 24px stroke person icon may label a party such as "lenders" or "owners"; that's the only figure allowed.)
 
 ---
@@ -41,7 +41,7 @@ A Widget is an interactive teaching tool: the learner moves an input and one key
 └────────────────────────────────────────────────────────────┘
 ```
 
-Order is fixed. Optional slots: description, secondary result, legend, footnote. A **formula row** or **stat row** may replace the result panel. A **table** may sit beside the result panel (see Cash flows).
+Keep controls before results and put the takeaway beside or just below the visual. A **formula row** or **stat row** can serve as the result panel. Use a **table** when the learner needs to compare exact values.
 
 ---
 
@@ -61,6 +61,14 @@ In code the shell is two elements, because a container cannot restyle itself. Th
 
 Inner panels (result panel, explain panel) use `--bg` fill, 1px `--line`, radius 12px, padding `16px 20px`. Never nest a panel inside a panel.
 
+### Palette
+
+Choose a palette around the teaching idea. The Widget's controls, result, chart marks and highlights may use colors independent of the site palette. Keep the palette local to the Widget and define theme-aware colors with CSS custom properties. The shared Widget shell provides `--widget-primary` for the live scenario and `--widget-reference` for a fixed value or baseline. Override them locally when another hue explains the concept better.
+
+Use green for a gain or upward movement, red for a loss or downward movement, and orange for risk or uncertainty where those concepts apply. The shared defaults are `--widget-gain`, `--widget-loss` and `--widget-risk`. Use a sign, text label, line style or shape to convey the same meaning. A higher numerical value can represent higher risk, so label the concept and distinguish it from a gain.
+
+Check colors in both themes, including focused controls and changing states. Small text needs at least 4.5:1 contrast and essential marks at least 3:1 against their surrounding colors. Choose a new treatment if it relies on distinguishing hues alone.
+
 ---
 
 ## 4. Typography inside Widgets
@@ -74,7 +82,7 @@ Inner panels (result panel, explain panel) use `--bg` fill, 1px `--line`, radius
 | Input value | Geist 14/22, weight 600, tabular, with unit (`8%`, `₹120 cr`, `10`) |
 | Result label | Geist 13/20, `--muted` |
 | Key number | Geist 40–44px, line-height 1.15, weight 600, tracking −0.02em, tabular |
-| Result note | Geist 13/20, `--muted` (or `--gain` / `--loss` for a signed message) |
+| Result note | Geist 13/20, a neutral color or a Widget palette color for a signed message |
 | Secondary value | Geist 22–28px, weight 600, tabular |
 | Chart text | Geist 12px, `--muted`, tabular |
 | Legend | Geist 13px, `--muted` |
@@ -86,14 +94,14 @@ All numbers anywhere in a Widget use `font-variant-numeric: tabular-nums`.
 
 ## 5. Blocks
 
-The closed set. A Widget uses only these, and `squares` from §14.
+Start with these shared blocks and `squares` from §14. When a concept needs a different visual to explain it clearly, add a reviewed teaching block through the catalog (§11).
 
 Built so far: `controls`, `result`, `table` (as the comparison), `barChart`, `lineChart`, `squares` and `footnote`. The other blocks are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
 
 ### 5.1 `controls`
 - One row, `display: flex; gap: 20px; align-items: flex-end`. Wraps to one control per row below 600px.
 - Up to 3 sliders per row; a second row is allowed but avoid it (simpler is better).
-- **Slider:** label row (label left, live value right) over a native `<input type="range">`, gap 2px, track hit area ≥ 28px tall inside a ≥ 44px row, `accent-color: var(--accent)`. Real `<label for>`.
+- **Slider:** label row (label left, live value right) over a native `<input type="range">`, gap 2px, track hit area ≥ 28px tall inside a ≥ 44px row. Use a real `<label for>` and a legible Widget accent.
 - **Segmented toggle:** sits first in the row. Container: 1px `--line`, radius 8px, `overflow: hidden`. Buttons: min-height 44px, padding `0 14–18px`, Geist 14/500. Selected: `--accent` fill, `--on-accent` text. Unselected: transparent, `--text`. Divider: 1px `--line` left border. `aria-pressed` on each. 2–3 options only.
 - Optional **reset** button (secondary style, "Reset to starting values") at the end of the controls or below the result.
 
@@ -122,38 +130,38 @@ Built so far: `controls`, `result`, `table` (as the comparison), `barChart`, `li
 For one value responding to one driver, or values over time.
 - SVG with `viewBox="0 0 696 H"`, `width: 100%`, `height: auto`. `H` = 170–200.
 - Plot area: x from 40–56 (room for y labels) to 686; y from ~10 to `H − 30`; x labels at `H − 6..10`.
-- **Main series:** `--accent`, stroke 2. **Second series:** `--chart-2`, stroke 2. **Third (comparison/baseline):** `--muted`, stroke 2, dash `5 4`.
-- **Reference line** (par value, spot rate, market floor): `--chart-2`, stroke 1.5, dash `5 4`, with a 12px `--muted` label right-aligned just above it.
+- Give data series distinguishable colors from the Widget palette. Use a stroke of 2 and a dash pattern for comparisons when a direct label alone is insufficient.
+- Label reference lines such as par value, spot rate and market floor. Use a 1.5px dashed stroke and a 12px label just above the line.
 - **Mean/expected line:** `--muted`, stroke 1, dash `3 4`.
-- **Current-value marker:** vertical guide (1px `--line`) at the input's x + circle r=5 in `--accent` on the main series.
-- **Area fills:** Use `--chart-2` tint with text, patterns, or markers to identify regions. Reserve `--gain` and `--loss` for signed numbers.
+- **Current-value marker:** vertical guide (1px `--line`) at the input's x plus a circle with radius 5 in the series color.
+- Give areas a meaningful palette color and identify them with text, patterns, or markers.
 - **Axes:** a 1px `--line` baseline only; no gridlines. y labels: 2–3 (`0`, middle, top), auto-scaled to a nice step (see §7). x labels: start (with its unit word: "Yield 2%", "Today", "1 stock"), middle, end (right-anchored).
 - ≤ 200 points per series.
 
 ### 5.8 `barChart`
 For a value at each period (time value of money).
 - HTML or SVG bars, flex row, `gap: 3px` for ≥ 10 bars, 12–16px for categories. Top radius 2–3px. Height ~180px, 1px `--line` baseline.
-- Fill `--chart-2`; the bar matching the current input (usually the last) in `--accent`.
+- Use the palette to distinguish the current input from reference bars. Label their values and units.
 - Above the chart: a 12px row with the chart title left and "Top of chart: ₹X" right. Below: start and end labels.
 
 ### 5.9 `waterfall`
 For a bridge from one number to another (profit → free cash flow).
 - Columns flex 1, `gap: 12px`, bar width 64px, plot height ~140px, a 1px `--line` zero line.
-- **Totals** (first and last): `--accent`. **Additions:** `--chart-2`. **Subtractions:** `--raised` fill with a 1px `--chart-2` border.
+- Distinguish totals, additions, and subtractions with the Widget palette and signed values.
 - Value label above each bar (13px / 600, signed: `+50`, `−120`). Step names below (13px `--muted`, may wrap to 2 lines).
 - The y-range must include negatives if the result can go below zero.
 
 ### 5.10 `stackedBar`
 For what something is made of (DCF value split, components of a rate).
 - One horizontal bar, height 14px (inline split) or 52px (hero), segments separated by a 3px gap, radius 4px, min-width 4px.
-- Segment fills in order: `--raised` (with `--chart-2` 1px border in the legend swatch), `--chart-2`, `--accent`. The most important segment gets `--accent`.
+- Assign fills by segment with enough contrast for adjacent marks. Use the strongest emphasis for the concept being taught.
 - Legend rows below: 10px swatch, label, value, and optional percent column.
 
 ### 5.11 `blocks`
 For a structure where area = amount (the financial balance sheet).
 - 1–2 columns, each with a 14px header row (title left, total right) and a fixed-height stack (~290px), `gap: 4px`.
 - Each block: `flex-grow` = its amount, `min-height: 64px`, padding `10px 14px`, radius 4px. Title + value on one line (15/600), one-line note under it (13px, opacity 0.85).
-- Fills: `--raised` (text `--text`), `--chart-2` (text `#000212` in both themes), `--accent` (text `--on-accent`).
+- Choose fills from the Widget palette and check contrast with each block's text.
 
 ### 5.12 `distribution`
 A `lineChart` preset for risk Widgets. The x-axis is return and y is probability density. Label the shaded tail and use a dashed mean line. Pair it with probabilities in words, such as “Chance of losing money: 34.5%”.
@@ -207,7 +215,7 @@ Twelve reference concepts for future Lessons:
 | `lakh` | ₹4L | axis labels only |
 | `pct0` / `pct1` / `pct2` | 8% / 23.9% / 1.90% | Inputs show the slider's own precision |
 | `signed` | +50 / −120 | Always show the sign; minus is U+2212 |
-| `delta` | ▲ ₹123 cr above the starting value | ▲ with `--gain`, ▼ with `--loss`, neutral text in `--muted` |
+| `delta` | ▲ ₹123 cr above the starting value | Use ▲ or + for growth, ▼ or − for a decrease, and a neutral style for zero |
 
 - Negative money: `−₹75 cr` (minus before the symbol).
 - Percent: no space before `%`.
@@ -262,10 +270,11 @@ Reference fixtures for future Widgets:
 
 ## 9. Interaction and performance
 
-- Show the learner what their input changes and which assumptions stay fixed. Pair a native range with a labelled exact-value field. The present-value Lesson's Widget accepts 0–40% in 0.25-point steps, starts at 10%, and offers one reset. Keep the last valid scenario visible while the learner corrects invalid input.
+- Show what changes, what stays fixed, and why the input changes the result. Put that explanation beside or directly below the visual and update it when the learner changes the scenario.
+- Present Value models this with a live bar for today's amount, a fixed ₹110 payment bar and the calculation that connects them. The range and exact field accept 0–40% in 0.25-point steps and start at 10%. The signed change is relative to that starting rate. Keep the last valid scenario visible while the learner corrects invalid input.
 - Recalculate locally from typed inputs. Rate edits update both the key number and its visual in the next paint. Saved progress syncs separately. Record slider-to-paint, question-to-text, and question-to-comparison timings locally with the browser Performance API.
 - Read the current state at Send. The captured rate and baseline belong to that question. Render the returned comparison with those read-only rates, plus a clear label for the unchanged payment. Changing the live rate keeps the question’s comparison intact.
-- Retain the learner’s pane width across reloads. The comparison requests extra workspace width when room allows, then closing it restores the preferred split. Use container queries on the Widget shell to adjust table spacing to the Widget's own width.
+- Use container queries on the Widget shell to adapt to the width it receives. A comparison can request more space through the shared Lesson frame (`DESIGN.md` §4.2). Reveal it inside the desktop Workspace scroll area and link to it from the Tutor when the page scrolls as a whole. Its compact layout must still work when Workspace cannot widen.
 
 ---
 
@@ -273,8 +282,7 @@ Reference fixtures for future Widgets:
 
 - Give controls visible labels, minimum 44px targets, and clear focus. Keep the exact-value field available as a touch and keyboard alternative to dragging.
 - Show each chart’s values and units in text. Give any chart without adjacent equivalents an accessible description. Use labelled row and column headers in the comparison table, with both values visible at compact widths.
-- Use the `DESIGN.md` tokens in both themes. Pair gain and loss with a signed number and an explanation of what changed.
-- Provide a focusable separator with arrow, Home, and End keys. Offer explicit pane resize controls for click and tap.
+- Follow the [Widget palette rules](#palette) in both themes. Pair gain and loss with a signed number and an explanation of what changed.
 - Keep motion optional and respect reduced motion. A slider should feel immediate at all widths.
 
 ---
@@ -327,12 +335,12 @@ Extend the catalog with a reviewed component when a Lesson needs a new interacti
 ## 13. Checklist for a new Widget
 
 - [ ] Proves one idea and states it in a short title.
-- [ ] Anatomy order: header → controls → result → visual → footnote.
-- [ ] Uses the shared teaching blocks and `DESIGN.md` color tokens.
-- [ ] Distinguishes the key result, fixed assumptions, and signed deltas.
+- [ ] Uses the shared Widget shell and teaching sequence.
+- [ ] Uses a local palette chosen for the data. Check contrast and meaning in both themes.
+- [ ] The visual and adjacent explanation show what changed, what stayed fixed, and why.
 - [ ] Slider and exact field agree on units, valid ranges, and starting values.
 - [ ] Golden values and boundary cases are unit-tested in the calculation code.
-- [ ] Looks right in dark and light, and at 380px, 600px and 760px Widget widths.
+- [ ] Fits the compact pane and its mobile width at 375px viewport width. Verify wider layouts at 600px and 760px of Widget width.
 - [ ] Charts have a text equivalent. Gain and loss colors accompany signed values.
 - [ ] Comparison renders the question’s frozen scenario after the learner changes the input.
 

@@ -11,7 +11,7 @@ import ThemeToggle from "./theme-toggle";
 export default async function SiteHeader() {
   const viewer = await getFrameViewer();
   const classes = classMenuEntries();
-  const auth = <AuthActions viewer={viewer} authEnabled={!isLocalLesson()} />;
+  const auth = <AuthActions authenticated={Boolean(viewer)} authEnabled={!isLocalLesson()} />;
 
   return (
     <header className="site-header">

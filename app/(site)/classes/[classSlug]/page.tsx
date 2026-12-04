@@ -5,8 +5,8 @@ import { findClass } from "@/lib/catalogue";
 import { lessonAvailability } from "@/lib/class-menu";
 import { classTrail } from "@/lib/class-pages";
 import { lessonHref } from "@/lib/site-nav";
-import Breadcrumbs from "../../_classes/breadcrumbs";
-import LessonStatusTag from "../../_classes/lesson-status-tag";
+import Breadcrumbs from "../../../_classes/breadcrumbs";
+import LessonStatusTag from "../../../_classes/lesson-status-tag";
 
 type Props = PageProps<"/classes/[classSlug]">;
 

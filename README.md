@@ -14,7 +14,7 @@ Today 1 of 32 Lessons is Available: Class 2 · Lesson 1, "What is future money w
 | `/classes/<class>` | One Class: what you will be able to do, and its Lessons |
 | `/classes/<class>/<lesson>` | One Lesson. An Available Lesson opens its workspace (Tutor pane and Widgets). An In progress Lesson shows its goals and key ideas and points to a Lesson that can be taken now |
 
-Every page sits in one site frame (`app/layout.tsx`): a skip link, the top bar with the Classes menu, and the footer.
+Every page shares a skip link and the top bar with the Classes menu. Browsing pages and Lesson previews also have the site footer. An Available Lesson opens the focused workspace.
 
 ## One catalogue drives every Class and Lesson
 
@@ -24,11 +24,13 @@ Every page sits in one site frame (`app/layout.tsx`): a skip link, the top bar w
 
 A Lesson's status alone does not open it. An Available Lesson needs a workspace: its own Tutor steps, Widgets and saved progress.
 
-1. Build the Lesson's workspace component. It takes `LessonWorkspaceProps` from [lib/lesson-workspaces.ts](lib/lesson-workspaces.ts). The one that exists, [app/present-value-workspace.tsx](app/present-value-workspace.tsx), belongs to the present-value Lesson only, as do the progress hook, the progress API and the Tutor API behind it.
+1. Build the Lesson's workspace component with `LessonWorkspaceProps` from [lib/lesson-workspaces.ts](lib/lesson-workspaces.ts). Use the shared [Lesson frame](DESIGN.md#516-lesson-workspace-page-and-pane-divider) for the split, scrolling and narrow-screen layout. Follow the [Widget checklist](WIDGETS.md#13-checklist-for-a-new-widget), including the Widget palette and the explanation beside the visual. [Present Value](app/present-value-workspace.tsx) is the working example.
 2. Add the Lesson's id to `lessonWorkspaceIds` in `lib/lesson-workspaces.ts`. TypeScript then refuses to build until the map `lessonWorkspaces` in `app/classes/[classSlug]/[lessonSlug]/page.tsx` has a component for it.
 3. Change the Lesson's status to `Available` in the Class catalogue.
 
 Changing the status first fails `npm test` ("every Available Lesson in the catalogue has a workspace to open").
+
+Before publishing, check the workspace at desktop and phone widths. Resize and reset the split, test the jump to Workspace, and verify that the completion link appears only when another Available Lesson follows. Check the Widget's explanation and colors in both themes.
 
 ## Local development
 

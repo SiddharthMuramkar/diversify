@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { listClasses } from "@/lib/catalogue";
 import { catalogueAvailability } from "@/lib/class-menu";
-import ClassList from "../_classes/class-list";
+import ClassList from "../../_classes/class-list";
 
 export const metadata: Metadata = {
   title: "Classes",

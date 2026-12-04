@@ -5,8 +5,7 @@ import { ABOUT_HREF, CLASSES_HREF, HOME_HREF } from "@/lib/site-nav";
 import BrandLink from "./brand-link";
 import ThemeToggle from "./theme-toggle";
 
-// The end of every page: where to go next, the theme, and what Diversify is
-// not.
+// Site navigation, the theme control, and the educational-use note.
 export default function SiteFooter() {
   return (
     <footer className="site-footer">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
-import { findLesson, nearestAvailableLesson, type LessonEntry } from "@/lib/catalogue";
+import { findLesson, nearestAvailableLesson, nextAvailableLesson, type LessonEntry } from "@/lib/catalogue";
 import { lessonPosition, lessonTrail } from "@/lib/class-pages";
 import { hasLessonWorkspace, type LessonWorkspaceId, type LessonWorkspaceProps } from "@/lib/lesson-workspaces";
 import { signInHref } from "@/lib/return-path";
@@ -12,6 +12,7 @@ import PresentValueWorkspace from "../../../present-value-workspace";
 import Breadcrumbs from "../../../_classes/breadcrumbs";
 import LessonPosition from "../../../_classes/lesson-position";
 import PreviousNext from "../../../_classes/previous-next";
+import SitePage from "../../../_frame/site-page";
 
 type Props = PageProps<"/classes/[classSlug]/[lessonSlug]">;
 
@@ -48,23 +49,26 @@ async function AvailableLesson({ lesson }: { lesson: LessonEntry }) {
 
   const Workspace = lessonWorkspaces[lesson.id];
   const viewer = await getViewer();
+  const next = nextAvailableLesson(lesson);
   return (
-    <div className="page-shell full-width lesson-workspace-page">
-      <Breadcrumbs trail={lessonTrail(lesson)} />
-      <Workspace
-        authenticated={Boolean(viewer)}
-        authEnabled={!isLocalLesson()}
-        signInPath={signInHref(lessonHref(lesson))}
-        classLink={lessonClassLink(lesson)}
-        heading={(
-          <>
-            <LessonPosition lesson={lesson} />
-            <h1 id="lesson-title">{lesson.title}</h1>
-          </>
-        )}
-      />
-      <PreviousNext lesson={lesson} />
-    </div>
+    <SitePage showFooter={false}>
+      <div className="page-shell full-width lesson-workspace-page">
+        <Breadcrumbs trail={lessonTrail(lesson)} />
+        <Workspace
+          authenticated={Boolean(viewer)}
+          authEnabled={!isLocalLesson()}
+          signInPath={signInHref(lessonHref(lesson))}
+          nextLessonHref={next ? lessonHref(next) : undefined}
+          classLink={lessonClassLink(lesson)}
+          heading={(
+            <>
+              <LessonPosition lesson={lesson} />
+              <h1 id="lesson-title">{lesson.title}</h1>
+            </>
+          )}
+        />
+      </div>
+    </SitePage>
   );
 }
 
@@ -75,27 +79,29 @@ function LessonPreview({ lesson }: { lesson: LessonEntry }) {
   const available = nearestAvailableLesson(lesson);
   const nearest = available?.id === lesson.id ? undefined : available;
   return (
-    <div className="page-shell page-content lesson-page">
-      <Breadcrumbs trail={lessonTrail(lesson)} />
-      <header className="page-intro">
-        <LessonPosition lesson={lesson} />
-        <h1>{lesson.title}</h1>
-        <p className="prose">We are still building this Lesson, so its Tutor and Widgets are not open yet. Here is what it will teach.</p>
-      </header>
-      <div className="lesson-page-body">
-        <LessonGoals lesson={lesson} />
-        <LessonKeyIdeas lesson={lesson} />
-        {nearest && (
-          <aside className="nearest-lesson" aria-labelledby="nearest-lesson-title">
-            <h2 id="nearest-lesson-title">A Lesson you can take now</h2>
-            <p className="nearest-lesson-position">{lessonPosition(nearest)} · {nearest.classTitle}</p>
-            <p className="nearest-lesson-title">{nearest.title}</p>
-            <Link className="button primary" href={lessonHref(nearest)}>Go to {lessonPosition(nearest)}</Link>
-          </aside>
-        )}
+    <SitePage>
+      <div className="page-shell page-content lesson-page">
+        <Breadcrumbs trail={lessonTrail(lesson)} />
+        <header className="page-intro">
+          <LessonPosition lesson={lesson} />
+          <h1>{lesson.title}</h1>
+          <p className="prose">We are still building this Lesson, so its Tutor and Widgets are not open yet. Here is what it will teach.</p>
+        </header>
+        <div className="lesson-page-body">
+          <LessonGoals lesson={lesson} />
+          <LessonKeyIdeas lesson={lesson} />
+          {nearest && (
+            <aside className="nearest-lesson" aria-labelledby="nearest-lesson-title">
+              <h2 id="nearest-lesson-title">A Lesson you can take now</h2>
+              <p className="nearest-lesson-position">{lessonPosition(nearest)} · {nearest.classTitle}</p>
+              <p className="nearest-lesson-title">{nearest.title}</p>
+              <Link className="button primary" href={lessonHref(nearest)}>Go to {lessonPosition(nearest)}</Link>
+            </aside>
+          )}
+        </div>
+        <PreviousNext lesson={lesson} />
       </div>
-      <PreviousNext lesson={lesson} />
-    </div>
+    </SitePage>
   );
 }
 
