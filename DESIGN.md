@@ -291,6 +291,29 @@ All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover:
 - A secondary button opens the first Available Lesson and names it: "Open Class 2 · Lesson 1: What is future money worth today?".
 - Copy rules: §8, plus short sentences, concrete claims, and no marketing voice.
 
+### 5.15 Classes index, Class page and Lesson page
+All three are reading-width pages (`page-shell page-content`) and read every Class, Lesson, number, count and link from the Class catalogue (`lib/catalogue.ts`). Adding a Lesson there changes these pages and nothing else needs editing. Titles are "Classes", the Class title and the Lesson title, each followed by "· Diversify". An address that names no Class or Lesson gets the not-found page (§5.13).
+
+**Shared pieces** (in `app/_classes/`, words in `lib/class-pages.ts`):
+- **Breadcrumbs:** Classes › Class › Lesson, above the title of a Class page and a Lesson page. A `nav` labelled "Breadcrumbs" holding an ordered list of links in `small`, `--muted`, each 44px tall, underlined on hover. The last link is the page itself: `--text`, weight 600, `aria-current="page"`. The "›" between steps is drawn in CSS and is not read out. A long trail wraps; nothing is cut short.
+- **Lesson status tag:** the exact word "Available" or "In progress" and no other. `caption`, 1px border, 4px corners, 2px by 8px padding. Not a pill, and never green or red: `--gain` and `--loss` are for signed numbers. "In progress" is `--muted` at 400 with a `--line` border. "Available" is `--text` at 600 with a `--muted` border. The word carries the meaning, not the colour.
+- **Position line:** "Class N · Lesson M" (`small`, `--muted`, tabular) with the Lesson status tag beside it, directly above a Lesson's title.
+- **Previous and next:** at the foot of every Lesson page, two bordered links (1px `--line`, 12px corners, `--raised` on hover). Each has a `caption` line, "Previous · Class 1 · Lesson 6" or "Next · Class 2 · Lesson 2", over the Lesson title in Newsreader `h3`. They follow the whole path, so they cross from one Class into the next. The first Lesson has no previous link and the last has no next link: the link is left out, not disabled. From `40em` they sit side by side with next on the right, right-aligned. Below that they stack.
+- **Class list:** an ordered list of the five Classes, one §5.4 card each: "Class N" (`caption`, `--muted`), the title (Newsreader `h2`, or `h3` under a section heading), the description (`body`, `--muted`, within `--measure`) and "N of M Lessons available" (`small`, tabular). The title is the link and its hit area covers the card. On hover the border turns `--muted` and the title is underlined; the focus ring goes round the whole card. From `60em` the count moves to the card's top right. The landing page uses the same list.
+
+**Classes index** (`/classes`): "Classes" (`display`), one `prose` paragraph on how the path runs, the total ("1 of 32 Lessons available across 5 Classes", `small`, `--muted`), then the Class list.
+
+**Class page** (`/classes/<class>`): breadcrumbs, "Class N" (`caption`, `--muted`), the title (`display`), the description (`prose`). Then a 1px `--line` rule and two parts, side by side from `60em` in the same 4 to 8 split as the About page (§5.14) and stacked below it:
+- "What you’ll be able to do" (`h2`) over the Class's outcomes as a bulleted list in `body`.
+- "Lessons" (`h2`) with the Class's count on the same line, over one `--surface` card listing every Lesson in order. A row is "Lesson N" (`caption`, `--muted`), the title (Newsreader `h3`) and the Lesson status tag. The whole row links to the Lesson's page, whatever its status, and is `--raised` on hover. Below `40em` the number and tag sit above the title.
+
+**Lesson page** (`/classes/<class>/<lesson>`): breadcrumbs, the position line, the title (`display`), one `prose` sentence. Then the rule and the same two-part split:
+- "You’ll be able to" (`h2`) over the Lesson's three goals as a bulleted list.
+- "Key ideas" (`h2`) over the key ideas in `prose`, with a 1px `--line` rule between them.
+- **In progress Lesson:** the sentence says the Lesson is still being built. Under the key ideas a `--surface` card, "A Lesson you can take now", names the nearest Available Lesson (position and Class in `caption`, title in Newsreader `h3`) with the page's one primary button, "Go to Class 2 · Lesson 1". So an In progress Lesson is never a dead end.
+- **Available Lesson:** the Lesson workspace (§4.2, §5.2 to §5.6), with the same breadcrumbs, position line and previous and next.
+- Previous and next close the page.
+
 ---
 
 ## 6. Widgets and illustrations
