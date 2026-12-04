@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { BRAND_NAME, BRAND_TAGLINE, BRAND_TAGLINE_SENTENCES } from '@/lib/brand';
-import { ink, serifFonts } from './brand-image';
+import { BarsTile, ink, serifFonts } from './brand-image';
 
 export const alt = `${BRAND_NAME}. ${BRAND_TAGLINE}`;
 export const size = { width: 1200, height: 630 };
@@ -21,7 +21,8 @@ export default async function OpenGraphImage() {
           fontFamily: 'Newsreader',
         }}
       >
-        <div style={{ color: ink.text, fontSize: 152, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.01em' }}>{BRAND_NAME}</div>
+        <BarsTile size={120} shape="rounded" />
+        <div style={{ marginTop: 40, color: ink.text, fontSize: 136, fontWeight: 600, lineHeight: 1, letterSpacing: '-0.01em' }}>{BRAND_NAME}</div>
         <div
           style={{
             display: 'flex',

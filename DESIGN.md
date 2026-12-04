@@ -54,7 +54,7 @@ Measured by screen **area**, not text.
 Rules:
 - Accent area is reserved for: the one primary button per view, the key number, the main chart series, the learner's chat bubbles, focus rings. If more than ~10% of a screen is accent, something is wrong.
 - Gain and loss colors sit outside the ratio. Use them only on numbers and always with a sign or arrow (`▲` / `▼`, `+` / `−`) so color is never the only signal.
-- Never use the blues as page or card backgrounds.
+- Never use the blues as page or card backgrounds. The brand mark and icons use the same fixed blue tile (§5.11).
 
 ### 2.3 Contrast (checked, WCAG 2.x)
 
@@ -208,7 +208,7 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 
 ### 5.1 Top bar
 - One row, `--bar-height` tall, `--bg` fill, 1px `--line` bottom border. It stays pinned to the top while the page scrolls. On a very short window (under about 416px tall: a phone on its side, or heavy zoom) it scrolls away with the page so it cannot cover the content.
-- Left: wordmark "Diversify" (Newsreader `--text-wordmark`/600, `--text`, no underline). It links to the home page.
+- Left: a home link with a `1em` square bars mark (§5.11) and the wordmark "Diversify" (Newsreader `--text-wordmark`/600, `--text`, no underline). The mark sits at the wordmark’s optical center with a `--space-8` gap. The mark is decorative, so the link’s accessible name is "Diversify". The link keeps its `--target` (44px) minimum height. The top bar reserves `--wordmark-reserved-width` (4.75em) for the text so the navigation stays in place as Newsreader loads.
 - Nav: "Classes" and "About", Geist `--text-chat`. Inactive = `--muted`, 400. Hover = `--raised` fill, `--text`.
 - **Current section** = `--text`, weight 600 and a 2px `--accent` rule under the label, so it never rests on color alone. A link to the page being shown carries `aria-current="page"`. A link or button for a section that contains it carries `aria-current="true"`. "Classes" is current on `/classes` and on every page below it.
 - **Classes menu**: "Classes" is a button with a small chevron that opens a panel under it (`--surface`, 1px `--line`, radius 12px, 8px padding). The panel lists the five Classes. Each row is the Class name over a `caption` line such as "Class 2 · 1 of 6 Lessons available", read from the catalogue. A last row, "All Classes", goes to `/classes`.
@@ -216,7 +216,7 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
   - It closes on Escape (focus returns to the button), on a click outside, when focus leaves it, and after a link in it is followed.
   - It is a plain list of links behind a button with `aria-expanded`. Tab moves through it. No menu roles, no arrow keys.
 - Right: theme toggle (quiet button, label "Light theme" / "Dark theme"), then the account actions: "Sign in" (quiet) and "Sign up" (secondary) for a visitor, or the learner's name (`caption`, `--muted`, cut with an ellipsis) and "Sign out". When sign-in is not set up, there are no account actions.
-- **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the wordmark and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Classes with the five Classes, About), the theme toggle and the account actions, and a "Close" button at the top.
+- **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the lockup and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Classes with the five Classes, About), the theme toggle and the account actions, and a "Close" button at the top.
   - The dialog is a native modal `<dialog>`: focus stays inside it, Escape closes it and focus returns to "Menu". The page behind cannot be reached or scrolled.
   - It also closes after a link is followed, and if the window grows wide enough for the full bar.
   - The breakpoint is in `em`, so a reader with large text gets the menu sooner instead of a crowded bar.
@@ -271,15 +271,16 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - `:focus-visible` → `outline: 2px solid var(--accent); outline-offset: 2px` on every interactive element. Never remove focus outlines.
 - **Skip link**: the first thing Tab reaches on every page is "Skip to content" (`app/_frame/skip-link.tsx`). It is hidden until focused, then shows at the top left above the bar as a primary button. It moves the reader and the keyboard focus to `<main id="main">`, so the next Tab lands on the first control of the content. `<main>` takes focus only this way and shows no ring. Like every in-page link it is a Next.js `<Link>` (§7).
 
-### 5.11 Icon and share image
-- Both are drawn by code in `app/` in the dark theme's colors, whichever theme the visitor uses.
-- **Icon:** four `--text` bars rising left to right on the brand blue `#22396F`, and nothing else. It is drawn on a 32-unit grid: bars 4 wide with 2 between them, 7, 12, 17 and 22 tall, standing 5 above the bottom edge and centered across. Each bar has 1-unit top corners, like the chart bars (§5.9). The browser-tab icon is 32px with 8px corners, so every edge lands on a whole pixel. The home-screen icon is the same drawing at 180px and square, because the device rounds it. This is the one place the blue fills a tile.
-- **Share image:** 1200 × 630, `--bg` background. The wordmark "Diversify" (Newsreader 600, 152px, `--text`) sits centered above the tagline "Learn how money works. Then learn to diversify." (Newsreader 400, 46px, `--muted`), one sentence per line so a square crop keeps both. Nothing else is drawn.
-- Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and the icon's blue, and `assets/fonts` holds static Newsreader cuts for the share image. This is the one place raw hex is allowed. Update it when a token or the serif changes.
+### 5.11 Brand mark, icon and share image
+- **Mark:** four fixed white (`#FFFFFF`) bars rising left to right on the fixed brand blue (`#22396F`). On the 32-unit grid, bars are 4 wide with 2 between them, 7, 12, 17 and 22 tall, and centered across the tile with a 5-unit bottom inset. Their top corners are 1 unit, like the chart bars (§5.9). The tile’s usual corner radius is 8 units.
+- **On the page:** the top bar and footer draw the mark as a decorative inline SVG with fixed `1em` dimensions. Its colors stay the same in both themes. In light theme the tile sits on white.
+- **Icons:** the 32px browser-tab icon uses the usual 8px tile corners, so every edge lands on a whole pixel. The 180px home-screen icon uses a square tile that the device rounds. The PNG and SVG renderers share the drawing in `lib/brand-mark.ts`.
+- **Share image:** 1200 × 630 on the dark `--bg`. The centered 120px mark sits 40px above the centered wordmark "Diversify" (Newsreader 600, 136px, `--text`). The tagline "Learn how money works. Then learn to diversify." (Newsreader 400, 46px, `--muted`) keeps one sentence per line. A centered 630 × 630 crop contains the entire mark, wordmark and both lines.
+- Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and `assets/fonts` holds static Newsreader cuts for the share image. Update them when a token or the serif changes.
 
 ### 5.12 Footer
 - On every page, under `<main>`: 1px `--line` top border, `--bg` fill, text in `small`, `--muted`.
-- Left: the wordmark and the tagline (Newsreader `prose`, `--muted`).
+- Left: the same home-link lockup as the top bar (§5.1) above the tagline (Newsreader `prose`, `--muted`).
 - Right: two link lists with a `small`/600 `--text` heading each. "Classes" lists the five Classes and "All Classes". "Diversify" lists Home and About. Links are `--muted`, and `--text` with an underline on hover.
 - Bottom row, above a 1px `--line` rule: the note "Diversify is educational, not investment advice. It explains how money works. It does not tell you what to buy or sell." and a second theme toggle (secondary button). The sentence lives in `lib/brand.ts` so every page that repeats it says the same thing.
 - Below `48em` the three parts stack.

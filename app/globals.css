@@ -73,6 +73,7 @@
   --page-max: 90rem;              /* reading width: 1440px, gutters included */
   --gutter: var(--space-24);      /* side padding of every page container */
   --measure: 62ch;                /* longest line of running text */
+  --wordmark-reserved-width: 4.75em;
   --bar-height: 4.25rem;          /* the sticky bar, border included: 68px */
   --target: 2.75rem;              /* smallest hit area: 44px */
   --radius-control: 8px;
@@ -148,6 +149,21 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   min-block-size: var(--target);
   display: inline-flex;
   align-items: center;
+  gap: var(--space-8);
+}
+
+.brand-mark {
+  inline-size: 1em;
+  block-size: 1em;
+  flex-shrink: 0;
+}
+
+.brand-wordmark { font-size-adjust: from-font; }
+
+/* Let the wordmark load without moving the rest of the top bar. */
+.site-header .brand-wordmark {
+  inline-size: var(--wordmark-reserved-width);
+  white-space: nowrap;
 }
 
 .split-controls,
@@ -249,7 +265,7 @@ main:focus { outline: none; }
   min-block-size: calc(var(--bar-height) - 1px);
 }
 
-/* Small screens show the wordmark and one "Menu" button. The full bar takes
+/* Small screens show the brand lockup and one "Menu" button. The full bar takes
    over at 48em (768px at the default text size). The same number is in
    app/_frame/mobile-menu.tsx. */
 .site-nav, .site-actions { display: none; }

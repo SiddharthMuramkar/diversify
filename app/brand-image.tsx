@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { BRAND_MARK } from '@/lib/brand-mark';
 
 // Generated images cannot read CSS custom properties or the bundled woff2 fonts.
 // These restate the dark-theme tokens from globals.css, and assets/fonts holds
@@ -20,46 +21,42 @@ export function serifFonts() {
   ]);
 }
 
-// The mark: four bars rising left to right, on the brand blue. It is drawn on a
-// 32-unit grid and scaled to the requested size, so the tab icon lands on whole
-// pixels. The bars keep the top corners of the chart bars (§5.9).
-const markBlue = '#22396F';
-const GRID = 32;
-const bar = { width: 4, gap: 2, inset: 5, heights: [7, 12, 17, 22], corner: 1 };
+type TileShape = 'rounded' | 'square';
 
-// `corner` rounds the tile for browser tabs. Home-screen icons stay square
-// because the device masks them.
-export function barsMark(size: number, corner = 0) {
-  const unit = size / GRID;
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'center',
-          gap: bar.gap * unit,
-          paddingBottom: bar.inset * unit,
-          background: markBlue,
-          borderRadius: corner,
-        }}
-      >
-        {bar.heights.map((height) => (
-          <div
-            key={height}
-            style={{
-              width: bar.width * unit,
-              height: height * unit,
-              background: ink.text,
-              borderTopLeftRadius: bar.corner * unit,
-              borderTopRightRadius: bar.corner * unit,
-            }}
-          />
-        ))}
-      </div>
-    ),
-    { width: size, height: size },
+export function BarsTile({ size, shape }: { size: number; shape: TileShape }) {
+  const { grid, tile, barColor, tileCorner, barWidth, barBottom, barOrigins, barCorner } = BRAND_MARK;
+  const unit = size / grid;
+
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        display: 'flex',
+        position: 'relative',
+        background: tile,
+        borderRadius: shape === 'rounded' ? tileCorner * unit : 0,
+      }}
+    >
+      {barOrigins.map(({ x, y }) => (
+        <div
+          key={x}
+          style={{
+            position: 'absolute',
+            left: x * unit,
+            top: y * unit,
+            width: barWidth * unit,
+            height: (barBottom - y) * unit,
+            background: barColor,
+            borderTopLeftRadius: barCorner * unit,
+            borderTopRightRadius: barCorner * unit,
+          }}
+        />
+      ))}
+    </div>
   );
+}
+
+export function barsMark(size: number, shape: TileShape) {
+  return new ImageResponse(<BarsTile size={size} shape={shape} />, { width: size, height: size });
 }

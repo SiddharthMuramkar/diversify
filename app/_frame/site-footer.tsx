@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BRAND_NAME, BRAND_TAGLINE, NOT_ADVICE_NOTE } from "@/lib/brand";
 import { classMenuEntries } from "@/lib/class-menu";
 import { ABOUT_HREF, CLASSES_HREF, HOME_HREF } from "@/lib/site-nav";
+import BrandLink from "./brand-link";
 import ThemeToggle from "./theme-toggle";
 
 // The end of every page: where to go next, the theme, and what Diversify is
@@ -11,7 +12,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="page-shell site-footer-shell">
         <div className="site-footer-brand">
-          <Link className="brand" href={HOME_HREF}>{BRAND_NAME}</Link>
+          <BrandLink />
           <p>{BRAND_TAGLINE}</p>
         </div>
         <nav className="site-footer-nav" aria-label="Footer">
