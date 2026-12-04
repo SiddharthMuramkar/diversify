@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import WidgetShell from "../widget-shell";
 
 // Pieces shared by the four landing Widgets (WIDGETS.md §2 to §5). They hold no
 // state and import no catalogue copy, so client Widgets can use them freely.
@@ -8,8 +9,9 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 // `widget-class-link.ts` and passed down as a prop.
 export type WidgetClassLink = { number: number; title: string; href: string };
 
-// Header → controls → result → visual → takeaway. The shell is its own container
-// (`landing-widget`), so everything inside lays out by the Widget's own width.
+// Header → controls → result → visual → takeaway, in the Widget shell every Widget
+// uses. The shell is a size container named `widget`, so everything inside lays out
+// by the Widget's own width.
 export function LandingWidgetShell({
   titleId,
   classLink,
@@ -26,19 +28,17 @@ export function LandingWidgetShell({
   takeaway: ReactNode;
 }) {
   return (
-    <section className="landing-widget" aria-labelledby={titleId}>
-      <div className="landing-widget-body">
-        <header className="landing-widget-header">
-          <Link className="landing-widget-class" href={classLink.href}>
-            Class {classLink.number} · {classLink.title}
-          </Link>
-          <h3 id={titleId}>{title}</h3>
-          <p className="landing-widget-description">{description}</p>
-        </header>
-        {children}
-        <p className="landing-widget-takeaway">{takeaway}</p>
-      </div>
-    </section>
+    <WidgetShell className="landing-widget" aria-labelledby={titleId}>
+      <header className="landing-widget-header">
+        <Link className="landing-widget-class" href={classLink.href}>
+          Class {classLink.number} · {classLink.title}
+        </Link>
+        <h3 id={titleId}>{title}</h3>
+        <p className="landing-widget-description">{description}</p>
+      </header>
+      {children}
+      <p className="landing-widget-takeaway">{takeaway}</p>
+    </WidgetShell>
   );
 }
 

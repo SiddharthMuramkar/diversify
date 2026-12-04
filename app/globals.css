@@ -592,19 +592,11 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 
 /* ---- Landing Widgets (ticket #10, WIDGETS.md §2 to §5 and §14) ----
 
-   Each landing Widget is its own container (`landing-widget`), so it lays out by
-   its own width wherever the landing page puts it. A container cannot restyle
-   itself, so the shell only draws the card and .landing-widget-body takes the
-   padding. Nothing here touches the Lesson's .widget rules. */
-.landing-widget {
-  container: landing-widget / inline-size;
-  min-inline-size: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.landing-widget-body { display: flex; flex-direction: column; gap: 20px; block-size: 100%; padding: 20px 18px; }
+   A landing Widget sits in the shared Widget shell (app/widget-shell.tsx):
+   .widget-shell is the size container `widget`, and .widget draws the card and
+   its padding. These rules only add the landing Widget's parts, and let the card
+   fill its slot so takeaways line up when Widgets share a row. */
+.landing-widget > .widget { display: flex; flex-direction: column; block-size: 100%; }
 
 .landing-widget-header { display: grid; justify-items: start; gap: var(--space-4); }
 .landing-widget-class {
@@ -724,8 +716,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
 .mix-marker { position: absolute; inline-size: 10px; block-size: 10px; translate: -50% -50%; background: var(--accent); border-radius: 50%; }
 .mix-x { grid-column: 2; padding-block-start: var(--space-4); }
 
-@container landing-widget (min-width: 600px) {
-  .landing-widget-body { padding: 28px 32px; }
+@container widget (min-width: 600px) {
   .landing-widget-controls { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .landing-widget-controls.bps-controls { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) 11rem; }
   .landing-widget-result:has(.landing-widget-secondary) { grid-template-columns: minmax(0, 1fr) 13rem; align-items: end; }
