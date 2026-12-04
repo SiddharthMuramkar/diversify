@@ -162,3 +162,20 @@ test('every Lesson is Available or In progress, with exactly three goals and at 
     for (const line of [...lesson.goals, ...lesson.keyIdeas]) assert.match(line, /\S/, `${lesson.slug} has an empty line`);
   }
 });
+
+test('every Class has a two or three sentence description and at least one outcome', () => {
+  for (const { slug, description, outcomes } of listClasses()) {
+    const sentences = description?.match(/[.?!](?=\s|$)/g)?.length ?? 0;
+    assert.ok(sentences === 2 || sentences === 3, `${slug} has a description of ${sentences} sentences`);
+    assert.ok(outcomes.length >= 1, `${slug} needs an outcome`);
+    for (const outcome of outcomes) assert.match(outcome, /\S/, `${slug} has an empty outcome`);
+  }
+});
+
+test('catalogue copy keeps to the glossary: no course, module, session, WIP or coming soon', () => {
+  const copy = listClasses().flatMap(({ title, description, outcomes, lessons }) => [
+    title, description, ...outcomes,
+    ...lessons.flatMap((lesson) => [lesson.title, ...lesson.goals, ...lesson.keyIdeas]),
+  ]);
+  for (const line of copy) assert.doesNotMatch(line, /\b(courses?|modules?|sessions?|wip|coming soon)\b/i);
+});

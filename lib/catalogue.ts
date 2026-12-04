@@ -25,6 +25,10 @@ export type ClassEntry = {
   readonly number: number;
   readonly slug: string;
   readonly title: string;
+  /** Two or three sentences on what the Class covers and why it matters. */
+  readonly description: string;
+  /** Each outcome completes the sentence "You'll be able to…". */
+  readonly outcomes: readonly [string, ...string[]];
   readonly lessons: readonly LessonEntry[];
 };
 
@@ -74,6 +78,13 @@ const content: readonly ClassContent[] = [
   {
     slug: 'numbers-and-stats',
     title: 'Numbers and stats',
+    description:
+      'Finance runs on a handful of number ideas: percentages, growth that feeds on itself, chance, averages, and how things move together. This Class makes each one familiar, using everyday amounts in rupees. Every later Class leans on them.',
+    outcomes: [
+      'Read a percentage, a growth rate or a chance and say what it means in rupees',
+      'Describe a set of results by its typical value and by how widely it spreads',
+      'Tell whether two things tend to move together, and how strongly',
+    ],
     lessons: [
       {
         id: 'percentages',
@@ -176,6 +187,13 @@ const content: readonly ClassContent[] = [
   {
     slug: 'basics-of-finance',
     title: 'Basics of finance',
+    description:
+      'Finance starts with one question: what is money that arrives later worth today? This Class answers it, then adds risk, bonds, and the statements companies use to show where their money went. By the end, the basic language of money will make sense.',
+    outcomes: [
+      'Work out what a future payment, or a whole series of them, is worth today',
+      'Explain why a riskier investment has to offer a higher expected return',
+      'Read the main lines of a company’s financial statements and tell profit from cash',
+    ],
     lessons: [
       {
         id: 'present-value',
@@ -278,6 +296,13 @@ const content: readonly ClassContent[] = [
   {
     slug: 'corporate-finance-and-valuation',
     title: 'Corporate finance and valuation',
+    description:
+      'Every business keeps making three choices: what to invest in, how to pay for it, and what to do with the cash it earns. This Class works through each choice, then uses them to answer a bigger question: what is the whole business worth? You will build a valuation from cash flows and check it against market prices.',
+    outcomes: [
+      'Judge whether a project is worth more than it costs',
+      'Explain how a company pays for its plans, and what that money costs it',
+      'Estimate what a business is worth from the cash it is expected to produce',
+    ],
     lessons: [
       {
         id: 'project-decisions',
@@ -396,6 +421,13 @@ const content: readonly ClassContent[] = [
   {
     slug: 'diversification',
     title: 'Diversification',
+    description:
+      'Diversification means spreading money across investments that do not all rise and fall together. This Class shows, with numbers you can move yourself, why a mix can be steadier than any one of its parts. It is where the whole path has been heading.',
+    outcomes: [
+      'Work out the return and the risk of a mix of investments',
+      'Explain why spreading money across investments that move differently lowers risk',
+      'Spot hidden concentration, where too much depends on one company, industry or country',
+    ],
     lessons: [
       {
         id: 'portfolio-weights',
@@ -514,6 +546,13 @@ const content: readonly ClassContent[] = [
   {
     slug: 'money-in-the-real-world',
     title: 'Money in the real world',
+    description:
+      'Finance does not stay on paper. This Class connects what you have learned to the world outside: how small changes in rates are counted, where money comes from, who sets interest rates, how politics reaches markets, and how companies are kept in check. It ends with reading financial news without getting lost.',
+    outcomes: [
+      'Follow a news story about interest rates, inflation or policy and say what it means for money',
+      'Explain where money comes from and how a central bank influences it',
+      'Describe how shareholders, boards and managers share control of a company',
+    ],
     lessons: [
       {
         id: 'basis-points',
