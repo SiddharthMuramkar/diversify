@@ -1,9 +1,9 @@
 # Diversify — Design Spec
 
 Version 1.0 · 2026-12-04
-Prototype: https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop (boards: App screen dark, App screen light, Style guide)
+Historical: the first prototype, https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop (boards: App screen dark, App screen light, Style guide). It predates the product's name and every page pattern in §5.12 to §5.17. Where it and this file differ, this file is right.
 
-This file is the source of truth for how Diversify looks. It sits next to `SPEC.md`: `SPEC.md` says what the product does, this file says how every screen should look and behave visually. When code and this file disagree, this file wins until it is updated.
+This file is the source of truth for how Diversify looks and behaves visually. `WIDGETS.md` is its companion for Widgets. What the product does is in spec #2 (GitHub issue #2 and its tickets), and the words for it are in `GLOSSARY.md`: Class, Lesson, Lesson status, Widget and Tutor are written as they are there, capitalised, in this file and on every page. `SPEC.md` holds only an older refinement addendum; its sections that conflict with this file are marked superseded there. When code and this file disagree, this file wins until it is updated.
 
 ---
 
@@ -12,7 +12,7 @@ This file is the source of truth for how Diversify looks. It sits next to `SPEC.
 - **Refined, not childlike.** It should feel like a serious finance tool that happens to teach: think research terminal crossed with a well-set textbook. No pill buttons, no bright gradients, no emoji, no cartoon blobs.
 - **Dark first.** Dark is the default theme. Light is a full, equal theme, not an afterthought.
 - **Very dark background, white high-contrast text.** No cream, no light bluey navy backgrounds. Blue is an accent, not a background.
-- **Two voices.** The tutor speaks in a serif (Newsreader). The product UI and every number speak in a sans (Geist). Anyone glancing at the screen can tell "explanation" from "tool" by the type alone.
+- **Two voices.** The Tutor speaks in a serif (Newsreader). The product UI and every number speak in a sans (Geist). Anyone glancing at the screen can tell "explanation" from "tool" by the type alone.
 - **Numbers are the hero.** Widgets put one key number first, then the breakdown, then the chart.
 
 ---
@@ -26,7 +26,7 @@ All colors are CSS custom properties. Components use tokens only, never raw hex.
 | Token | Dark (default) | Light | Used for |
 |---|---|---|---|
 | `--bg` | `#000212` | `#FFFFFF` | Page background |
-| `--surface` | `#070D24` | `#F5F7FC` | Tutor pane, cards, inputs (dark: inputs use `--bg`) |
+| `--surface` | `#070D24` | `#F5F7FC` | Tutor pane, cards, Widgets. Inputs and a Widget's inner panels sit on these, so they use `--bg` |
 | `--raised` | `#22396F` | `#E6EBF5` | Hover and selected fills |
 | `--line` | `#1B2B55` | `#DCE2F0` | All 1px borders, dividers, chart baseline |
 | `--text` | `#FFFFFF` | `#000212` | Primary text |
@@ -82,7 +82,7 @@ Minimums: body text 4.5:1, large text and chart marks 3:1. Any new color must be
 
 | Role | Family | Source |
 |---|---|---|
-| Serif: tutor prose, headings, wordmark | **Newsreader** (variable, with optical size) | Bundled Fontsource variable font |
+| Serif: Tutor prose, headings, wordmark | **Newsreader** (variable, with optical size) | Bundled Fontsource variable font |
 | Sans: UI, labels, buttons, all numbers | **Geist** | Bundled Fontsource variable font |
 
 Every number uses `font-variant-numeric: tabular-nums` so columns and changing values don't jitter.
@@ -91,24 +91,24 @@ Every number uses `font-variant-numeric: tabular-nums` so columns and changing v
 
 | Token | Family | Size / line-height | Weight | Use |
 |---|---|---|---|---|
-| `display` | Newsreader | 40 / 46px, tracking −0.01em | 500 | Widget or page title |
-| `h2` | Newsreader | 26 / 32px | 500 | Lesson title in tutor pane |
+| `display` | Newsreader | 40 / 46px, tracking −0.01em | 500 | Page title, and a section heading on the landing page |
+| `h2` | Newsreader | 26 / 32px | 500 | Section heading, the Lesson title in the Tutor pane, "Workspace" |
 | `h3` | Newsreader | 22 / 29px | 500 | Card headings |
-| `prose` | Newsreader | 18 / 30px (1.65) | 400 | Everything the tutor says |
-| `wordmark` | Newsreader | 26px | 600 | "Diversify" in the top bar |
+| `prose` | Newsreader | 18 / 30px (1.65) | 400 | Everything the Tutor says, and long-form text on pages |
+| `wordmark` | Newsreader | 26px | 600 | "Diversify" in the top bar, the footer and the landing hero |
 | `body` | Geist | 16 / 26px (1.6) | 400 | Default UI text, descriptions |
 | `small` | Geist | 14 / 22px | 400 / 600 | Labels, legends, slider values (600) |
 | `caption` | Geist | 13 / 20px | 400 | "Tutor" name tag, field labels, chart axis |
-| `chat` | Geist | 15 / 22px | 400 | Learner's own messages |
-| `key-number` | Geist | 52 / 57px, tracking −0.02em, tabular | 600 | The main result in a widget |
+| `chat` | Geist | 15 / 22px | 400 | Nav links, the learner's own messages |
+| `key-number` | Geist | 40 to 44px, line-height 1.15, tracking −0.02em, tabular | 600 | The main result in a Widget |
 
-The sizes above are what a 1440px-wide window shows. §3.3 says how each one scales.
+The sizes above are what a 1440px-wide window shows. §3.3 says how each one scales. The key number is the exception: it has no token and does not follow the window. It scales with its Widget's width, 40 to 44px in a Lesson's Widget (`.key-number`) and 36 to 44px in a landing Widget (`.landing-widget-key`), both in `app/globals.css` (`WIDGETS.md` §4 and §14).
 
 Rules:
 - Sentence case everywhere. No all-caps labels, no letter-spaced eyebrows.
-- Two weights per family: Newsreader 400/500 (600 only for the wordmark), Geist 400/600 (500 allowed for buttons and nav).
-- Line length: tutor prose ~45–55 characters; descriptions and any running text max `62ch`.
-- Italic only for genuine emphasis inside tutor prose, never in UI.
+- Two weights per family: Newsreader 400/500 (600 only for the wordmark, wherever it is drawn: the bar, the footer, the landing hero, the icon and the share image), Geist 400/600 (500 allowed for buttons and nav).
+- Line length: Tutor prose ~45–55 characters; descriptions and any running text max `62ch`.
+- Italic only for genuine emphasis inside Tutor prose, never in UI.
 
 ### 3.3 Fluid scale
 
@@ -116,11 +116,11 @@ Type sizes are `clamp()` tokens in `app/globals.css`. Use the token, never a raw
 
 | Token | 375px | 1440px | 2560px | Use it for |
 |---|---|---|---|---|
-| `--text-display` | 32 | 40 | 48 | Page title (`h1`), Widget pane title |
-| `--text-h2` | 24 | 26 | 28 | Section heading (`h2`), Lesson title in the tutor pane |
+| `--text-display` | 32 | 40 | 48 | Page title (`h1`), a section heading on the landing page |
+| `--text-h2` | 24 | 26 | 28 | Section heading (`h2`), the Lesson title in the Tutor pane, "Workspace" |
 | `--text-h3` | 20 | 22 | 24 | Card heading (`h3`) |
 | `--text-wordmark` | 24 | 26 | 28 | "Diversify" in the top bar and footer |
-| `--text-prose` | 18 | 18 | 20 | Serif running text: tutor prose, long-form pages |
+| `--text-prose` | 18 | 18 | 20 | Serif running text: Tutor prose, long-form pages |
 | `--text-body` | 16 | 16 | 18 | Default UI text. `body` already has it |
 | `--text-chat` | 15 | 15 | 17 | Nav links, the learner's messages |
 | `--text-small` | 14 | 14 | 16 | Buttons, labels, footer links, tables |
@@ -163,11 +163,11 @@ A page picks one of two containers:
 | Pane | Minimum width | Default share |
 |---|---|---|
 | Tutor (left) | 320px | 40% before clamping to available width |
-| Workspace (right) | 440px | Remaining width |
+| Widget pane (right, headed "Workspace") | 440px | Remaining width |
 
-The panes fit side by side on a 1024px landscape iPad. When they cannot fit, stack the Tutor above the workspace and hide the divider and its buttons. Let the page scroll naturally. The rule is a container query on the room the two panes really have: side by side from 804px (320 + 44 + 440), stacked below it. It never mentions the window's width, so it holds whatever the page's gutters are.
+The panes fit side by side on a 1024px landscape iPad. When they cannot fit, stack the Tutor above the Widget pane and hide the divider and its buttons. Let the page scroll naturally. The rule is a container query on the room the two panes really have: side by side from 804px (320 + 44 + 440), stacked below it. It never mentions the window's width, so it holds whatever the page's gutters are.
 
-The 44px divider supports mouse, touch and keyboard resizing, with buttons to widen either pane or reset the split (§5.16). Save the manual split on the device, as a share of the width. A comparison can request 600px of workspace while it is open. Clamp to the pane minimums, let the learner take over by resizing, and restore the saved split after the comparison closes.
+The 44px divider supports mouse, touch and keyboard resizing, with buttons to widen either pane or reset the split (§5.16). Save the manual split on the device, as a share of the width. A comparison can request 600px of Widget pane while it is open. Clamp to the pane minimums, let the learner take over by resizing, and restore the saved split after the comparison closes.
 
 **Wide screens.** The Lesson's page uses the whole window up to `--workspace-max` (`120rem`, 1920px). Wider than that it is centred, and the top bar and the footer keep in line with it. More width would add only empty space: a Widget stops at 760px and the Tutor's text at `--measure`.
 - The Tutor's text keeps to `--measure` however wide the learner draws its pane.
@@ -179,8 +179,10 @@ The 44px divider supports mouse, touch and keyboard resizing, with buttons to wi
 ### 4.3 Spacing, radius, edges
 
 - Spacing scale (8px grid): `4, 8, 12, 16, 24, 32, 48, 56`.
-  - Card padding 24px · gap between cards 16px · gap between panes 24px · gap between chat messages 18px.
-- Radius: **8px** buttons, inputs · **12px** cards, panes, split bars' container · **4px** small swatches and bar segments · **50%** avatar only.
+  - Card padding 24px · gap between cards 16px · gap between stacked panes 24px.
+  - `WIDGETS.md` §3 adds 20px (a Widget's gap and its inner panels) and 28px (a wide Widget's padding). They are for Widgets only.
+  - Known exception: the inside of the Tutor pane and of the Lesson's own Widget was built before the scale and keeps a few values off it (such as 15, 18 and 21px). New work uses the scale; those move when that pane is next reworked.
+- Radius: **8px** buttons, inputs · **12px** cards, panes, Widgets · **4px** small swatches, bar segments, the Lesson status tag and the divider's grip · **2 to 3px** a bar's top corners and marks under 10px tall (the roadmap marks, the basis-point squares), where 4px would make a pill · **50%** a dot only (a chart marker, a slider thumb).
 - Edges: 1px `--line` borders. **No shadows**, no glows, no gradients.
 - Touch targets: every button, link in a menu, input and slider hit area at least **44px** tall (`--target`).
 
@@ -220,14 +222,15 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
   - The breakpoint is in `em`, so a reader with large text gets the menu sooner instead of a crowded bar.
 
 ### 5.2 Tutor pane
-- Container: `--surface`, 1px `--line`, radius 12px, flex column.
-- Header (padding 20px 24px 16px, bottom border): the position line "Class N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title. The title is the page's `h1`, set at the `h2` size. Both come from the Class catalogue. Under them, the Lesson's steps.
-- Tutor message: name tag "Tutor" (`caption`, `--muted`, Geist) above serif `prose`. Paragraphs inside one message separated by 10px. No bubble around tutor text.
-- Learner message: right-aligned bubble, `max-width: 85%`, `--user` background, `--user-text` text, `chat` type, padding 10px 14px, radius `12px 12px 4px 12px`.
-- Composer (pinned to bottom of the pane via `margin-top: auto`, top border, padding 16px 24px 20px): visible `<label>` "Ask about this lesson" (`caption`, `--muted`), text input (44px, `--bg` fill, 1px `--line`, radius 8), primary "Send" button.
+- Container: `--surface`, 1px `--line`, radius 12px, flex column, at least 550px tall when the panes sit side by side.
+- Header (padding 18px above, 16px below, 16 to 24px at the sides, bottom border): the position line "Class N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title. The title is the page's `h1`, set at the `h2` size. Both come from the Class catalogue. Under them, the Lesson's four steps (Goal, Example, Experiment, Checkpoint) as a row of `caption` labels, each under a 2px rule: `--accent` and weight 600 for the current step, `--chart-2` for a finished one, `--line` for one to come. The names are the ones the landing page and the About page use (`lib/lesson-guide.ts`).
+- Authored step: a heading in `h3`, the Tutor's text in `prose`, one secondary button that moves to the next step, and a `caption` line saying where progress is kept.
+- Tutor message: name tag "Tutor" (`caption`, `--muted`, Geist) above serif `prose`. The tag reads "From the Lesson" over an answer that came from the authored fallback. Paragraphs inside one message separated by 10px. No bubble around Tutor text.
+- Learner message: right-aligned bubble, `max-width: 90%`, `--user` background, `--user-text` text, `chat` type, padding 9px 12px, radius `12px 12px 4px 12px`.
+- Composer (pinned to bottom of the pane via `margin-top: auto`, top border, padding 16px above and 20px below): visible `<label>` "Ask about this Lesson" (`caption`, `--muted`), text input (44px, `--bg` fill, 1px `--line`, radius 8), primary "Send" button. Where sign-in is set up and the visitor is signed out, one secondary button, "Sign in to ask the Tutor", takes the composer's place.
 
 ### 5.3 Widget pane header
-- "Workspace" in `h2`, the same size as the Lesson title across the split, so the Lesson title stays the page's main heading. The split buttons (§5.16) sit on the same line, at the pane's right edge. One-line description, when there is one, in `body`, `--muted`, `max-width: 62ch`.
+- "Workspace" in `h2`, the same size as the Lesson title across the split, so the Lesson title stays the page's main heading. The split buttons (§5.16) sit on the same line, at the pane's right edge.
 
 ### 5.4 Card
 - `--surface`, 1px `--line`, radius 12px, padding 24px, internal gap 16–18px.
@@ -235,10 +238,11 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 
 ### 5.5 Key number block
 - Label above (`small`, `--muted`), e.g. "Value of the business today".
-- Number in `key-number`, `--text`. Currency format: `₹1,533 cr` using `Intl.NumberFormat('en-IN')`.
-- Change line below (`small`, 500): `▲ ₹123 cr above the starting value` in `--gain`, `▼ … below` in `--loss`, or "Starting assumptions" in `--muted`.
+- Number in `key-number`, `--text`. Currency through `Intl.NumberFormat('en-IN')`: `₹91.67`, `₹1,00,000`.
+- Change line below (`caption`): a signed amount and what it is measured from, `−₹8.33 from the 10% starting rate`, in `--loss` or `--gain`; with no change, the same sentence in `--muted`. The sign carries the meaning, the colour repeats it.
 
 ### 5.6 Split bar
+A chart of what a total is made of (`WIDGETS.md` §5.10). No Widget on the site draws one yet; these are the rules for the first that does.
 - 14px tall, segments separated by a 3px gap, each segment radius 4px.
 - Segment 1 `--chart-2`, segment 2 `--accent`.
 - Legend rows below: 10px swatch, label, value (tabular, right-aligned), percent (`--muted`, 40px column).
@@ -254,9 +258,9 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 |---|---|---|---|---|
 | Primary | `--accent` | `--on-accent` | none | 600 |
 | Secondary | transparent | `--text` | 1px `--line` | 500 |
-| Icon | `--surface` | `--text` | 1px `--line` | — (needs `aria-label`) |
+| Quiet | transparent | `--text` | none | 500 |
 
-All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover: secondary and icon get `--raised` fill; primary lowers opacity to 0.9. One primary button per view.
+All: min-height 44px, radius 8px, padding 8px above and below and 16px at the sides (12px for quiet, 18px for the landing page's calls to action), Geist 14–15px. Hover: secondary and quiet get `--raised` fill; primary lowers opacity to 0.9. One primary button per view. Quiet is for an action that sits beside others and must not compete: the theme toggle and "Sign in" in the bar, a Widget's reset. There is no icon-only button on the site; one would need an `aria-label` and the same 44px.
 
 ### 5.9 Charts
 - Main series `--accent`, second series `--chart-2`. Baseline and gridlines `--line`. Axis and labels `caption`, `--muted`; values tabular.
@@ -265,7 +269,7 @@ All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover:
 
 ### 5.10 Focus
 - `:focus-visible` → `outline: 2px solid var(--accent); outline-offset: 2px` on every interactive element. Never remove focus outlines.
-- **Skip link**: the first thing Tab reaches on every page is "Skip to content". It is hidden until focused, then shows at the top left above the bar as a primary button. It moves the reader to `<main id="main">`.
+- **Skip link**: the first thing Tab reaches on every page is "Skip to content" (`app/_frame/skip-link.tsx`). It is hidden until focused, then shows at the top left above the bar as a primary button. It moves the reader and the keyboard focus to `<main id="main">`, so the next Tab lands on the first control of the content. `<main>` takes focus only this way and shows no ring. Like every in-page link it is a Next.js `<Link>` (§7).
 
 ### 5.11 Icon and share image
 - Both are drawn by code in `app/` in the dark theme's colors, whichever theme the visitor uses.
@@ -283,7 +287,7 @@ All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover:
 ### 5.13 Not-found page
 - Shown inside the frame for any address that has no page.
 - Left: eyebrow "Error 404" (`caption`, `--muted`), title "We can’t find that page" (`display`), one `--muted` sentence, then two buttons: "Browse the Classes" (primary, to `/classes`) and "Go to the home page" (secondary).
-- Right (below on small screens): "Or go straight to a Class" (`h3`) over the five Classes in one card, each row as in the Classes menu.
+- Right (below on small screens): "Or go straight to a Class" (`h3`) over the five Classes in one card, each row as in the Classes menu (one component, `app/_frame/class-row.tsx`, draws the row in all three places).
 - No illustration.
 
 ### 5.14 About page
@@ -291,12 +295,12 @@ All: min-height 44px, radius 8px, padding `0 16–18px`, Geist 14–15px. Hover:
 - **Header:** "About Diversify" (`display`) over one `prose` sentence in `--muted`.
 - **Section:** a 1px `--line` rule above, `--space-48` of padding above and below, a plain `h2`, then the content with `--space-24` between its blocks. From `60em` the heading sits in a left column (4 of 12) and the content in the right (8 of 12), so a wide page is not one thin column. Below that they stack. No band backgrounds and no illustration.
 - **Running text** is Newsreader `prose` within `--measure`, `--space-16` between paragraphs. A link inside it is `--text` with a 1px underline.
-- **Pair of cards** (the Tutor and the Widget): §5.4 cards with an `h3` and `body` text in `--muted`, side by side when each can be 15rem wide, stacked otherwise.
+- **How a Lesson works:** one `prose` sentence, then a pair of cards, "The Tutor explains" and "You move the Widgets": §5.4 cards with an `h3` and `body` text in `--muted`, side by side when each can be 15rem wide, stacked otherwise. Then one `prose` paragraph that names the Lesson's four steps in order: Goal, Example, Experiment and Checkpoint. The cards' headings and text and the steps' names are not written on this page. They come from `lib/lesson-guide.ts`, which the landing page (§5.17) and the Lesson's own step bar (§5.2) also read, so the three cannot disagree.
 - **Principles:** a list, not cards. Each is an `h3` over one `prose` paragraph, with a 1px `--line` rule between items.
-- **Roadmap:** one `--surface` card holding an ordered list of the five Classes. Each row is a single link to the Class page, at least 44px tall, `--raised` on hover. Left: "Class N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (4px corners, 1px `--muted` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. On a narrow row the right part wraps under the left. A line above the card gives the total. Under the card sits the page's one primary button, "Browse the Classes".
+- **Roadmap:** one `--surface` card holding an ordered list of the five Classes. Each row is a single link to the Class page, at least 44px tall, `--raised` on hover. Left: "Class N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (2px corners, so it is a bar and not a pill; 1px `--muted` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. The card is a size container: when it is narrower than 34rem every row puts its marks under its title, and from 34rem every row keeps them on the right and a long title wraps instead. All five rows always take the same shape. A line above the card gives the total in the sentence the Classes index uses (§5.15). Under the card sits the page's one primary button, "Browse the Classes".
 - Everything in the roadmap is read from the Class catalogue (`lib/catalogue.ts`). A Class has no status word of its own: its count is its status.
 - **Not investment advice:** the sentence from `lib/brand.ts`, the same one as the footer (§5.12), set in Newsreader `h3` inside a `--surface` card, followed by `prose`.
-- A secondary button opens the first Available Lesson and names it: "Open Class 2 · Lesson 1: What is future money worth today?".
+- A secondary button, at the end of "How a Lesson works", opens the first Available Lesson and names it: "Open Class 2 · Lesson 1: What is future money worth today?".
 - Copy rules: §8, plus short sentences, concrete claims, and no marketing voice.
 
 ### 5.15 Classes index, Class page and Lesson page
@@ -309,7 +313,9 @@ All three are reading-width pages (`page-shell page-content`) and read every Cla
 - **Previous and next:** at the foot of every Lesson page, two bordered links (1px `--line`, 12px corners, `--raised` on hover). Each has a `caption` line, "Previous · Class 1 · Lesson 6" or "Next · Class 2 · Lesson 2", over the Lesson title in Newsreader `h3`. They follow the whole path, so they cross from one Class into the next. The first Lesson has no previous link and the last has no next link: the link is left out, not disabled. From `40em` they sit side by side with next on the right, right-aligned. Below that they stack.
 - **Class list:** an ordered list of the five Classes, one §5.4 card each: "Class N" (`caption`, `--muted`), the title (Newsreader `h2`, or `h3` under a section heading), the description (`body`, `--muted`, within `--measure`) and "N of M Lessons available" (`small`, tabular). The title is the link and its hit area covers the card. On hover the border turns `--muted` and the title is underlined; the focus ring goes round the whole card. From `60em` the count moves to the card's top right. The landing page uses the same list.
 
-**Classes index** (`/classes`): "Classes" (`display`), one `prose` paragraph on how the path runs, the total ("1 of 32 Lessons available across 5 Classes", `small`, `--muted`), then the Class list.
+**Page intro.** The three pages open the same way: the title (`display`) over `prose` in `--muted`, as the About header and the landing hero set theirs.
+
+**Classes index** (`/classes`): "Classes" (`display`), one `prose` paragraph on how the path runs, the total ("1 of 32 Lessons available across 5 Classes", `small`, `--muted`), then the Class list. The total is one sentence built in one place, `catalogueAvailability()` in `lib/class-menu.ts`; the landing page and the About roadmap show the same sentence.
 
 **Class page** (`/classes/<class>`): breadcrumbs, "Class N" (`caption`, `--muted`), the title (`display`), the description (`prose`). Then a 1px `--line` rule and two parts, side by side from `60em` in the same 4 to 8 split as the About page (§5.14) and stacked below it:
 - "What you’ll be able to do" (`h2`) over the Class's outcomes as a bulleted list in `body`.
@@ -325,7 +331,7 @@ All three are reading-width pages (`page-shell page-content`) and read every Cla
 ### 5.16 Lesson workspace page and pane divider
 The page of an Available Lesson (`/classes/<class>/<lesson>`). It is the one full-width page (`page-shell full-width`, up to `--workspace-max`, §4.2). Top to bottom: breadcrumbs (§5.15), the two panes (§4.2), previous and next (§5.15). There is 8px above the breadcrumbs, so the panes start as high as they can. The position line and the Lesson title are in the Tutor pane's header (§5.2).
 
-The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). Making a Lesson Available means building its workspace, registering its id there and flipping its Lesson status in the catalogue. A test fails if an Available Lesson has no workspace.
+The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). A workspace belongs to one Lesson: the only one today is `app/present-value-workspace.tsx`, for Class 2 · Lesson 1. Making a Lesson Available means building its workspace, registering its id there and flipping its Lesson status in the catalogue. A test fails if an Available Lesson has no workspace.
 
 **Pane divider.** The bar between the Tutor pane and the Widget pane. (§5.6 is a different thing: a chart of two segments.)
 - A 44px column, the full height of the panes. The whole column is the hit area, with a `col-resize` cursor.
@@ -349,23 +355,24 @@ It has five parts in this order. The order is the argument: what this is, proof 
   - Below `72em` the hero is one column. From `72em` the tagline takes the width of its longer sentence, with one sentence to a line, and the rest sits beside it, aligned to its last line.
   - No picture, no band, no gradient. The type is the hero; the Widgets, directly below, are the pictures.
 - **Section.** The three middle parts share one shape: a 1px `--line` rule, `--space-56` of padding above and below, then a head and the content. The head is an `h2` at `--text-display` and one `prose` paragraph in `--muted`; from `60em` they sit side by side (5 of 12 and 7 of 12). The `id` an in-page link points at is on the `h2`.
-- **Widgets** (`#widgets`): the four slots, placed by one component, `LandingWidgets` in `app/_landing/landing-widgets.tsx`. The page never names a Widget. One column below `60em`, two by two from there. Each slot is a list item and a size container named `landing-widget`, so a Widget lays itself out by its slot's width (`WIDGETS.md` §3). Order: present value, compound growth, basis points, two-asset diversification, ending on the idea the product is named for. Each slot holds a compact landing Widget (`WIDGETS.md` §14) in the shared Widget shell: its Class as a link above a claim-style title, one or two sliders, one key number, a small chart and a one-line takeaway with its assumptions. The Widget fills its slot's height, so the takeaways of two Widgets in a row line up. The slot reveals as it scrolls in (§7); the Widget's own parts never animate in.
+- **Widgets** (`#widgets`): the four slots, placed by one component, `LandingWidgets` in `app/_landing/landing-widgets.tsx`. The page never names a Widget. One column below `60em`, two by two from there. Each slot is a list item and a size container named `landing-widget`, so a Widget lays itself out by its slot's width (`WIDGETS.md` §3). Order: present value, compound growth, basis points, two-asset diversification, ending on the idea the product is named for. Each slot holds a compact landing Widget (`WIDGETS.md` §14) in the shared Widget shell: its Class as a link above a claim-style title (the eyebrow of every Widget, `WIDGETS.md` §8), one or two sliders, one key number, a small chart and a one-line takeaway with its assumptions. The Widget fills its slot's height, so the takeaways of two Widgets in a row line up. The slot reveals as it scrolls in (§7); the Widget's own parts never animate in.
 - **Classes** (`#classes`): the Class list from §5.15 with `h3` titles. From `60em` the head stays in the left column, pinned below the bar while the five cards run down the right, and each card keeps its count under its description. A line under the head's paragraph gives the total ("1 of 32 Lessons available across 5 Classes", `small`, tabular).
-- **How a Lesson works** (`#how-a-lesson-works`): one `--surface` card in two halves, "The Tutor explains" and "You move the Widgets", with a 1px `--line` rule between them: side by side from `40em`, as the two panes of a Lesson sit, and stacked below. Then the Lesson's four steps as an ordered list (Goal, Example, Experiment, Checkpoint): each has a 2px `--line` rule above it, "Step N" in `caption`, the name in `h3` and one line in `--muted`. Numbering is allowed here because the steps are a real sequence (§10). One column, two from `30em`, four from `60em`. A secondary button names and opens the Available Lesson.
+- **How a Lesson works** (`#how-a-lesson-works`): one `--surface` card in two halves, "The Tutor explains" and "You move the Widgets", with a 1px `--line` rule between them: side by side from `40em`, as the two panes of a Lesson sit, and stacked below. Then the Lesson's four steps as an ordered list (Goal, Example, Experiment, Checkpoint). The halves and the steps are the About page's, word for word, from `lib/lesson-guide.ts` (§5.14). Each step has a 2px `--line` rule above it, "Step N" in `caption`, the name in `h3` and one line in `--muted`. Numbering is allowed here because the steps are a real sequence (§10). One column, two from `30em`, four from `60em`. A secondary button names and opens the Available Lesson.
 - **Closing call to action:** one `--surface` card (§5.4, with `--space-48` of padding) holding an `h2` at `--text-display`, one `prose` sentence, the primary button again and a secondary button to the About page. The hero and the closing card are a page apart, so each view still has one primary button.
-- **Motion:** every block below the hero reveals as it scrolls into view, under the rules in §7. In-page links glide.
+- **Motion:** every block below the hero reveals as it scrolls into view, under the rules in §7. A clicked in-page link glides.
 - Copy rules: §8. Short sentences, concrete claims, and only the glossary's words for Class, Lesson, Widget and Tutor.
 
 ---
 
-## 6. Widgets and illustrations
+## 6. Widgets
 
-Widgets are the heart of the product. Visual rules for them:
+Widgets are the heart of the product. `WIDGETS.md` is their rulebook; the visual rules that tie them to this file:
 
-- Minimal 2D (and light 3D where it helps), drawn only from the tokens above: shapes in `--surface` / `--raised` / `--line`, highlights in `--accent`, comparisons in `--chart-2`.
-- Human figures, when used, are simple and faceless; flat fills, no outlines heavier than 1.5px.
-- One idea per widget: one key number, one interaction (sliders, toggles), one chart.
-- Every widget works in both themes using tokens only; check both before shipping.
+- Drawn only from the tokens above: surfaces in `--surface`, `--bg` and `--line`, the key number and the main series in `--accent`, comparisons in `--chart-2`.
+- Flat and two-dimensional. No illustration, no characters, no 3D (`WIDGETS.md` §1 and §12). Shapes exist only to show data.
+- One idea per Widget: one key number, one interaction (sliders, toggles), at most one chart.
+- Every Widget sits in the shared Widget shell and lays itself out from its own width (§4.2, `WIDGETS.md` §3).
+- Every Widget works in both themes using tokens only; check both before shipping.
 
 ---
 
@@ -379,10 +386,10 @@ Widgets are the heart of the product. Visual rules for them:
   - **fully off under reduced motion.** It is declared inside `@media (prefers-reduced-motion: no-preference)`, so with reduced motion it does not exist. It is also inside `@supports ((animation-timeline: view()) and (animation-range: entry))`.
   - Never on the first screen (the hero), and never on a Widget's own parts (`WIDGETS.md` §12). The slot that holds a Widget may reveal; the Widget inside it does not animate.
 - **Scrolling is the browser's own.** No scroll-jacking, no wheel or touch listeners, no `scroll-snap`.
-- **In-page links glide.** `html` has `scroll-behavior: smooth`, also only inside `prefers-reduced-motion: no-preference`. `<html>` carries `data-scroll-behavior="smooth"`, which tells Next.js to keep moving from one page to another instant: only links within a page glide. `html` has `scroll-padding-block-start` of the bar's height plus `--space-16`, so the target heading lands below the sticky bar.
-- **An in-page link is a Next.js `<Link href="#id">`, not a plain `<a>`.** A plain anchor adds a history entry that Next.js does not know about. The back button then changes the address without bringing the page back.
+- **A clicked in-page link glides; keyboard focus does not.** `html` has `scroll-behavior: smooth`, also only inside `prefers-reduced-motion: no-preference`. In the same block, `html:has(:focus-visible)` sets it back to `auto`. So a pointer click on an in-page link glides, and while the keyboard has focus on something the page jumps: tabbing to a control below the window, or pressing Enter on an in-page link, moves the page at once instead of animating it on every press. `<html>` carries `data-scroll-behavior="smooth"`, which tells Next.js to keep moving from one page to another instant: only links within a page glide. `html` has `scroll-padding-block-start` of the bar's height plus `--space-16`, so the target heading lands below the sticky bar.
+- **An in-page link is a Next.js `<Link href="#id">`, not a plain `<a>`.** A plain anchor adds a history entry that Next.js does not know about. The back button then changes the address without bringing the page back. This covers the skip link too (§5.10); because a Next.js link does not move keyboard focus the way the browser's own jump does, the skip link also focuses `<main>`.
 - **The back button returns the visitor to where they were.** That is the default. Do not scroll on mount and do not set `history.scrollRestoration`.
-- Live values (sliders, recalculated numbers, bar heights) update instantly or with a ≤150ms ease-out height/width transition.
+- Live values (sliders, recalculated numbers, bar heights) update instantly or with a ≤150ms ease-out height/width transition, written inside `prefers-reduced-motion: no-preference`.
 - Theme switch: no transition flash; apply the theme before first paint.
 - Respect `prefers-reduced-motion: reduce` by disabling all transitions, animations and smooth scrolling. One rule at the end of the frame's styles in `app/globals.css` does this for every element. It is the backstop: new motion should also be written inside `prefers-reduced-motion: no-preference`, as the reveals are, so that it is opted into, not cancelled.
 
@@ -393,7 +400,9 @@ Widgets are the heart of the product. Visual rules for them:
 - Sentence case for every label, button and heading.
 - Buttons say exactly what happens: "Send", "Reset to starting values", not "Submit" or "Go".
 - Money: rupees with Indian grouping (`₹1,53,280`), crore as `cr`. Percentages with `%`, no space.
-- The tutor writes in plain, short sentences and refers to what's on screen ("Now look at the split bar").
+- The Tutor writes in plain, short sentences and refers to what's on screen ("Move the discount rate from 10% to 20%").
+- The glossary's words are written as `GLOSSARY.md` writes them, capitalised, in every string a learner can read: Class, Lesson, Widget, Tutor, and the two Lesson statuses, Available and In progress. Never course, module, session, chatbot or coming soon.
+- A thing said on more than one page is written once and read from there: the tagline and the not-advice note (`lib/brand.ts`), how a Lesson works (`lib/lesson-guide.ts`), "Class N · Lesson M" (`lib/class-pages.ts`), the counts of Available Lessons (`lib/class-menu.ts`).
 
 ---
 
@@ -446,22 +455,9 @@ input[type="range"] { accent-color: var(--accent); }
 
 The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` block under the color tokens.
 
-If the project uses Tailwind v4, expose the tokens as utilities:
-
-```css
-@theme inline {
-  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised);
-  --color-line: var(--line); --color-text: var(--text); --color-muted: var(--muted);
-  --color-accent: var(--accent); --color-on-accent: var(--on-accent); --color-chart-2: var(--chart-2);
-  --color-user: var(--user); --color-user-text: var(--user-text);
-  --color-gain: var(--gain); --color-loss: var(--loss);
-  --font-sans: var(--font-sans); --font-serif: var(--font-serif);
-}
-```
-
 ### 9.3 Theme switching
 - Theme lives on `<html data-theme="dark|light">`. Default `dark`.
-- Persist the choice (localStorage, or a cookie if you want it server-rendered) and apply it before first paint to avoid a flash. `next-themes` with `attribute="data-theme"` and `defaultTheme="dark"` does this.
+- The choice is kept in `localStorage` under `diversify-theme`. A small inline script in `<head>` applies it before first paint, so there is no flash. No theme library is used.
 - The toggle's label names the theme it switches *to*.
 - The storage key and the inline script that restores the theme are both in `lib/theme.ts`. The toggle is `app/_frame/theme-toggle.tsx`. Both labels are in the markup and CSS shows the right one, so any number of toggles on a page stay in step without sharing state.
 
@@ -471,7 +467,7 @@ If the project uses Tailwind v4, expose the tokens as utilities:
 
 - No cream or beige backgrounds; no mid-blue page or card backgrounds.
 - No gradients, glows, drop shadows, glassmorphism.
-- No pill-shaped buttons or radius above 12px (except the avatar).
+- No pill shapes and no radius above 12px. A dot (a chart marker, a slider thumb) is the only round thing.
 - No emoji in UI. Icons are 1.5–1.6px stroke SVGs.
 - No all-caps labels, no letter-spaced eyebrows, no "01 / 02 / 03" numbering unless the content is a real sequence.
 - No color-only meaning: gains/losses always carry a sign or arrow.
@@ -488,8 +484,9 @@ A screen is done when:
 - [ ] Tutor text is Newsreader `prose`; all UI and numbers are Geist; numbers are tabular.
 - [ ] Sits in the site frame, in a `page-shell` (reading width, up to 1440px) or `page-shell full-width` container. Sizes and gaps come from the §3.3 and §4.4 tokens.
 - [ ] No sideways scrolling at 375px. Reflows and stays readable at 200% zoom.
-- [ ] Lesson panes fit at 1024px and stack cleanly at 390px. Divider works by touch, keyboard, and buttons.
+- [ ] Lesson panes fit at 1024px and stack cleanly at 375px. Divider works by touch, keyboard, and buttons.
 - [ ] All interactive elements ≥44px, real `<button>`/`<a>`/`<label>`, visible focus ring.
 - [ ] Text contrast ≥4.5:1, chart marks ≥3:1.
 - [ ] Every chart has a legend and an accessible summary.
+- [ ] Class, Lesson, Widget and Tutor are capitalised in every string a learner reads (§8).
 - [ ] No item from §10.

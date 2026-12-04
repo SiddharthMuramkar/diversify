@@ -2,18 +2,18 @@
 
 Version 1.0 · 2026-12-04
 Companion to `DESIGN.md` for tokens, type, and layout.
-Reference mockups: Widget library page of https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop
+Historical: the first mockups, the Widget library page of https://claude.ai/artifact/CrVQocT2rWRHN1NKN68uop. They predate the product's name and the landing Widgets (§14). Where they and this file differ, this file is right.
 
-Diversify uses Vercel Labs json-render to render a catalog of teaching widgets in the workspace. React components implement each interaction and TypeScript computes each financial result. The Vercel AI SDK streams tutor explanations and can request a comparison of scenarios captured for a question.
+A Widget is an interactive teaching tool: the learner moves an input and one key number answers (`GLOSSARY.md`). Widgets appear in two places. Inside a Lesson, the Widget pane renders them from a json-render catalog (`app/widgets.tsx`, §11), and the Tutor, streamed through the Vercel AI SDK, can ask for a comparison of the scenarios captured for a question. On the landing page, four compact Widgets are plain React components (§14). In both, React components implement each interaction and TypeScript computes each result.
 
 ---
 
 ## 1. Principles
 
-1. **One idea per widget.** A widget proves one claim ("When rates rise, bond prices fall"). If you need two claims, make two widgets.
+1. **One idea per Widget.** A Widget proves one claim ("When rates rise, bond prices fall"). If you need two claims, make two Widgets.
 2. **The learner moves something, a number answers.** At least one input, exactly one key number, at most one chart.
 3. **Compute every result from the inputs.** Show units and distinguish example assumptions from calculated results. Use full calculation precision until display rounding.
-4. **Same anatomy every time.** Header → controls → result → visual → takeaway. Learners should never have to re-learn how a widget works.
+4. **Same anatomy every time.** Header → controls → result → visual → takeaway. Learners should never have to re-learn how a Widget works.
 5. **Quiet chrome, loud numbers.** Borders and labels recede; the key number and the main chart series carry the accent.
 6. **No illustration.** No characters, mascots, 3D scenes or decorative icons. Shapes exist only to encode data. (A 24px stroke person icon may label a party such as "lenders" or "owners"; that's the only figure allowed.)
 
@@ -23,7 +23,7 @@ Diversify uses Vercel Labs json-render to render a catalog of teaching widgets i
 
 ```
 ┌─ Widget shell ─────────────────────────────────────────────┐
-│ Session 7: Valuing contractual claims (bonds)   ← eyebrow  │
+│ Class 2 · Basics of finance                     ← eyebrow  │
 │ When rates rise, bond prices fall               ← title    │
 │ A bond promises fixed coupons… Face value ₹1,000.  ← desc  │
 │                                                            │
@@ -49,13 +49,13 @@ Order is fixed. Optional slots: description, secondary result, legend, footnote.
 
 | Property | Value |
 |---|---|
-| Width | 100% of the space it is given (the Widget pane in a Lesson), `max-width: 760px` |
+| Width | 100% of the space it is given (the Widget pane in a Lesson, a slot on the landing page), `max-width: 760px` |
 | Height | Auto (mockups are 760 × 720 for comparison only) |
-| Padding | `28px 32px` (20px 18px when the widget is narrower than 600px) |
+| Padding | `28px 32px` (20px 18px when the Widget is narrower than 600px) |
 | Background | `--surface` |
 | Border | 1px `--line`, radius 12px |
-| Layout | Flex column, `gap: 20px` between slots |
-| Container | `container-type: inline-size` so blocks respond to the widget's width, not the viewport |
+| Layout | A column with `gap: 20px` between slots (16px when the Widget is narrower than 600px) |
+| Container | `container-type: inline-size` so blocks respond to the Widget's width, not the viewport |
 
 In code the shell is two elements, because a container cannot restyle itself. The outer `widget-shell` is the size container, named `widget`, and holds the 760px maximum. The inner `widget` carries the background, border and padding. Use the `WidgetShell` component (`app/widget-shell.tsx`) for both, in a Lesson or on any other page, and write the Widget's responsive rules as `@container widget (…)`. Units such as `cqi` then measure the Widget too.
 
@@ -63,12 +63,12 @@ Inner panels (result panel, explain panel) use `--bg` fill, 1px `--line`, radius
 
 ---
 
-## 4. Typography inside widgets
+## 4. Typography inside Widgets
 
 | Element | Style |
 |---|---|
-| Eyebrow | Geist 13/21, `--muted`, sentence case: `Session N: Topic` |
-| Title | Newsreader 30/36, weight 500. The claim, not the topic. ≤ 50 characters so it fits one line |
+| Eyebrow | Geist 13/21, `--muted`, sentence case: the Widget's Class, "Class N · Title", as a link (§8) |
+| Title | Newsreader 30/36, weight 500 (about 26px when the Widget is narrower than 600px). The claim, not the topic. ≤ 50 characters so it fits one line at full width |
 | Description | Geist 15/24, `--muted`, `max-width: 62ch`, 1–2 sentences, ≤ 200 characters. Sets up the example |
 | Input label | Geist 14/22, `--text` |
 | Input value | Geist 14/22, weight 600, tabular, with unit (`8%`, `₹120 cr`, `10`) |
@@ -80,13 +80,15 @@ Inner panels (result panel, explain panel) use `--bg` fill, 1px `--line`, radius
 | Legend | Geist 13px, `--muted` |
 | Footnote | Geist 13/20, `--muted`, ≤ 2 sentences |
 
-All numbers anywhere in a widget use `font-variant-numeric: tabular-nums`.
+All numbers anywhere in a Widget use `font-variant-numeric: tabular-nums`.
 
 ---
 
 ## 5. Blocks
 
-The closed set. A widget uses only these.
+The closed set. A Widget uses only these, and `squares` from §14.
+
+Built so far: `controls`, `result`, `table` (as the comparison), `barChart`, `lineChart`, `squares` and `footnote`. The other blocks are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
 
 ### 5.1 `controls`
 - One row, `display: flex; gap: 20px; align-items: flex-end`. Wraps to one control per row below 600px.
@@ -97,7 +99,7 @@ The closed set. A widget uses only these.
 
 ### 5.2 `result`
 - Panel (`--bg`, 1px `--line`, radius 12, padding 16/20). Flex row, `gap: 20–24px`, `align-items: flex-end`.
-- **Primary** (flex 1): label → key number → note. Exactly one per widget.
+- **Primary** (flex 1): label → key number → note. Exactly one per Widget.
 - **Secondary** (optional, flex 0 0 200–220px, `border-left: 1px solid var(--line); padding-left: 20px`): label → value (22–28px) → note. Use for a "what if" (e.g. "If the yield rises by 1%") or a second view of the same answer.
 - Below 600px the secondary stacks under the primary and swaps its left border for a top border.
 
@@ -106,7 +108,7 @@ The closed set. A widget uses only these.
 - No panel fill. `border-top` + `border-bottom` 1px `--line`, padding `14px 0`. Columns flex 1, separated by 1px `--line` left borders with 16–20px padding. Values 24–32px / 600.
 
 ### 5.4 `formula`
-- Replaces `result` when the lesson *is* a formula (Gordon growth).
+- Replaces `result` when the Lesson *is* a formula (Gordon growth).
 - Panel styling as `result`. Terms are live values (26px / 600) each with a 12px `--muted` caption; operators (`÷ × − + =`) in 26px `--muted`, `aria-hidden`. The answer sits right-aligned at key-number size.
 
 ### 5.5 `table`
@@ -154,7 +156,7 @@ For a structure where area = amount (the financial balance sheet).
 - Fills: `--raised` (text `--text`), `--chart-2` (text `#000212` in both themes), `--accent` (text `--on-accent`).
 
 ### 5.12 `distribution`
-A `lineChart` preset for risk widgets. The x-axis is return and y is probability density. Label the shaded tail and use a dashed mean line. Pair it with probabilities in words, such as “Chance of losing money: 34.5%”.
+A `lineChart` preset for risk Widgets. The x-axis is return and y is probability density. Label the shaded tail and use a dashed mean line. Pair it with probabilities in words, such as “Chance of losing money: 34.5%”.
 
 ### 5.13 `footnote`
 One or two sentences in 13px `--muted`: the takeaway in plain words, then the assumptions ("Assumes market risk of 18%…"). Required whenever inputs are illustrative.
@@ -174,7 +176,7 @@ One or two sentences in 13px `--muted`: the takeaway in plain words, then the as
 | A payoff with gains and losses | `statRow` | `lineChart` with gain/loss areas |
 | A choice between concepts | — | `explain` |
 
-Twelve reference concepts for future lessons:
+Twelve reference concepts for future Lessons:
 
 | # | Widget | Inputs | Result | Visual |
 |---|---|---|---|---|
@@ -218,14 +220,16 @@ Twelve reference concepts for future lessons:
 
 ### 7.3 Inputs
 - Slider ranges must keep the math valid (cost of equity min 8% > growth max 7%; discount rate > terminal growth).
-- Pick defaults that produce a sensible, teachable number and match any tutor text.
+- Pick defaults that produce a sensible, teachable number and match any Tutor text.
 - Step sizes: whole numbers for counts and years, 0.25–0.5 for rates, round amounts for money.
 
 ### 7.4 Golden values (unit-test these)
 
-The pilot fixes the future payment at ₹110 in one year. Present values at 10%, 20%, and 25% are ₹100, ₹91.67, and ₹88. The 10% → 20% comparison reports −₹8.33 in present value and keeps ₹110 in both scenarios. The checkpoint uses a fresh ₹240 payment, shown as ₹218.18 at 10% and ₹200 at 20% after the learner passes.
+The present-value Lesson (Class 2 · Lesson 1) fixes the future payment at ₹110 in one year. Present values at 10%, 20%, and 25% are ₹100, ₹91.67, and ₹88. The 10% → 20% comparison reports −₹8.33 in present value and keeps ₹110 in both scenarios. The checkpoint uses a fresh ₹240 payment, shown as ₹218.18 at 10% and ₹200 at 20% after the learner passes.
 
-Reference fixtures for future widgets:
+The landing Widgets' golden values (present value, compound growth, basis points, two-asset volatility) are in `test/widget-maths.test.ts`.
+
+Reference fixtures for future Widgets:
 
 | Widget | Inputs | Expected |
 |---|---|---|
@@ -245,7 +249,7 @@ Reference fixtures for future widgets:
 
 ## 8. Copy
 
-- **Eyebrow:** `Session N: <session name>` from the course outline. Generated widgets use `Your question` instead.
+- **Eyebrow:** the Widget's Class, "Class N · Title" ("Class 2 · Basics of finance"), read from the Class catalogue and never typed into the Widget. It is a link to that Class's page: 44px tall, `--muted`, underlined in `--line`, `--text` on hover. One component draws it on the landing page and in a Lesson (`WidgetClass` in `app/widget-shell.tsx`). A Widget the Tutor opens to answer a question (the comparison) says `Your question` instead, as plain text.
 - **Title:** the insight as a short sentence, no full stop. ✓ "When rates rise, bond prices fall" ✗ "Bond pricing".
 - **Description:** what's going on and the example's setup ("Face value ₹1,000, coupons paid yearly"). Define jargon in plain words the first time.
 - **Labels:** nouns, sentence case, ≤ 28 characters. Clarify jargon in brackets: "Spread (standard deviation)".
@@ -258,7 +262,7 @@ Reference fixtures for future widgets:
 
 ## 9. Interaction and performance
 
-- Show the learner what their input changes and which assumptions stay fixed. Pair a native range with a labelled exact-value field. For the pilot, accept 0–40% in 0.25-point steps, start at 10%, and offer one reset. Keep the last valid scenario visible while the learner corrects invalid input.
+- Show the learner what their input changes and which assumptions stay fixed. Pair a native range with a labelled exact-value field. The present-value Lesson's Widget accepts 0–40% in 0.25-point steps, starts at 10%, and offers one reset. Keep the last valid scenario visible while the learner corrects invalid input.
 - Recalculate locally from typed inputs. Rate edits update both the key number and its visual in the next paint. Saved progress syncs separately. Record slider-to-paint, question-to-text, and question-to-comparison timings locally with the browser Performance API.
 - Read the current state at Send. The captured rate and baseline belong to that question. Render the returned comparison with those read-only rates, plus a clear label for the unchanged payment. Changing the live rate keeps the question’s comparison intact.
 - Retain the learner’s pane width across reloads. The comparison requests extra workspace width when room allows, then closing it restores the preferred split. Use container queries on the Widget shell to adjust table spacing to the Widget's own width.
@@ -275,13 +279,13 @@ Reference fixtures for future widgets:
 
 ---
 
-## 11. json-render catalog and tutor contract
+## 11. json-render catalog and Tutor contract
 
-Build the catalog in `@json-render/core` and register React components in `@json-render/react`. Use the library’s rooted `{ root, elements }` format for authored and tutor-requested views. The application builds the spec and validates the comparison payload before rendering. The catalog owns typography, colors, formatting, and interaction.
+Build the catalog in `@json-render/core` and register React components in `@json-render/react`. Use the library’s rooted `{ root, elements }` format for authored and Tutor-requested views. The application builds the spec and validates the comparison payload before rendering. The catalog owns typography, colors, formatting, and interaction.
 
 | Component | Contract |
 |---|---|
-| `PresentValueExperiment` | Reads and edits the shared lesson rate. Renders the one-year payment, current present value, signed delta, and timeline from the tested calculation. |
+| `PresentValueExperiment` | Reads and edits the shared Lesson rate. Renders the one-year payment, current present value, signed delta, and timeline from the tested calculation. |
 | `PresentValueComparison` | Accepts the fixed baseline rate, question rate, and `futureCashFlow` highlight. Renders a read-only table with starting and captured columns for the rate, present value, and unchanged payment. |
 
 Example comparison spec for 10% versus 20%:
@@ -303,24 +307,24 @@ Example comparison spec for 10% versus 20%:
 }
 ```
 
-The tutor emits a typed comparison event with its question ID. The client checks the ID and rate against the request snapshot and stores the comparison with that turn. A comparison can be reopened from the tutor reply. The current lesson step and live rate stay learner-controlled. If a comparison event is unusable, retain the experiment and the tutor text.
+The Tutor emits a typed comparison event with its question ID. The client checks the ID and rate against the request snapshot and stores the comparison with that turn. A comparison can be reopened from the Tutor reply. The current Lesson step and live rate stay learner-controlled. If a comparison event is unusable, retain the experiment and the Tutor text.
 
-Extend the catalog with a reviewed component when a lesson needs a new interaction. Add inputs with units and valid ranges, reference cases for the formula, a compact layout, and a text equivalent before publishing the widget.
+Extend the catalog with a reviewed component when a Lesson needs a new interaction. Add inputs with units and valid ranges, reference cases for the formula, a compact layout, and a text equivalent before publishing the Widget.
 
 ---
 
 ## 12. Don'ts
 
 - No second key number competing with the first (put it in `secondary`).
-- No more than 3 chart series, no gridlines, no 3D, no gradients, no shadows, no animated entrances.
+- No more than 3 chart series, no gridlines, no 3D, no gradients, no shadows, no animated entrances. (On the landing page the slot that holds a Widget may reveal on scroll, `DESIGN.md` §7; the Widget's own parts never do.)
 - No pie or donut charts: use `stackedBar` or `blocks`.
 - No decorative icons, illustrations or characters (see §1.6).
-- No free-form HTML, CSS or colors in widget JSON. If it can't be said with the blocks, extend this spec.
+- No free-form HTML, CSS or colors in Widget JSON. If it can't be said with the blocks, extend this spec.
 - No live market numbers unless they come from a real, cited data source; otherwise label inputs "example".
 
 ---
 
-## 13. Checklist for a new widget
+## 13. Checklist for a new Widget
 
 - [ ] Proves one idea and states it in a short title.
 - [ ] Anatomy order: header → controls → result → visual → footnote.
@@ -328,7 +332,7 @@ Extend the catalog with a reviewed component when a lesson needs a new interacti
 - [ ] Distinguishes the key result, fixed assumptions, and signed deltas.
 - [ ] Slider and exact field agree on units, valid ranges, and starting values.
 - [ ] Golden values and boundary cases are unit-tested in the calculation code.
-- [ ] Looks right in dark and light, and at 380px, 600px and 760px widget widths.
+- [ ] Looks right in dark and light, and at 380px, 600px and 760px Widget widths.
 - [ ] Charts have a text equivalent. Gain and loss colors accompany signed values.
 - [ ] Comparison renders the question’s frozen scenario after the learner changes the input.
 
@@ -345,14 +349,14 @@ Four compact Widgets on the landing page let a visitor move the numbers before o
 | A basis point is a hundredth of a percent | Class 5 · Money in the real world | Rate change, 0 to 100 bps in 1 bp steps, starts at 25. An exact field for the same change in percent (0 to 1, two decimals) | The change in percent, `pct2` | Extra interest in the first year on a ₹50,00,000 loan, `inr0` | `squares`: 100 squares make 1%, one filled per basis point |
 | Mixing assets that move differently lowers risk | Class 4 · Diversification | Share in asset A, 0 to 100% in 5% steps, starts at 50%. Correlation, −1 to 1 in 0.1 steps, starts at 0.5 | Volatility of the mix, `pct1` | The same mix at correlation 1 | `lineChart`: volatility against the share in A at the chosen correlation (`--accent`) and at correlation 1 (`--muted`, dashed), with a marker at the current share |
 
-- **Eyebrow:** the Widget's Class, "Class N · Title", as a link to that Class's page (44px tall, underlined in `--line`, `--text` on hover). It replaces `Session N: Topic`.
+- **Eyebrow:** the Widget's Class as a link, by the one rule in §8. Here the Class is the one whose Lesson teaches the Widget's idea (`lib/landing.ts`).
 - **Fixed examples:** inputs that are not controls are fixed and named as examples in the description or the takeaway: the ₹1,10,000 payment, the ₹1,00,000 sum, the ₹50,00,000 loan, and the two assets' volatilities (20% and 10% a year).
 - **Exact fields:** only the basis-points Widget has one, because converting is its point. The other sliders move in steps a keyboard reaches in a few presses, and each speaks its value with its unit ("20% a year", "10 years", "50% in A, 50% in B").
 - **Key number:** an `<output>` tied to the controls that drive it. Then a screen reader also hears the result, not only the slider's value.
 - **Takeaway:** one or two sentences under the visual: what just happened in plain words, then the assumptions. It sits at the foot of the Widget, so takeaways line up when Widgets share a row.
-- **`squares` (new block):** a 10 × 10 grid, 3px gaps, 13.5rem wide at most. Filled squares in `--accent`, empty ones as a 1px `--line` outline, 2px corners. A caption says what one square is worth. Use it only when the idea is a part of a whole that is exactly 100.
-- **Charts:** the line chart is an SVG stretched to its plot with `vector-effect: non-scaling-stroke`. Axis labels, the legend and the marker are HTML, so text never scales below 13px. Each chart has a `role="img"` summary with the current numbers.
+- **`squares` (new block):** a 10 × 10 grid, 3px gaps, 13.5rem wide at most. Filled squares in `--accent`, empty ones as a 1px `--muted` outline (3:1 on `--surface` in both themes, so all 100 can be counted), 2px corners. A caption says what one square is worth. Use it only when the idea is a part of a whole that is exactly 100.
+- **Charts:** the line chart is an SVG stretched to its plot with `vector-effect: non-scaling-stroke`. Axis labels, the legend and the marker are HTML, so text never scales below 13px. Each of the four charts has a `role="img"` summary with the current numbers, the two-bar present-value chart included.
 - **Shell:** the same Widget shell as in a Lesson (`app/widget-shell.tsx`, `<WidgetShell className="landing-widget">`): `.widget-shell` is the size container `widget`, and `.widget` draws the card with 20px 18px of padding, 28px 32px from 600px of Widget width. From 600px the controls also go side by side and the secondary result moves beside the key number. The title (22 to 30px) and the key number (36 to 44px) scale with the Widget's width (`cqi`). In a landing slot the card fills the slot's height, so takeaways line up across a row.
 - **Maths:** `lib/widget-maths.ts`, which imports nothing, so the Widgets do not bring zod or the Class catalogue into the page. Present value is the Lesson's own function, which `lib/lesson.ts` re-exports. Two-asset volatility is summed in whole units (weights in %, volatilities in bps, correlation in hundredths), so correlation −1 gives exactly 0, never `NaN`. Tested in `test/widget-maths.test.ts`.
-- **Code:** one client component per Widget in `app/_landing/`, sharing `widget-parts.tsx`. A Widget takes one prop, its Class (`{ number, title, href }`). `app/_landing/landing-widgets.tsx` builds it on the server from the landing slot (`lib/landing.ts`, which finds each Widget's Class through a Lesson in the Class catalogue) and picks the Widget by slot id, so a slot without a Widget fails the type check.
+- **Code:** one client component per Widget in `app/_landing/`, sharing `widget-parts.tsx`. A Widget takes one prop, its Class (a `ClassLink` from `lib/site-nav.ts`: number, title and address). `lib/landing.ts` finds each slot's Class through a Lesson in the Class catalogue, on the server, and `app/_landing/landing-widgets.tsx` hands it to the Widget and picks the Widget by slot id, so a slot without a Widget fails the type check.
 - **On the landing page:** the four sit in the slots of `DESIGN.md` §5.17, two by two from `60em`. A slot is 343px wide on a 375px phone, about 470px at 1024px and 688px at 1440px and wider, so the 600px layout shows only in the two-column grid at 1440px and above, and in the one-column grid at 768px.
