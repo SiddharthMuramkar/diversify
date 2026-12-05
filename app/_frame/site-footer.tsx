@@ -34,7 +34,7 @@ export default function SiteFooter() {
         </nav>
         <div className="site-footer-end">
           <p>{NOT_ADVICE_NOTE}</p>
-          <ThemeToggle className="button" />
+          <ThemeToggle />
         </div>
       </div>
     </footer>

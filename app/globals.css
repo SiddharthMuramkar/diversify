@@ -1,38 +1,50 @@
-/* Colour tokens. Dark is the default theme; light mirrors it. */
+/* Colour tokens (DESIGN.md §2.1). Dark is the default theme and light mirrors
+   it: one low-chroma ramp, the same hue in both.
+
+   --line draws containers and dividers. --line-strong draws the edge of
+   anything a visitor can operate (an input, a secondary button, a floating
+   menu, a hovered card or link, the pane divider) and the outline of an
+   empty mark; it holds 3:1 on --bg and on --surface. --raised is the hover
+   and selected fill. --muted is for text, never a resting border.
+
+   lib/theme.ts and app/brand-image.tsx restate a few of these values.
+   test/tokens.test.ts fails when they drift or a contrast floor is broken. */
 :root,
 [data-theme="dark"] {
   --font-sans: "Geist Variable";
   --font-serif: "Newsreader Variable";
-  --bg: #000212;
-  --surface: #070d24;
-  --raised: #22396f;
-  --line: #1b2b55;
-  --text: #ffffff;
-  --muted: #b3bcd6;
+  --bg: #05101c;
+  --surface: #0f1c29;
+  --raised: #1c2b3b;
+  --line: #243444;
+  --line-strong: #5b6e83;
+  --text: #edf1f6;
+  --muted: #9cabbc;
   --accent: #ffffff;
-  --on-accent: #000212;
+  --on-accent: #05101c;
   --chart-2: #6e86c2;
   --user: #22396f;
   --user-text: #ffffff;
-  --gain: #6fd49b;
-  --loss: #f4a08f;
+  --gain: #70d8ac;
+  --loss: #ff9bad;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
   --bg: #ffffff;
-  --surface: #f5f7fc;
-  --raised: #e6ebf5;
-  --line: #dce2f0;
-  --text: #000212;
-  --muted: #4b5378;
-  --accent: #000212;
+  --surface: #f4f7fb;
+  --raised: #dee5ed;
+  --line: #d2dae4;
+  --line-strong: #718295;
+  --text: #05101c;
+  --muted: #445466;
+  --accent: #05101c;
   --on-accent: #ffffff;
   --chart-2: #6e86c2;
   --user: #22396f;
   --user-text: #ffffff;
-  --gain: #1b6e45;
-  --loss: #a8352a;
+  --gain: #137253;
+  --loss: #b2374b;
   color-scheme: light;
 }
 
@@ -184,7 +196,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   padding: var(--space-8) var(--space-16);
   color: var(--text);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   cursor: pointer;
   font-size: var(--text-small);
@@ -316,7 +328,7 @@ main:focus { outline: none; }
   max-inline-size: min(24rem, calc(100vw - 2 * var(--gutter)));
   padding: var(--space-8);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-card);
 }
 
@@ -592,7 +604,7 @@ main:focus { outline: none; }
 /* One mark per Lesson, filled when the Lesson is Available. The count beside
    it says the same thing in words, so the marks are hidden from readers. */
 .about-roadmap-meter { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--muted); border-radius: 2px; }
+.about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--line-strong); border-radius: 2px; }
 .about-roadmap-meter [data-status="Available"] { background: var(--accent); border-color: var(--accent); }
 
 @container roadmap (min-width: 38rem) {
@@ -775,7 +787,7 @@ main:focus { outline: none; }
   white-space: nowrap;
 }
 
-.status-tag[data-status="Available"] { border-color: var(--muted); color: var(--text); font-weight: 600; }
+.status-tag[data-status="Available"] { border-color: var(--line-strong); color: var(--text); font-weight: 600; }
 
 .lesson-position {
   display: flex;
@@ -803,7 +815,7 @@ main:focus { outline: none; }
   text-decoration: none;
 }
 
-.previous-next-link:hover { background: var(--raised); }
+.previous-next-link:hover { background: var(--raised); border-color: var(--line-strong); }
 .previous-next-label { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
 .previous-next-link:hover .previous-next-label { color: var(--text); }
 .previous-next-title { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; text-wrap: balance; }
@@ -832,7 +844,7 @@ main:focus { outline: none; }
 .topic-card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
 .topic-card-link:focus-visible { outline: none; }
 .topic-card:has(.topic-card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.topic-card:has(.topic-card-link:hover) { border-color: var(--muted); }
+.topic-card:has(.topic-card-link:hover) { border-color: var(--line-strong); }
 .topic-card:has(.topic-card-link:hover) .topic-card-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .topic-card-description { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
 .topic-card-meta { margin-block-start: var(--space-4); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
@@ -1228,7 +1240,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   min-inline-size: 44px;
   max-inline-size: 100%;
   padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   color: var(--text);
   background: var(--bg);
@@ -1266,7 +1278,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   inset-block: 0;
   inset-inline-start: calc(50% - .5px);
   inline-size: 1px;
-  background: var(--muted);
+  background: var(--line-strong);
 }
 
 .splitter-grip {
@@ -1274,7 +1286,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   inline-size: 10px;
   block-size: 34px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
 }
 
@@ -1283,7 +1295,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   content: "";
   position: absolute;
   inset: 8px 2px;
-  border-inline: 1px solid var(--muted);
+  border-inline: 1px solid var(--line-strong);
 }
 
 .splitter:hover::before { background: var(--muted); }

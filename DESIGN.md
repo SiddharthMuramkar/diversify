@@ -25,21 +25,27 @@ Site colors are CSS custom properties. The site frame and Lesson panes use the s
 
 | Token | Dark (default) | Light | Used for |
 |---|---|---|---|
-| `--bg` | `#000212` | `#FFFFFF` | Page background |
-| `--surface` | `#070D24` | `#F5F7FC` | Lesson panes, cards, default Widget shell |
-| `--raised` | `#22396F` | `#E6EBF5` | Hover and selected fills |
-| `--line` | `#1B2B55` | `#DCE2F0` | All 1px borders, dividers, chart baseline |
-| `--text` | `#FFFFFF` | `#000212` | Primary text |
-| `--muted` | `#B3BCD6` | `#4B5378` | Secondary text, labels, captions, inactive nav |
-| `--accent` | `#FFFFFF` | `#000212` | Primary button, key number, main chart series, focus ring, slider fill |
-| `--on-accent` | `#000212` | `#FFFFFF` | Text on `--accent` |
+| `--bg` | `#05101C` | `#FFFFFF` | Page background, the fill of an input, the browser's theme colour (§9.3) |
+| `--surface` | `#0F1C29` | `#F4F7FB` | Lesson panes, cards, default Widget shell |
+| `--raised` | `#1C2B3B` | `#DEE5ED` | Hover and selected fills |
+| `--line` | `#243444` | `#D2DAE4` | Containers and dividers: the 1px border of a card, pane or Widget, a rule, a chart baseline |
+| `--line-strong` | `#5B6E83` | `#718295` | The edge of anything operable (an input, a secondary button, a floating menu, a hovered card or link, the pane divider) and the outline of an empty mark |
+| `--text` | `#EDF1F6` | `#05101C` | Primary text |
+| `--muted` | `#9CABBC` | `#445466` | Secondary text, labels, captions, inactive nav. Text only, never a resting border |
+| `--accent` | `#FFFFFF` | `#05101C` | Primary button, focus ring, the 2px rule under the current section or step |
+| `--on-accent` | `#05101C` | `#FFFFFF` | Text on `--accent` |
 | `--chart-2` | `#6E86C2` | `#6E86C2` | Second chart series, legend swatch |
 | `--user` | `#22396F` | `#22396F` | The learner's chat bubbles |
 | `--user-text` | `#FFFFFF` | `#FFFFFF` | Text inside `--user` bubbles |
-| `--gain` | `#6FD49B` | `#1B6E45` | Positive changes (numbers only) |
-| `--loss` | `#F4A08F` | `#A8352A` | Negative changes (numbers only) |
+| `--gain` | `#70D8AC` | `#137253` | Positive changes (numbers only) |
+| `--loss` | `#FF9BAD` | `#B2374B` | Negative changes (numbers only) |
 
-Light mode is a mirror of dark: background and text swap, the accent stays "maximum contrast ink", and the two blues (`#22396F`, `#6E86C2`) are identical in both themes so the brand reads the same.
+The neutrals are one low-chroma ramp at a single cool hue, built up from the dark page colour `#05101C`. Light mode is a mirror of dark: background and text swap (light `--text` is dark `--bg`), the accent stays "maximum contrast ink", and the two blues (`#22396F`, `#6E86C2`) are identical in both themes so the brand reads the same. `--gain` and `--loss` are the Widget palette's green and red (`--widget-gain`, `--widget-loss`), so the site has one green and one red.
+
+Borders:
+- `--line` separates. It is quiet on purpose (about 1.4:1 on `--bg`) and never the only sign that something can be used.
+- `--line-strong` marks what a visitor can operate or count, and holds 3:1 on `--bg` and on `--surface` (§2.3).
+- `--muted` is a text colour. The pane divider turns `--muted` under the pointer (§5.16); no border rests in it.
 
 ### 2.2 The 60-30-10 rule
 
@@ -47,32 +53,38 @@ Measured by screen **area**. Widget palettes follow [their own rules](WIDGETS.md
 
 | Share | Dark | Light |
 |---|---|---|
-| 60% dominant | `--bg` `#000212` | `--bg` `#FFFFFF` |
-| 30% secondary | `--surface` `#070D24` + `--line` `#1B2B55` | `--surface` `#F5F7FC` + `--line` `#DCE2F0` |
-| 10% accent | `--accent` `#FFFFFF` plus the blues `#22396F` / `#6E86C2` | `--accent` `#000212` plus the blues `#22396F` / `#6E86C2` |
+| 60% dominant | `--bg` `#05101C` | `--bg` `#FFFFFF` |
+| 30% secondary | `--surface` `#0F1C29` + `--line` `#243444` | `--surface` `#F4F7FB` + `--line` `#D2DAE4` |
+| 10% accent | `--accent` `#FFFFFF` plus the blues `#22396F` / `#6E86C2` | `--accent` `#05101C` plus the blues `#22396F` / `#6E86C2` |
 
 Rules:
-- Accent area is reserved for: the one primary button per view, the key number, the main chart series, the learner's chat bubbles, focus rings. If more than ~10% of a screen is accent, something is wrong.
+- Accent area is reserved for: the one primary button per view, the rule under the current section or step, the learner's chat bubbles, focus rings. If more than ~10% of a screen is accent, something is wrong. `--accent` is not a chart colour: a Widget draws its data from its own palette (`WIDGETS.md` §3).
 - When the site uses gain and loss colors on numbers, include a sign or arrow (`▲` / `▼`, `+` / `−`).
 - Never use the blues as page or card backgrounds. The brand mark and icons use the same fixed blue tile (§5.11).
 
 ### 2.3 Contrast (checked, WCAG 2.x)
 
-| Pair | Ratio |
-|---|---|
-| `#FFFFFF` on `#000212` | 20.6:1 |
-| `#B3BCD6` on `#070D24` | 10.1:1 |
-| `#6FD49B` on `#070D24` | 10.6:1 |
-| `#F4A08F` on `#070D24` | 9.4:1 |
-| `#6E86C2` on `#070D24` (graphics) | 5.4:1 |
-| `#FFFFFF` on `#22396F` (user bubble) | 11.2:1 |
-| `#000212` on `#F5F7FC` | 19.3:1 |
-| `#4B5378` on `#FFFFFF` | 7.5:1 |
-| `#1B6E45` on `#F5F7FC` | 5.8:1 |
-| `#A8352A` on `#F5F7FC` | 6.1:1 |
-| `#6E86C2` on `#F5F7FC` (graphics) | 3.3:1 |
+| Pair | Dark | Light | Floor |
+|---|---|---|---|
+| `--text` on `--bg` | 16.8:1 | 19.1:1 | 15:1 |
+| `--text` on `--surface` | 15.1:1 | 17.8:1 | 14:1 |
+| `--muted` on `--bg` | 8.1:1 | 7.7:1 | 7:1 |
+| `--muted` on `--surface` | 7.3:1 | 7.2:1 | 7:1 |
+| `--muted` on `--raised` | 6.1:1 | 6.1:1 | 6:1 |
+| `--line-strong` on `--bg` (edges) | 3.6:1 | 3.9:1 | 3:1 |
+| `--line-strong` on `--surface` (edges) | 3.2:1 | 3.6:1 | 3:1 |
+| `--on-accent` on `--accent` | 19.1:1 | 19.1:1 | 15:1 |
+| `--user-text` on `--user` (user bubble) | 11.1:1 | 11.1:1 | 7:1 |
+| `--chart-2` on `--surface` (graphics) | 4.8:1 | 3.3:1 | 3:1 |
+| `--widget-primary` on `--surface` | 8.4:1 | 6.9:1 | 4.5:1 |
+| `--widget-reference` on `--surface` | 9.7:1 | 5.4:1 | 4.5:1 |
+| `--widget-gain` (and `--gain`) on `--surface` | 9.9:1 | 5.4:1 | 4.5:1 |
+| `--widget-loss` (and `--loss`) on `--surface` | 8.6:1 | 5.5:1 | 4.5:1 |
+| `--widget-risk` on `--surface` | 10.2:1 | 5.5:1 | 4.5:1 |
 
-Minimums: body text 4.5:1, large text and chart marks 3:1. Any new color must be checked before it ships.
+Ratios are rounded down. `test/tokens.test.ts` reads the tokens from `app/globals.css` and fails when a pair falls below its floor. Every Widget palette colour is held to the text minimum because Widgets set labels and formulas in them. The five are close in lightness, so a Widget never tells two of them apart by hue alone (`WIDGETS.md` §3).
+
+Minimums: body text 4.5:1, large text, chart marks and the edge of a control 3:1. Any new color must be checked before it ships.
 
 ---
 
@@ -210,12 +222,12 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 - Left: a home link with a `1em` square bars mark (§5.11) and the wordmark "Diversify" (Newsreader `--text-wordmark`/600, `--text`, no underline). The mark sits at the wordmark’s optical center with a `--space-8` gap. The mark is decorative, so the link’s accessible name is "Diversify". The link keeps its `--target` (44px) minimum height. The top bar reserves `--wordmark-reserved-width` (4.75em) for the text so the navigation stays in place as Newsreader loads.
 - Nav: "Topics" and "About", Geist `--text-chat`. Inactive = `--muted`, 400. Hover = `--raised` fill, `--text`.
 - **Current section** = `--text`, weight 600 and a 2px `--accent` rule under the label, so it never rests on color alone. A link to the page being shown carries `aria-current="page"`. A link or button for a section that contains it carries `aria-current="true"`. "Topics" is current on `/topics` and on every page below it.
-- **Topics menu**: "Topics" is a button with a small chevron that opens a panel under it (`--surface`, 1px `--line`, radius 12px, 8px padding). The panel lists the five Topics. Each row is the Topic name over a `caption` line such as "Topic 2 · 1 of 5 Lessons available", read from the catalogue. A last row, "All Topics", goes to `/topics`.
+- **Topics menu**: "Topics" is a button with a small chevron that opens a panel under it (`--surface`, 1px `--line-strong` because it floats over the page, radius 12px, 8px padding). The panel lists the five Topics. Each row is the Topic name over a `caption` line such as "Topic 2 · 1 of 5 Lessons available", read from the catalogue. A last row, "All Topics", goes to `/topics`.
   - It opens on click, Enter or Space, and also while a mouse pointer rests on it. Moving focus onto the button does not open it.
   - It closes on Escape (focus returns to the button), on a click outside, when focus leaves it, and after a link in it is followed.
   - It is a plain list of links behind a button with `aria-expanded`. Tab moves through it. No menu roles, no arrow keys.
 - Right, an icon-only theme button shows a sun in dark mode or a moon in light mode. Its accessible name describes the action. A visitor sees "Sign in" and "Sign up". A signed-in learner sees "Sign out". Display account actions only when sign-in is configured.
-- **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the lockup and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Topics with the five Topics, About), the theme toggle and the account actions, and a "Close" button at the top.
+- **Small screens** (below `48em`, which is 768px at the default text size): the bar shows the lockup and one "Menu" button. The button opens a full-screen dialog with the same links (Home, Topics with the five Topics, About), the same icon-only theme button and the account actions, and a "Close" button at the top.
   - The dialog is a native modal `<dialog>`: focus stays inside it, Escape closes it and focus returns to "Menu". The page behind cannot be reached or scrolled.
   - It also closes after a link is followed, and if the window grows wide enough for the full bar.
   - The breakpoint is in `em`, so a reader with large text gets the menu sooner instead of a crowded bar.
@@ -256,10 +268,10 @@ A chart of what a total is made of (`WIDGETS.md` §5.10). When several bars shar
 | Variant | Fill | Text | Border | Weight |
 |---|---|---|---|---|
 | Primary | `--accent` | `--on-accent` | none | 600 |
-| Secondary | transparent | `--text` | 1px `--line` | 500 |
+| Secondary | transparent | `--text` | 1px `--line-strong` | 500 |
 | Quiet | transparent | `--text` | none | 500 |
 
-All: min-height 44px, radius 8px, padding 8px above and below and 16px at the sides (12px for quiet, 18px for the landing page's calls to action), Geist 14–15px. Hover: secondary and quiet get `--raised` fill; primary lowers opacity to 0.9. One primary button per view. Quiet works for secondary actions such as the theme toggle, "Sign in", and a Widget's reset. The icon-only theme control has a 44px target and an accessible action name.
+All: min-height 44px, radius 8px, padding 8px above and below and 16px at the sides (12px for quiet, 18px for the landing page's calls to action), Geist 14–15px. Hover: secondary and quiet get `--raised` fill; primary lowers opacity to 0.9. One primary button per view. Quiet works for secondary actions such as the theme toggle, "Sign in", and a Widget's reset. The icon-only theme control has a 44px target and an accessible action name; it is one quiet button, drawn the same in the top bar, the small-screen menu and the footer. The edge of a secondary button is `--line-strong`, not `--line`: the edge is what shows it can be pressed (§2.1).
 
 ### 5.9 Charts
 - Main series `--accent`, second series `--chart-2`. Baseline and gridlines `--line`. Axis and labels `caption`, `--muted`; values tabular.
@@ -275,13 +287,13 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - **On the page:** the top bar and footer draw the mark as a decorative inline SVG with fixed `1em` dimensions. Its colors stay the same in both themes. In light theme the tile sits on white.
 - **Icons:** the 32px browser-tab icon uses the usual 8px tile corners, so every edge lands on a whole pixel. The 180px home-screen icon uses a square tile that the device rounds. The PNG and SVG renderers share the drawing in `lib/brand-mark.ts`.
 - **Share image:** 1200 × 630 on the dark `--bg`. The centered 120px mark sits 40px above the centered wordmark "Diversify" (Newsreader 600, 136px, `--text`). The tagline "Learn how money works. Then learn to diversify." (Newsreader 400, 46px, `--muted`) keeps one sentence per line. A centered 630 × 630 crop contains the entire mark, wordmark and both lines.
-- Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark token values and `assets/fonts` holds static Newsreader cuts for the share image. Update them when a token or the serif changes.
+- Generated images cannot read CSS tokens or the bundled woff2 fonts. `app/brand-image.tsx` restates the dark values of `--bg`, `--text` and `--muted`, and `assets/fonts` holds static Newsreader cuts for the share image. Update them when a token or the serif changes; `test/tokens.test.ts` fails while the restated colours differ from the tokens.
 
 ### 5.12 Footer
 - The footer sits below the content on browsing pages and Lesson previews, with a 1px `--line` top border, `--bg` fill, and `small` text in `--muted`.
 - Left: the same home-link lockup as the top bar (§5.1) above the tagline (Newsreader `prose`, `--muted`).
 - Right: two link lists with a `small`/600 `--text` heading each. "Topics" lists the five Topics and "All Topics". "Diversify" lists Home and About. Links are `--muted`, and `--text` with an underline on hover.
-- The bottom row pairs the note from `lib/brand.ts` with the same sun or moon theme button as the top bar.
+- The bottom row pairs the note from `lib/brand.ts` with the same quiet sun or moon theme button as the top bar (§5.8), with no border of its own.
 - Below `48em` the three parts stack.
 
 ### 5.13 Not-found page
@@ -297,7 +309,7 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - **Running text** is Newsreader `prose` within `--measure`, `--space-16` between paragraphs. A link inside it is `--text` with a 1px underline.
 - **How a Lesson works:** one `prose` sentence introduces taking Key ideas one at a time. Then two §5.4 cards, "The Tutor explains" and "You move the Widgets", each with an `h3` and `body` text in `--muted`. They sit side by side when each can be 15rem wide and stack otherwise. A final `prose` paragraph explains that each Key idea ends with a Checkpoint the learner must answer correctly, and that the Lesson ends with a review. The landing page (§5.17) and About use the same copy from `lib/lesson-guide.ts`.
 - **Principles:** a list, not cards. Each is an `h3` over one `prose` paragraph, with a 1px `--line` rule between items.
-- **Roadmap:** one `--surface` card holding an ordered list of the five Topics. Each row is a single link to the Topic page, at least 44px tall, `--raised` on hover. Left: "Topic N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (2px corners, so it is a bar and not a pill; 1px `--muted` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. The card is a size container: when it is narrower than 38rem every row puts its marks under its title, and from 38rem every row keeps them on the right. The marks can wrap on narrow screens. All five rows always take the same shape. A line above the card gives the total in the sentence the Topics index uses (§5.15). Under the card sits the page's one primary button, "Browse the Topics".
+- **Roadmap:** one `--surface` card holding an ordered list of the five Topics. Each row is a single link to the Topic page, at least 44px tall, `--raised` on hover. Left: "Topic N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (2px corners, so it is a bar and not a pill; 1px `--line-strong` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. The card is a size container: when it is narrower than 38rem every row puts its marks under its title, and from 38rem every row keeps them on the right. The marks can wrap on narrow screens. All five rows always take the same shape. A line above the card gives the total in the sentence the Topics index uses (§5.15). Under the card sits the page's one primary button, "Browse the Topics".
 - Everything in the roadmap is read from the Topic catalogue (`lib/catalogue.ts`). A Topic has no status word of its own: its count is its status.
 - **Not investment advice:** the sentence from `lib/brand.ts`, the same one as the footer (§5.12), set in Newsreader `h3` inside a `--surface` card, followed by `prose`.
 - A secondary button at the end of "How a Lesson works" names and opens the first Available Lesson, currently Topic 1 · Lesson 1, "What do a company's accounts tell you?".
@@ -308,11 +320,11 @@ All three are reading-width pages (`page-shell page-content`) and read every Top
 
 **Shared pieces** (in `app/_topics/`, words in `lib/topic-pages.ts`):
 - **Breadcrumbs:** Topics › Topic › Lesson, above the title of a Topic page and a Lesson page. A `nav` labelled "Breadcrumbs" holding an ordered list of links in `small`, `--muted`, each 44px tall, underlined on hover. The last link is the page itself: `--text`, weight 600, `aria-current="page"`. The "›" between steps is drawn in CSS and is not read out. A long trail wraps; nothing is cut short.
-- **Lesson status tag:** the exact word "Available" or "In progress" and no other. `caption`, 1px border, 4px corners, 2px by 8px padding. Not a pill, and never green or red: `--gain` and `--loss` are for signed numbers. "In progress" is `--muted` at 400 with a `--line` border. "Available" is `--text` at 600 with a `--muted` border. The word carries the meaning, not the colour.
+- **Lesson status tag:** the exact word "Available" or "In progress" and no other. `caption`, 1px border, 4px corners, 2px by 8px padding. Not a pill, and never green or red: `--gain` and `--loss` are for signed numbers. "In progress" is `--muted` at 400 with a `--line` border. "Available" is `--text` at 600 with a `--line-strong` border. The word carries the meaning, not the colour.
 - **Position line:** "Topic N · Lesson M" (`small`, `--muted`, tabular) with the Lesson's minutes when set, then its status tag. The line sits directly above the title in the preview and Tutor pane.
 - **Lesson minutes:** `N min` from the catalogue, in muted, tabular text at the surrounding metadata size. Keep the value and unit together. Use the same treatment in the position line and the Topic's Lesson rows.
-- **Previous and next** appear below In progress Lesson previews. Each bordered link shows the position above the Lesson title. They follow the catalogue order across Topics. At the ends of the path, show only the link that exists. From `40em` they sit side by side with next on the right. Below that they stack.
-- **Topic list:** an ordered list of the five Topics, one §5.4 card each: "Topic N" (`caption`, `--muted`), the title (Newsreader `h2`, or `h3` under a section heading), the description (`body`, `--muted`, within `--measure`) and "N of M Lessons available" (`small`, tabular). The title is the link and its hit area covers the card. On hover the border turns `--muted` and the title is underlined; the focus ring goes round the whole card. From `60em` the count moves to the card's top right. The landing page uses the same list.
+- **Previous and next** appear below In progress Lesson previews. Each bordered link shows the position above the Lesson title, and takes a `--raised` fill and a `--line-strong` border on hover. They follow the catalogue order across Topics. At the ends of the path, show only the link that exists. From `40em` they sit side by side with next on the right. Below that they stack.
+- **Topic list:** an ordered list of the five Topics, one §5.4 card each: "Topic N" (`caption`, `--muted`), the title (Newsreader `h2`, or `h3` under a section heading), the description (`body`, `--muted`, within `--measure`) and "N of M Lessons available" (`small`, tabular). The title is the link and its hit area covers the card. On hover the border turns `--line-strong` and the title is underlined; the focus ring goes round the whole card. From `60em` the count moves to the card's top right. The landing page uses the same list.
 
 **Page intro.** The three pages open the same way: the title (`display`) over `prose` in `--muted`, as the About header and the landing hero set theirs.
 
@@ -337,6 +349,7 @@ The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). `SplitW
 - An 8px column, the full height of the panes, with a 44px hit area centered on the seam and a `col-resize` cursor.
 - A 1px hairline runs down its middle.
 - A small grip marks where to drag. Hover, keyboard focus, and dragging emphasize the divider. Keyboard focus has a visible ring.
+- The hairline, the grip's edge and its two lines rest in `--line-strong`. Under the pointer the hairline and the edge turn `--muted` and the grip fills with `--raised`; keyboard focus and dragging turn all three `--accent`.
 - It is a focusable `separator` named "Tutor pane width". Left and Right move it 36px, Home and End go to the two limits. A vertical swipe that starts on it still scrolls the page.
 - No transition on any of it. Theme and reduced motion need no special case.
 
@@ -415,17 +428,19 @@ Import the bundled `@fontsource-variable/geist` and `@fontsource-variable/newsre
 ```css
 :root,
 [data-theme="dark"] {
-  --bg: #000212; --surface: #070D24; --raised: #22396F; --line: #1B2B55;
-  --text: #FFFFFF; --muted: #B3BCD6; --accent: #FFFFFF; --on-accent: #000212;
+  --bg: #05101C; --surface: #0F1C29; --raised: #1C2B3B;
+  --line: #243444; --line-strong: #5B6E83;
+  --text: #EDF1F6; --muted: #9CABBC; --accent: #FFFFFF; --on-accent: #05101C;
   --chart-2: #6E86C2; --user: #22396F; --user-text: #FFFFFF;
-  --gain: #6FD49B; --loss: #F4A08F;
+  --gain: #70D8AC; --loss: #FF9BAD;
   color-scheme: dark;
 }
 [data-theme="light"] {
-  --bg: #FFFFFF; --surface: #F5F7FC; --raised: #E6EBF5; --line: #DCE2F0;
-  --text: #000212; --muted: #4B5378; --accent: #000212; --on-accent: #FFFFFF;
+  --bg: #FFFFFF; --surface: #F4F7FB; --raised: #DEE5ED;
+  --line: #D2DAE4; --line-strong: #718295;
+  --text: #05101C; --muted: #445466; --accent: #05101C; --on-accent: #FFFFFF;
   --chart-2: #6E86C2; --user: #22396F; --user-text: #FFFFFF;
-  --gain: #1B6E45; --loss: #A8352A;
+  --gain: #137253; --loss: #B2374B;
   color-scheme: light;
 }
 
@@ -440,7 +455,6 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-input[type="range"] { accent-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -451,13 +465,14 @@ input[type="range"] { accent-color: var(--accent); }
 }
 ```
 
-The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` block under the color tokens.
+The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` block under the color tokens. The Widget palette (`--widget-*`) is defined on `.widget-shell`, once for each theme. `test/tokens.test.ts` reads all four blocks and checks the floors in §2.3.
 
 ### 9.3 Theme switching
 - Theme lives on `<html data-theme="dark|light">`. Default `dark`.
 - The choice is kept in `localStorage` under `diversify-theme`. A small inline script in `<head>` applies it before first paint, so there is no flash. No theme library is used.
 - The icon and accessible name indicate the theme the button switches to.
-- The storage key and the inline script that restores the theme are both in `lib/theme.ts`. The toggle is `app/_frame/theme-toggle.tsx`. Both labels are in the markup and CSS shows the right one, so any number of toggles on a page stay in step without sharing state.
+- The storage key and the inline script that restores the theme are both in `lib/theme.ts`. The toggle is `app/_frame/theme-toggle.tsx`, one quiet icon button used by the top bar, the small-screen menu and the footer. Both labels are in the markup and CSS shows the right one, so any number of toggles on a page stay in step without sharing state.
+- **Browser theme colour.** `lib/theme.ts` also restates the two page colours (`THEME_COLORS`, the `--bg` of each theme). The inline script creates the page's one `<meta name="theme-color">` and sets it for the saved theme, and the toggle updates that same tag, so the browser's own chrome matches the page. React does not render the tag, and Next's `viewport.themeColor` is not used: a tag the script had changed would be added a second time when the page hydrates. Without JavaScript there is no tag and the browser keeps its default.
 
 ---
 
