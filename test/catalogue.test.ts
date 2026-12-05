@@ -170,6 +170,7 @@ test('the Available accounting Lessons lead along the path', () => {
     'where-cash-goes',
     'margins',
     'return-on-capital',
+    'carrying-debt',
   ];
 
   accountingPath.forEach((id, index) => {
@@ -183,7 +184,7 @@ test('the Available accounting Lessons lead along the path', () => {
 
 test('each Topic counts how many of its Lessons are Available', () => {
   assert.deepEqual(listTopics().map((entry) => [entry.title, availableLessonCount(entry)]), [
-    ['Numbers and stats', 9],
+    ['Numbers and stats', 10],
     ['Basics of finance', 1],
     ['Corporate finance and valuation', 0],
     ['Diversification', 0],

@@ -260,7 +260,7 @@ const content: readonly TopicContent[] = [
         id: 'carrying-debt',
         slug: 'carrying-debt',
         title: 'Can the company carry its debt?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Work out what share of a company’s funding comes from debt',
