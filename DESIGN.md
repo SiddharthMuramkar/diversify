@@ -109,8 +109,8 @@ Every number uses `font-variant-numeric: tabular-nums` so columns and changing v
 | `prose` | Newsreader | 18 / 30px (1.65) | 400 | Everything the Tutor says, and long-form text on pages |
 | `wordmark` | Newsreader | 26px | 600 | "Diversify" in the top bar, the footer and the landing hero |
 | `body` | Geist | 16 / 26px (1.6) | 400 | Default UI text, descriptions |
-| `small` | Geist | 14 / 22px | 400 / 600 | Labels, legends, slider values (600) |
-| `caption` | Geist | 13 / 20px | 400 | "Tutor" name tag, field labels, chart axis |
+| `small` | Geist | 14 / 22px | 400 / 600 | A Widget's explanation, tables, Checkpoint options, breadcrumbs and meta lines; pane and footer headings (600) |
+| `caption` | Geist | 13 / 20px | 400 / 600 | "Tutor" name tag, field labels, slider labels and values (600), legends, chart axis |
 | `chat` | Geist | 15 / 22px | 400 | Nav links, the learner's own messages |
 | `key-number` | Geist | 36 to 44px, line-height 1.13, tracking −0.035em, tabular | 600 | The main result in a Widget |
 
@@ -263,6 +263,7 @@ A chart of what a total is made of (`WIDGETS.md` §5.10). When several bars shar
 - Native `<input type="range">` with a real `<label>`. Its colour is the Widget's own: `accent-color: var(--widget-primary)`.
 - Row above the track: label left (`caption`, `--muted`), live value right (`caption`, 600, `--widget-primary`, tabular, with unit).
 - Hit area at least 44px tall, the full width of its field.
+- In a landing Widget the label keeps 4px clear of its control, so the focus ring (§5.10) never meets a descender in the label.
 
 ### 5.8 Buttons
 | Variant | Fill | Text | Border | Weight |
@@ -277,7 +278,7 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - A chart draws its data from the Widget palette, one job per colour (`WIDGETS.md` §3): `--widget-primary` for what the learner moves, `--widget-reference` for what stays fixed, `--widget-gain` and `--widget-loss` for a signed change, `--widget-risk` for risk. `--accent` and `--chart-2` are not chart colours.
 - Two palette colours never touch. Where two marks meet, a 2px gap, a dash, a position of their own or a label separates them, never hue alone.
 - Baseline and guides `--line`. An empty mark that must be counted is outlined in `--line-strong`. Axis and labels `caption`, `--muted`, never smaller; values tabular.
-- Bars: top corners 2 to 3px, flat fills. No 3D extrusion, no gradients, no drop shadows.
+- Bars: top corners 2 to 3px, flat fills. No 3D extrusion, no gradients, no drop shadows. A bar is always as tall as its value: in a stacked bar no band has a minimum size, and a band too thin to draw with its gap is drawn as part of the band under it (`WIDGETS.md` §14).
 - Two or more series always have a legend (the mark as drawn + words). Charts carry an `aria-label` or sit beside their values as text.
 
 ### 5.10 Focus

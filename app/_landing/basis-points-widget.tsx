@@ -21,6 +21,7 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
   const loan = formatRupees0(LOAN_RUPEES);
   const interest = formatRupees0(interestForBps(LOAN_RUPEES, bps));
   const bpsText = `${bps} ${bps === 1 ? "basis point" : "basis points"}`;
+  const unit = bps === 1 ? "bp" : "bps";
 
   function slide(next: number) {
     setPercentDraft(null);
@@ -56,7 +57,7 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
         <RangeField
           id={`${id}-bps`}
           label="Rate change"
-          valueText={`${bps} bps`}
+          valueText={`${bps} ${unit}`}
           spokenText={bpsText}
           min={0}
           max={MAX_BPS}
@@ -80,12 +81,12 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
         </div>
         {/* Always in the page, so that a screen reader hears the message when its text arrives. */}
         <p id={`${id}-error`} className={invalid ? "field-error" : "visually-hidden"} role="status">
-          {invalid && <>Enter 0 to 1, with up to two decimals. Showing {bps} bps for now.</>}
+          {invalid && <>Enter 0 to 1, with up to two decimals. Showing {bps} {unit} for now.</>}
         </p>
       </div>
 
       <WidgetVisual
-        calculation={<>{bps} bps ÷ 100</>}
+        calculation={<>{bps} {unit} ÷ 100</>}
         result={<>= {percent}</>}
         explanation={bps === 0
           ? <>Each square is 1 basis point, and all 100 make 1%. With no change in the rate, the interest on the loan stays as it was.</>
@@ -94,7 +95,7 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
       >
         <div className="bps-layout">
           <div className="widget-readouts">
-            <KeyReadout label={`${bps} bps is`} value={percent} forIds={`${id}-bps ${id}-percent`} />
+            <KeyReadout label={`${bps} ${unit} is`} value={percent} forIds={`${id}-bps ${id}-percent`} />
             <SecondaryReadout label="Extra interest a year" value={interest} note={<>on a {loan} loan</>} />
           </div>
           <div className="bps-grid" role="img" aria-label={`${bps} of 100 squares filled. Each square is 1 basis point.`}>

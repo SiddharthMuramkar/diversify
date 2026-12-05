@@ -73,6 +73,8 @@ export function RangeField({
 // The tinted panel that holds the Widget's answer: the readout and chart, then the
 // calculation that produced them, what it means in a sentence, and the assumptions.
 // The explanation sits under the chart, and beside it once the Widget is wide enough.
+// With `stacked` it stays under the chart at every width: for a visual that reads
+// across the panel's full width and is short, such as two value tracks.
 //
 // The formula is written in two parts, the calculation and its result ("= ₹91,667").
 // When it cannot fit on one line it breaks between them, before the equals sign.
@@ -81,16 +83,18 @@ export function WidgetVisual({
   result,
   explanation,
   assumptions,
+  stacked,
   children,
 }: {
   calculation: ReactNode;
   result: ReactNode;
   explanation: ReactNode;
   assumptions: ReactNode;
+  stacked?: boolean;
   children: ReactNode;
 }) {
   return (
-    <figure className="widget-visual">
+    <figure className={stacked ? "widget-visual widget-visual-stacked" : "widget-visual"}>
       <div className="widget-visual-main">{children}</div>
       <figcaption className="widget-explanation">
         <p className="widget-formula"><span>{calculation}</span> <span>{result}</span></p>

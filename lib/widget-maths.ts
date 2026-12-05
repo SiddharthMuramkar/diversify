@@ -1,6 +1,7 @@
 // Maths and number formats for the Widgets. This module imports nothing, so a client
 // Widget can use it without pulling the catalogue or zod into the browser bundle.
-// Results keep full precision; only the format functions round.
+// Results keep full precision; only the format functions round. The one exception is
+// compound growth, which drops float noise below a millionth of a rupee (see `settle`).
 
 // signDisplay 'negative' keeps an amount that rounds to zero from showing as "−₹0".
 const rupees0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0, signDisplay: 'negative' });
@@ -17,22 +18,57 @@ export function presentValuePaise(futurePaise: number, rateBps: number) {
   return Math.round((futurePaise * 10_000) / (10_000 + rateBps));
 }
 
+// Rounds an amount to a millionth of a rupee. A power is not exact in floating point:
+// ₹1,00,000 at 15% for 3 years is ₹1,52,087.50, but comes out as 152087.49999999997 and
+// would print as ₹1,52,087. Settled, it is 152087.5 and prints as ₹1,52,088.
+const settle = (rupees: number) => Math.round(rupees * 1e6) / 1e6;
+
 // A sum invested today, grown at an annual rate (in basis points) compounded once a year.
 export function compoundGrowth(principalRupees: number, rateBps: number, years: number) {
-  return principalRupees * ((10_000 + rateBps) / 10_000) ** years;
+  return settle(principalRupees * ((10_000 + rateBps) / 10_000) ** years);
 }
 
 // The part of compound growth that is growth on earlier growth: the compound amount less
 // the principal and simple yearly growth. Both terms are written so that after one year,
 // or at 0%, they are the same double and the result is exactly 0.
 export function growthOnGrowth(principalRupees: number, rateBps: number, years: number) {
-  return principalRupees * (((10_000 + rateBps) / 10_000) ** years - (10_000 + rateBps * years) / 10_000);
+  return settle(principalRupees * (((10_000 + rateBps) / 10_000) ** years - (10_000 + rateBps * years) / 10_000));
 }
 
 // Simple yearly growth: the same slice of the starting sum every year, never of the growth
 // already added. Principal + simpleGrowth + growthOnGrowth is compoundGrowth.
 export function simpleGrowth(principalRupees: number, rateBps: number, years: number) {
   return (principalRupees * rateBps * years) / 10_000;
+}
+
+// The smallest band a stacked bar draws, as a share of the chart's height. The compound
+// growth chart is 9rem tall, so 2% is about 3px: the 2px gap under the band and 1px of colour.
+export const MIN_BAND_SHARE = 0.02;
+
+// One bar of the compound-growth chart, as it is drawn: what was put in (`base`), growth on
+// that sum (`onSum`) and growth on earlier growth (`onGrowth`), after `year` of `years`. The
+// three always add up to `total`, so a bar is exactly as tall as its value.
+//
+// A band needs MIN_BAND_SHARE of the chart, whose top is the last bar, to be drawn with its
+// gap. Growth too thin for that is drawn as part of the band under it: the two kinds of
+// growth as one `onSum` band until each has room, and growth thinner still as part of
+// `base`. At this share `onSum` always has room before `onGrowth` does, so a band never
+// stands in for a larger one.
+export function growthBands(principalRupees: number, rateBps: number, year: number, years: number) {
+  const room = MIN_BAND_SHARE * compoundGrowth(principalRupees, rateBps, years);
+  const total = compoundGrowth(principalRupees, rateBps, year);
+  let base = principalRupees;
+  let onSum = simpleGrowth(principalRupees, rateBps, year);
+  let onGrowth = growthOnGrowth(principalRupees, rateBps, year);
+  if (onSum < room || onGrowth < room) {
+    onSum += onGrowth;
+    onGrowth = 0;
+  }
+  if (onSum < room) {
+    base += onSum;
+    onSum = 0;
+  }
+  return { total, base, onSum, onGrowth };
 }
 
 // True when a result is already a whole number of the unit it is shown in, so a formula can

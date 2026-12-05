@@ -102,7 +102,12 @@ export default function DiversificationWidget({ topicLink }: { topicLink: TopicL
           label={<>Volatility of the mix, {weight}/{100 - weight}</>}
           value={mixText}
           forIds={`${id}-weight ${id}-correlation`}
-          delta={gapShown === 0 ? <Delta>Same as moving in step</Delta> : <Delta amount={gapText} tone="risk">points vs. {inStepText} in step</Delta>}
+          // A real gap too small to show as a number is still said to be there.
+          delta={gapShown !== 0
+            ? <Delta amount={gapText} tone="risk">points vs. {inStepText} in step</Delta>
+            : oneAsset || correlation === IN_STEP
+              ? <Delta>Same as moving in step</Delta>
+              : <Delta>Less than 0.1 points vs. {inStepText} in step</Delta>}
         />
         <ul className="widget-legend">
           <LegendItem tone="primary" mark="line">At correlation {correlationText}</LegendItem>
@@ -120,8 +125,9 @@ export default function DiversificationWidget({ topicLink }: { topicLink: TopicL
           </div>
           <div className="mix-plot">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <polyline className="mix-line" data-tone="reference" points={IN_STEP_POINTS} />
+              {/* The dashed line is painted last: at correlation 1 the two lines are one, and its dashes still show over the solid line. */}
               <polyline className="mix-line" data-tone="primary" points={linePoints(correlation)} />
+              <polyline className="mix-line" data-tone="reference" points={IN_STEP_POINTS} />
             </svg>
             <span className="mix-guide" style={{ insetInlineStart: `${weight}%` }} />
             {/* The risk the mix removes: from the in-step line down to the marker. */}

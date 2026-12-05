@@ -50,6 +50,7 @@ export default function PresentValueWidget({ topicLink }: { topicLink: TopicLink
       </div>
 
       <WidgetVisual
+        stacked
         calculation={<>{payment} ÷ {formatGrowthFactor(rateBps)}</>}
         result={<>{exact ? "=" : "≈"} {today}</>}
         explanation={rateBps === 0

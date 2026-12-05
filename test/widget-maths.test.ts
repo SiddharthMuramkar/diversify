@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  bpsToPercent, changeInWholeRupees, compoundGrowth, growthOnGrowth, formatCorrelation, formatGrowthFactor, formatPercent,
-  formatRupees0, formatSignedPoints, formatSignedRupees0, interestForBps, isWholeNumber, percentToBps, portfolioVolatilityBps,
-  presentValuePaise, roundBpsToPercent, simpleGrowth,
+  bpsToPercent, changeInWholeRupees, compoundGrowth, growthBands, growthOnGrowth, formatCorrelation, formatGrowthFactor, formatPercent,
+  formatRupees0, formatSignedPoints, formatSignedRupees0, interestForBps, isWholeNumber, MIN_BAND_SHARE, percentToBps,
+  portfolioVolatilityBps, presentValuePaise, roundBpsToPercent, simpleGrowth,
 } from '../lib/widget-maths';
 
 // A rupee amount as printed, back as a number: "−₹8,333" → −8333.
@@ -118,6 +118,47 @@ test('simple growth is the same slice of the starting sum each year, and the thr
       const shown = [simpleGrowth(1_00_000, rate, years), growthOnGrowth(1_00_000, rate, years), whole].map((amount) => rupeesShown(formatRupees0(amount)));
       assert.equal(1_00_000 + shown[0] + shown[1], shown[2], `${rate} bps, ${years} years`);
       assert.equal(rupeesShown(formatSignedRupees0(whole - 1_00_000)), shown[2] - 1_00_000, `${rate} bps, ${years} years`);
+      // The amount printed is the exact amount rounded half up, worked out in whole numbers.
+      const den = BigInt(100) ** BigInt(years);
+      const num = BigInt(1_00_000) * BigInt(100 + rate / 100) ** BigInt(years);
+      assert.equal(BigInt(rupeesShown(formatRupees0(whole))), (BigInt(2) * num + den) / (BigInt(2) * den), `${rate} bps, ${years} years`);
+    }
+  }
+});
+
+test('compound growth drops float noise, so an exact half rupee rounds up', () => {
+  // ₹1,00,000 × 1.15³ is ₹1,52,087.50 exactly; as a raw double it is 152087.49999999997.
+  assert.equal(compoundGrowth(1_00_000, 1500, 3), 152_087.5);
+  assert.equal(growthOnGrowth(1_00_000, 1500, 3), 7_087.5);
+  assert.deepEqual([compoundGrowth(1_00_000, 1500, 3), growthOnGrowth(1_00_000, 1500, 3)].map(formatRupees0), ['₹1,52,088', '₹7,088']);
+  assert.equal(formatRupees0(compoundGrowth(1_00_000, 500, 3)), '₹1,15,763'); // ₹1,15,762.50, the other exact half
+});
+
+test('a bar of the compound-growth chart is as tall as its value, and no band in it is too thin to draw', () => {
+  // The start state, 8% for 10 years. Year 4 has ₹4,049 of growth on growth, under 2% of the
+  // chart, so it is drawn with the growth under it. By year 5 it has room for a band of its own.
+  assert.deepEqual(growthBands(1_00_000, 800, 0, 10), { total: 1_00_000, base: 1_00_000, onSum: 0, onGrowth: 0 });
+  assert.deepEqual(growthBands(1_00_000, 800, 4, 10), { total: 136_048.896, base: 1_00_000, onSum: 36_048.896, onGrowth: 0 });
+  assert.deepEqual(growthBands(1_00_000, 800, 5, 10), { total: 146_932.80768, base: 1_00_000, onSum: 40_000, onGrowth: 6_932.80768 });
+  // At 15% for 30 years the last bar is 66 times the first: a year's ₹15,000 is far too thin, and is drawn in the bar.
+  assert.deepEqual(growthBands(1_00_000, 1500, 1, 30), { total: 1_15_000, base: 1_15_000, onSum: 0, onGrowth: 0 });
+
+  for (let rate = 0; rate <= 1500; rate += 100) {
+    for (let years = 1; years <= 30; years += 1) {
+      const room = MIN_BAND_SHARE * compoundGrowth(1_00_000, rate, years);
+      for (let year = 0; year <= years; year += 1) {
+        const state = `${rate} bps, year ${year} of ${years}`;
+        const bar = growthBands(1_00_000, rate, year, years);
+        const [onSum, onGrowth] = [simpleGrowth(1_00_000, rate, year), growthOnGrowth(1_00_000, rate, year)];
+        assert.equal(bar.total, compoundGrowth(1_00_000, rate, year), state);
+        assert.ok(Math.abs(bar.base + bar.onSum + bar.onGrowth - bar.total) < 1e-6, state);
+        for (const band of [bar.onSum, bar.onGrowth]) assert.ok(band === 0 || band >= room, `${state}: a band of ${band}`);
+        // What was put in is drawn at its own height wherever growth is drawn over it.
+        assert.ok(bar.onSum > 0 ? bar.base === 1_00_000 : bar.onGrowth === 0, state);
+        // Two growth bands are the two true amounts. Growth on the sum always has room first.
+        if (bar.onGrowth > 0) assert.deepEqual([bar.onSum, bar.onGrowth], [onSum, onGrowth], state);
+        if (onGrowth >= room) assert.ok(onSum >= room, state);
+      }
     }
   }
 });

@@ -641,19 +641,31 @@ main:focus { outline: none; }
 .landing-widget .key-number,
 .landing-widget .value-readout:not(.value-readout-fixed) .value-secondary { flex-basis: 100%; }
 
-/* The panel takes the height the card has left. While the explanation is
-   under the chart, the spare height goes to the chart's row, and the chart
-   sits in the middle of it. */
+/* The panel takes the height the card has left, and its readout starts at
+   the panel's top. Two Widgets in a row then have their key numbers level,
+   and a key number stays where it is while a slider is dragged, however the
+   sentence under it, or the height of the row, changes. While the
+   explanation is under the chart, the spare height goes between the two, so
+   the explanations of a row line up at the foot.
+
+   A stacked panel keeps its explanation under the chart at every width: two
+   value tracks read across the whole panel, and with the explanation beside
+   them the panel would stand half empty and the formula break in two. */
 .landing-widget .widget-visual { flex: 1; grid-template-rows: 1fr auto; }
-.landing-widget .widget-visual-main { align-content: center; }
 
 @container widget (min-width: 620px) {
   .landing-widget .widget-visual { grid-template-rows: none; }
+  .landing-widget .widget-visual-stacked { grid-template-columns: none; grid-template-rows: 1fr auto; }
+  .landing-widget .widget-visual-stacked .widget-explanation { border-inline-start: 0; padding-inline-start: 0; border-block-start: 1px solid var(--line); padding-block-start: var(--space-12); }
 }
 
 /* A field holding something it cannot use. The message under it says what
    to type; red stays for a signed loss (WIDGETS.md §3). */
 .landing-widget .text-input[aria-invalid="true"] { border-color: var(--text); }
+
+/* A label keeps 4px clear of its control, so the focus ring around the
+   control (4px out) never meets the tail of a "y", "g" or "p" in the label. */
+.landing-widget :is(.range-field, .rate-fields > div) > .field-label { margin-block-end: var(--space-4); }
 
 /* The eyebrow of every Widget, on the landing page and in a Lesson: its Topic,
    as a link, 44px tall. It shares the header's first row with the reset
@@ -675,15 +687,17 @@ main:focus { outline: none; }
    than 24px. Each bar is a stack, from the baseline up: what was put in,
    growth on that sum, growth on earlier growth.
 
-   What was put in takes its exact share of the bar, so its top is one level
-   line across the chart. The two bands above share the rest, and each gives
-   up 2px at its foot (a clear border) so that two palette colours never
-   touch; a band is never thinner than 2px of colour. Only the bar's top is
+   A bar is always as tall as its value, and each band takes its exact share
+   of it, so no band has a minimum size and none grows into another's room.
+   The two bands above give up 2px at the foot (a clear border), so that two
+   palette colours never touch. A band needs 2% of the chart's height, about
+   3px, for that gap and 1px of colour: `growthBands` (lib/widget-maths.ts)
+   draws a thinner one as part of the band under it. Only the bar's top is
    rounded. */
 .growth-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; block-size: 9rem; border-block-end: 1px solid var(--line); }
 .growth-bar { display: flex; flex: 1 1 0; flex-direction: column-reverse; min-inline-size: 2px; max-inline-size: 1.5rem; }
 .growth-bar > span { flex: none; background: var(--tone); }
-.growth-bar > span + span { flex: 1 1 0; min-block-size: 4px; border-block-end: 2px solid transparent; background-clip: padding-box; }
+.growth-bar > span + span { border-block-end: 2px solid transparent; background-clip: padding-box; }
 .growth-bar > span:last-child { border-radius: 2px 2px 0 0; }
 
 /* Basis points: 100 squares make 1%. An empty square is outlined in
@@ -712,7 +726,7 @@ main:focus { outline: none; }
 .mix-line { fill: none; stroke: var(--tone); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .mix-line[data-tone="reference"] { stroke-dasharray: 5 4; }
 .mix-guide { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }
-.mix-gap { position: absolute; inline-size: 2px; translate: -50% 0; background: var(--widget-risk); }
+.mix-gap { position: absolute; inline-size: 4px; translate: -50% 0; background: var(--widget-risk); }
 /* The dot wears a ring of the panel's own colour, so the lines stop short of it. */
 .mix-marker {
   position: absolute;

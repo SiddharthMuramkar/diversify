@@ -3,7 +3,8 @@
 import { useId, useState } from "react";
 import type { TopicLink } from "@/lib/site-nav";
 import {
-  compoundGrowth, formatGrowthFactor, formatPercent, formatRupees0, formatSignedRupees0, growthOnGrowth, isWholeNumber, simpleGrowth,
+  compoundGrowth, formatGrowthFactor, formatPercent, formatRupees0, formatSignedRupees0, growthBands, growthOnGrowth, isWholeNumber,
+  simpleGrowth,
 } from "@/lib/widget-maths";
 import { Delta, KeyReadout, LandingWidget, LegendItem, RangeField, WidgetVisual } from "./widget-parts";
 
@@ -22,13 +23,11 @@ export default function CompoundGrowthWidget({ topicLink }: { topicLink: TopicLi
   const final = formatRupees0(amount);
   const rate = formatPercent(rateBps, 0);
   const yearsText = `${years} ${years === 1 ? "year" : "years"}`;
-  // One bar for today and one for the end of each year, each split into what was put
-  // in, growth on that sum, and growth on earlier growth. Scaled to the last bar.
-  const bars = Array.from({ length: years + 1 }, (_, year) => ({
-    total: compoundGrowth(PRINCIPAL_RUPEES, rateBps, year),
-    onSum: simpleGrowth(PRINCIPAL_RUPEES, rateBps, year),
-    onGrowth: growthOnGrowth(PRINCIPAL_RUPEES, rateBps, year),
-  }));
+  // One bar for today and one for the end of each year, scaled to the last bar and
+  // always as tall as its value. Each is split into what was put in, growth on that
+  // sum, and growth on earlier growth; `growthBands` folds a band too thin to draw
+  // into the one under it.
+  const bars = Array.from({ length: years + 1 }, (_, year) => growthBands(PRINCIPAL_RUPEES, rateBps, year, years));
 
   function reset() {
     setRateBps(START_RATE_BPS);
@@ -89,16 +88,16 @@ export default function CompoundGrowthWidget({ topicLink }: { topicLink: TopicLi
         />
         <ul className="widget-legend">
           <LegendItem tone="reference" value={principal}>What you put in</LegendItem>
-          <LegendItem tone="gain" value={formatRupees0(onSum)}>Growth on that sum</LegendItem>
-          <LegendItem tone="primary" value={formatRupees0(onGrowth)}>Growth on earlier growth</LegendItem>
+          <LegendItem tone="gain" value={formatSignedRupees0(onSum)}>Growth on that sum</LegendItem>
+          <LegendItem tone="primary" value={formatSignedRupees0(onGrowth)}>Growth on earlier growth</LegendItem>
         </ul>
         <div className="widget-chart">
           <div className="growth-bars" role="img" aria-label={`Stacked bar chart, one bar a year: ${principal} today grows to ${final} after ${yearsText} at ${rate} a year.`}>
             {bars.map((bar, year) => (
               <span key={year} className="growth-bar" style={{ blockSize: `${(100 * bar.total) / amount}%` }}>
-                <span data-tone="reference" style={{ blockSize: `${(100 * PRINCIPAL_RUPEES) / bar.total}%` }} />
-                {bar.onSum > 0 && <span data-tone="gain" style={{ flexGrow: bar.onSum }} />}
-                {bar.onGrowth > 0 && <span data-tone="primary" style={{ flexGrow: bar.onGrowth }} />}
+                <span data-tone="reference" style={{ blockSize: `${(100 * bar.base) / bar.total}%` }} />
+                {bar.onSum > 0 && <span data-tone="gain" style={{ blockSize: `${(100 * bar.onSum) / bar.total}%` }} />}
+                {bar.onGrowth > 0 && <span data-tone="primary" style={{ blockSize: `${(100 * bar.onGrowth) / bar.total}%` }} />}
               </span>
             ))}
           </div>
