@@ -1,11 +1,12 @@
 import { companyAssetsLesson } from './accounting/company-assets';
 import { companyLiabilities } from './accounting/company-liabilities';
 import { companyAccountsLesson } from './accounting/company-accounts';
+import { profitAndCashLesson } from './accounting/profit-and-cash';
 import { readingProfitLesson } from './accounting/reading-profit';
 import { whenASaleCountsLesson } from './accounting/when-a-sale-counts';
 import type { LessonDefinition } from './lesson-engine';
 
-export const engineLessons: readonly LessonDefinition[] = [companyAccountsLesson, whenASaleCountsLesson, readingProfitLesson, companyAssetsLesson, companyLiabilities];
+export const engineLessons: readonly LessonDefinition[] = [companyAccountsLesson, whenASaleCountsLesson, readingProfitLesson, companyAssetsLesson, companyLiabilities, profitAndCashLesson];
 
 export function findEngineLesson(lessonId: string) {
   return engineLessons.find(({ id }) => id === lessonId);

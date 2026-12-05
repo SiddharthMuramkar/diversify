@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { cast, type CastFigure } from '../accounting/cast';
 import { getCastAssets } from '../accounting/asset-cast';
 import { getKiranAssets } from '../accounting/asset-scenario';
+import { getKiranCashBridge } from '../accounting/cash-bridge';
+import { describeCastCashBridge } from '../accounting/cash-cast';
 import { getCastLiabilities } from '../accounting/liability-cast';
 import { getKiranLiabilities } from '../accounting/liability-scenario';
 import { getCastProfit } from '../accounting/profit-cast';
@@ -89,6 +91,10 @@ function describeWidget(widget: EngineWidget, inputs: WidgetInputs): string | nu
       const lines = example.stacks.flatMap(({ segments }) => segments).map(({ label, value }) => `${label} ${rupees(value)} crore`);
       const castFigures = lines.length ? ` ${lines.join(', ')}.` : '';
       return `${bakery.explanation} The selected Cast example is ${company.name} on 31 March 2026, from simplified consolidated figures.${castFigures} ${example.explanation}`;
+    }
+    case 'cash-bridge': {
+      const { result, explanation } = getKiranCashBridge(widget.variant, inputs);
+      return `At Kiran Bakes in the FY ${kiranBakes.financialYear} Widget, ${result.label} is ${rupees(result.value)}. ${explanation} ${describeCastCashBridge(widget.variant)}`;
     }
     case 'company-liabilities': {
       const company = cast.find(({ id }) => id === inputs.company);

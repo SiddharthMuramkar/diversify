@@ -84,6 +84,12 @@ interface CashFlow {
 }
 
 interface CastExtras {
+  /** Signed lines as grouped in the consolidated cash flow statement. */
+  readonly workingCapitalAdjustments?: {
+    readonly inventory: CastFigure;
+    readonly receivablesAndOtherCurrentAssets: CastFigure;
+    readonly payablesAndOtherCurrentLiabilities: CastFigure;
+  };
   readonly depreciation?: CastFigure;
   readonly shareBasedPay?: CastFigure;
   readonly equityRaised?: CastFigure;

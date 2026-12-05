@@ -1697,8 +1697,8 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 }
 
 /* Keep the explanation directly below these full-width charts. */
-:is(.profit-ladder-result, .asset-widget-result, .liability-widget-result).present-value-visual { grid-template-columns: minmax(0, 1fr); }
-:is(.profit-ladder-result, .asset-widget-result, .liability-widget-result) .present-value-explanation {
+:is(.profit-ladder-result, .asset-widget-result, .liability-widget-result, .cash-bridge-result).present-value-visual { grid-template-columns: minmax(0, 1fr); }
+:is(.profit-ladder-result, .asset-widget-result, .liability-widget-result, .cash-bridge-result) .present-value-explanation {
   padding: var(--space-12) 0 0;
   border: 0;
   border-block-start: 1px solid var(--line);

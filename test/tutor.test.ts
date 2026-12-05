@@ -359,3 +359,22 @@ test('the liabilities Tutor uses the edited bakery scenario and selected Cast ex
   const request = { ...engineQuestion, lessonId: 'what-a-company-owes', ideaId: 'debt-maturity' };
   assert.equal(prepareEngineTutorQuestion({ ...request, widgetValues: { term: 7, company: 'tata-steel' } }), null);
 });
+
+test('the cash Tutor captures each current bakery view and its published Cast example', () => {
+  const scenarios = [
+    ['cash-balance-change', { activity: 'investing' }, /Cash from investing is −₹70,000.*Hindustan Unilever.*Closing cash ₹2,583 crore/i],
+    ['add-back-noncash-costs', { depreciation: 60_000 }, /₹1,50,000.*₹85,000.*₹55,000.*Swiggy.*−₹2,898 crore.*Tata Steel.*₹35,064 crore/i],
+    ['cash-in-bills-and-stock', { customerDays: 65, inventory: 50_000 }, /₹1,25,000.*65 days.*₹65,000.*₹50,000.*₹80,000.*Trent.*−₹243 crore/i],
+    ['supplier-credit-and-growth', { growth: 50, supplierDays: 140 }, /₹1,60,769.*50%.*₹95,000.*140 days.*Trent.*₹311 crore/i],
+  ] as const;
+  const request = { ...engineQuestion, lessonId: 'profit-and-cash', version: 1 };
+  for (const [ideaId, widgetValues, expected] of scenarios) {
+    const result = prepareEngineTutorQuestion({ ...request, ideaId, widgetValues });
+    assert.ok(result, ideaId);
+    assert.match(result.fallback, expected);
+    assert.match(result.instructions, expected);
+  }
+  assert.equal(prepareEngineTutorQuestion({
+    ...request, ideaId: 'supplier-credit-and-growth', widgetValues: { growth: 55, supplierDays: 181 },
+  }), null);
+});

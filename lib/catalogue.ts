@@ -188,7 +188,7 @@ const content: readonly TopicContent[] = [
         id: 'profit-and-cash',
         slug: 'profit-and-cash',
         title: 'Why is profit not the same as cash?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Follow the difference between profit and cash from running the business',
