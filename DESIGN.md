@@ -32,7 +32,7 @@ Site colors are CSS custom properties. The site frame and Lesson panes use the s
 | `--line-strong` | `#5B6E83` | `#718295` | The edge of anything operable (an input, a secondary button, a floating menu, a hovered card or link, the pane divider) and the outline of an empty mark |
 | `--text` | `#EDF1F6` | `#05101C` | Primary text |
 | `--muted` | `#9CABBC` | `#445466` | Secondary text, labels, captions, inactive nav. Text only, never a resting border |
-| `--accent` | `#FFFFFF` | `#05101C` | Primary button, focus ring, the 2px rule under the current section or step |
+| `--accent` | `#FFFFFF` | `#05101C` | Primary button, focus ring, the 2px rule under the current section or step, the fill of an Available roadmap mark (§5.14), the selected radio of a Checkpoint in the Tutor pane |
 | `--on-accent` | `#05101C` | `#FFFFFF` | Text on `--accent` |
 | `--chart-2` | `#6E86C2` | `#6E86C2` | The 2px rule over a finished step in the Tutor pane (§5.2). Not a chart colour: a chart draws from the Widget palette (§5.9) |
 | `--user` | `#22396F` | `#22396F` | The learner's chat bubbles |
@@ -58,7 +58,7 @@ Measured by screen **area**. Widget palettes follow [their own rules](WIDGETS.md
 | 10% accent | `--accent` `#FFFFFF` plus the blues `#22396F` / `#6E86C2` | `--accent` `#05101C` plus the blues `#22396F` / `#6E86C2` |
 
 Rules:
-- Accent area is reserved for: the one primary button per view, the rule under the current section or step, the learner's chat bubbles, focus rings. If more than ~10% of a screen is accent, something is wrong. `--accent` is not a chart colour: a Widget draws its data from its own palette (`WIDGETS.md` §3).
+- Accent area is reserved for: the one primary button per view, the rule under the current section or step, the filled marks of the roadmap (§5.14), the selected radio of a Checkpoint, the learner's chat bubbles, focus rings. If more than ~10% of a screen is accent, something is wrong. `--accent` is not a chart colour: a Widget draws its data from its own palette (`WIDGETS.md` §3).
 - When the site uses gain and loss colors on numbers, include a sign or arrow (`▲` / `▼`, `+` / `−`).
 - Never use the blues as page or card backgrounds. The brand mark and icons use the same fixed blue tile (§5.11).
 
@@ -316,14 +316,14 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - **Lesson guide frame** (`app/_topics/lesson-guide-frame.tsx`): the Lesson workspace (§5.16) in miniature, built from the guide's two parts.
   - One frame, 1px `--line`, radius 12px, holding two panes: "The Tutor explains" on `--surface` and "You move the Widgets" on `--bg`, the fills of the Tutor pane and the Widget pane. The seam between them is the frame's own `--line` fill showing through an 8px gap, the width of the divider's column. There is no grip: nothing here can be dragged.
   - Each title is an `h3` set as a pane header (§5.3): Geist `small`/600, at least 52px tall, a 1px `--line` rule under it. Under it sits the part's one sentence in `--muted`: the Tutor's in Newsreader `prose`, the other in Geist `body`, so the two voices (§1) show.
-  - The frame is a size container. From 36rem of its own width the panes sit side by side and the frame is at least 12rem tall, so it keeps a window's proportions. Below that they stack, the seam running across.
+  - The frame is a size container. From 30rem of its own width the panes sit side by side and the frame is at least 12rem tall, so it keeps a window's proportions. Below that they stack, the seam running across. 30rem is under the narrowest the frame gets beside the landing page's section head (§5.17), so a window wide enough for two columns never shows the panes stacked.
 - **Principles:** a list, not cards, with a 1px `--line` rule between items. Each is an `h3` over one `prose` paragraph. From 42rem of list the `h3` sits beside its paragraph instead (1 of 3 and 2 of 3, on one baseline), so the paragraph ends at the column's edge, where the figures end.
 - **Roadmap:** one `--surface` card.
   - Its header gives the total in the sentence the Topics index uses (§5.15), set as a pane header (Geist `small`/600, tabular, a 1px `--line` rule under it). Under it, an ordered list of the five Topics with 8px of padding around it.
   - Each row is a single link to the Topic page, at least 44px tall, with 8px corners and a `--raised` fill on hover. It holds "Topic N" and "N of M Lessons available" (`caption`, `--muted`, tabular; `--text` on a hovered row), the title (Newsreader `h3`) and one mark per Lesson.
   - A mark is 8px tall and at most 16px wide, with 2px corners, so it is a bar and not a pill. It has a 1px `--line-strong` outline and is filled `--accent` when the Lesson is Available. On a hovered row the empty outline turns `--muted`, because `--line-strong` falls below 3:1 on `--raised`. The marks are hidden from screen readers because the count says the same thing.
   - Every row draws its marks at one width: 16px where the marks of the longest Topic fit on one line, and narrower where they would not. So the lengths of two rows can be compared, and a row of marks never wraps.
-  - The card is a size container, and all five rows always take the same shape. Below 50rem of card a row is "Topic N" and the count on one line, the title under them, the marks under the title. From 50rem the title, the marks and the count each take a column that the five rows share: the title column is as wide as the longest title, the marks start level after it, and the counts end level at the card's edge.
+  - The card is a size container, and all five rows always take the same shape. Below 48rem of card a row is "Topic N" and the count on one line, the title under them, the marks under the title. From 48rem the title, the marks and the count each take a column that the five rows share: the title column is as wide as the longest title, the marks start level after it, and the counts end level at the card's edge. At 48rem a mark is still about 11.5px wide, a bar; any narrower and it would be nearly square.
   - Under the card sits the page's one primary button, "Browse the Topics".
 - Everything in the roadmap is read from the Topic catalogue (`lib/catalogue.ts`). A Topic has no status word of its own: its count is its status.
 - **Not investment advice:** the sentence from `lib/brand.ts`, the same one as the footer (§5.12), set in Newsreader `h3` inside a `--surface` card, followed by `prose`.
@@ -335,7 +335,7 @@ All three are reading-width pages (`page-shell page-content`) and read every Top
 
 **Shared pieces** (in `app/_topics/`, words in `lib/topic-pages.ts`):
 - **Breadcrumbs:** Topics › Topic › Lesson, above the title of a Topic page and a Lesson page. A `nav` labelled "Breadcrumbs" holding an ordered list of links in `small`, `--muted`, each 44px tall, underlined on hover. The last link is the page itself: `--text`, weight 600, `aria-current="page"`. The "›" between steps is drawn in CSS and is not read out. A long trail wraps; nothing is cut short.
-- **Lesson status tag:** the exact word "Available" or "In progress" and no other. `caption`, 1px border, 4px corners, 2px by 8px padding. Not a pill, and never green or red: `--gain` and `--loss` are for signed numbers. "In progress" is `--muted` at 400 with a `--line` border. "Available" is `--text` at 600 with a `--line-strong` border. The word carries the meaning, not the colour.
+- **Lesson status tag:** the exact word "Available" or "In progress" and no other. `caption`, 1px border, 4px corners, 2px by 8px padding. Not a pill, and never green or red: `--gain` and `--loss` are for signed numbers. "In progress" is `--muted` at 400 with a `--line` border. "Available" is `--text` at 600 with a `--line-strong` border. On a hovered Lesson row of the Topic page the tag's border turns `--line-strong`, because `--line` disappears on `--raised`. The word carries the meaning, not the colour.
 - **Position line:** "Topic N · Lesson M" (`small`, `--muted`, tabular) with the Lesson's minutes when set, then its status tag. The line sits directly above the title in the preview and Tutor pane.
 - **Lesson minutes:** `N min` from the catalogue, in muted, tabular text at the surrounding metadata size. Keep the value and unit together. Use the same treatment in the position line and the Topic's Lesson rows.
 - **Previous and next** appear below In progress Lesson previews. Each bordered link shows the position above the Lesson title, and takes a `--raised` fill and a `--line-strong` border on hover. They follow the catalogue order across Topics. At the ends of the path, show only the link that exists. From `40em` they sit side by side with next on the right. Below that they stack.
@@ -406,7 +406,7 @@ Widgets are the heart of the product. `WIDGETS.md` is their rulebook; the visual
 ## 7. Motion
 
 - **Nothing animates in on load.** A page arrives complete.
-- **Subtle reveals on scroll are allowed, on the landing page only (§5.17).** A block may rise by at most 12px and fade in as it crosses the bottom edge of the window. A reveal must be:
+- **Subtle reveals on scroll are allowed, on the landing page only (§5.17).** A block may rise by at most 12px and fade in as it crosses the bottom edge of the window. A section head, which holds the heading an in-page link scrolls to, only fades: a translate held while the head is off-screen would displace that target, and the link would stop short of its place under the bar. A reveal must be:
   - **an extra, not a condition.** The hidden state lives only inside the animation's keyframes, never in the element's own style, and no script is involved. A browser without scroll-driven animations, a visitor without JavaScript and a printed page all show the content in place.
   - **tied to the scroll position, not to a clock.** A block that is inside the window is fully shown. So a visitor who returns to the middle of the page by the back button, or who arrives at a `#section` link, never meets content still waiting to appear.
   - **opacity and `translate` only.** Nothing that changes a block's size or the page's height, so the scroll position never shifts.

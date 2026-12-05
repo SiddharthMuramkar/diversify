@@ -630,9 +630,10 @@ main:focus { outline: none; }
 /* Wide: the title, the marks and the count each take a column that all five
    rows share (subgrid). The title column is as wide as the longest title, so
    no title wraps; the marks start level after it, so their lengths compare
-   the Topics; the counts end level at the card's edge. Below 50rem the
-   marks in such a row would be nearly square, so the rows stay stacked. */
-@container roadmap (min-width: 50rem) {
+   the Topics; the counts end level at the card's edge. At 48rem a mark is
+   still about 11.5px wide, a bar. Below that the marks in such a row would
+   be nearly square, so the rows stay stacked. */
+@container roadmap (min-width: 48rem) {
   .about-roadmap-list { grid-template-columns: fit-content(55%) minmax(0, 1fr) auto; }
   .about-roadmap-list > li, .about-roadmap-link { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
   .about-roadmap-link { grid-template-areas: "number meter count" "title meter count"; column-gap: var(--space-24); }
@@ -658,7 +659,9 @@ main:focus { outline: none; }
    pane on --surface and the Workspace pane on --bg, as in a Lesson. The seam
    between them is the frame's own --line fill showing through an 8px gap, the
    width of the real divider's column. A pane's title is its header, set as
-   the Workspace header is. The panes stack below 36rem of their own width. */
+   the Workspace header is. The panes stack below 30rem of their own width:
+   the frame is never narrower than that beside the landing page's head, so
+   it does not stack again once a window is wide enough for two columns. */
 .lesson-guide { container: lesson-guide / inline-size; min-inline-size: 0; }
 
 .lesson-guide-frame {
@@ -690,7 +693,7 @@ main:focus { outline: none; }
 
 /* Side by side the frame keeps a window's proportions, each pane with room
    under its text as a real pane has. */
-@container lesson-guide (min-width: 36rem) {
+@container lesson-guide (min-width: 30rem) {
   .lesson-guide-frame { grid-template-columns: repeat(2, minmax(0, 1fr)); min-block-size: 12rem; }
 }
 
@@ -986,6 +989,8 @@ main:focus { outline: none; }
 }
 
 .lesson-row:has(.lesson-row-link:hover) :is(.lesson-row-number, .lesson-minutes, .status-tag) { color: var(--text); }
+/* On the hovered row's raised fill a --line border disappears. */
+.lesson-row:has(.lesson-row-link:hover) .status-tag { border-color: var(--line-strong); }
 .lesson-row-link { color: var(--text); text-decoration: none; }
 .lesson-row-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-control); }
 .lesson-row-link:focus-visible { outline: none; }
@@ -1150,6 +1155,9 @@ main:focus { outline: none; }
    to page instant. Scrolling that follows keyboard focus does not glide.
 
    Blocks rise 12px and fade in as they cross the bottom edge of the window.
+   A section head only fades: it holds the heading an in-page link scrolls
+   to, and a translate held while the head is off-screen would move that
+   target, so the link would stop 12px short of its place under the bar.
    The animation is tied to the scroll position, not to a clock or a script,
    and the hidden state lives only in the keyframes. So a browser without
    scroll-driven animations, a visitor without JavaScript and a visitor who
@@ -1167,6 +1175,10 @@ main:focus { outline: none; }
       from { opacity: 0; translate: 0 0.75rem; }
     }
 
+    @keyframes landing-fade {
+      from { opacity: 0; }
+    }
+
     .landing-section-head,
     .landing-widget-slot,
     .landing .topic-list > li,
@@ -1176,6 +1188,9 @@ main:focus { outline: none; }
       animation-timeline: view();
       animation-range: entry 0% entry 9rem;
     }
+
+    /* After the rule above, which it overrides at the same specificity. */
+    .landing-section-head { animation-name: landing-fade; }
   }
 }
 

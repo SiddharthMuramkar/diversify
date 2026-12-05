@@ -207,7 +207,7 @@ A `footnote` (`.widget-footnote`) belongs to a section outside the panel: one or
 | Money moving through time | `result` | `barChart` or `lineChart` over years |
 | What a total is made of | `result` | `stackedBar` or `blocks` |
 | A bridge from A to B | `result` + `table` | `waterfall` |
-| Uncertainty / risk | `statRow` or two panels | `distribution` |
+| Uncertainty / risk | `statRow` | `distribution` |
 | A payoff with gains and losses | `statRow` | `lineChart` with gain/loss areas |
 | A choice between concepts | — | `explain` |
 
@@ -218,15 +218,15 @@ Twelve reference concepts for future Lessons:
 | 1 | The three decisions | segmented (3) | — | `explain` + mini `blocks` |
 | 2 | Financial balance sheet | segmented (young/mature), slider (debt %) | — | `blocks` (2 columns) |
 | 3 | Profit to free cash flow | 2 sliders | `result` + `table` | `waterfall` |
-| 4 | What is risk? | 1 slider | two panels | `distribution` |
+| 4 | What is risk? | 1 slider | `statRow` | `distribution` |
 | 5 | Diversification | 1 slider | `result` (3 numbers inline) | `lineChart` + reference floor + area |
 | 6 | Time value of money | segmented + 2 sliders | `result` + rule-of-72 note | `barChart` |
-| 7 | Bonds | 3 sliders | `result` + secondary | `lineChart` + par line + marker |
+| 7 | Bonds | 3 sliders | `result` + second readout | `lineChart` + par line + marker |
 | 8 | Equity (Gordon growth) | 3 sliders | `formula` | `lineChart` + marker |
 | 9 | Options | segmented + 2 sliders | `statRow` | `lineChart` + gain/loss areas |
-| 10 | Inflation | 3 sliders | `result` + secondary | `lineChart` (3 series) |
-| 11 | Interest rates | 3 sliders | `stackedBar` + `statRow` + panel | — |
-| 12 | Exchange rates | 3 sliders | `result` + secondary | `lineChart` + spot line |
+| 10 | Inflation | 3 sliders | `result` + second readout | `lineChart` (3 series) |
+| 11 | Interest rates | 3 sliders | `stackedBar` + `statRow` | — |
+| 12 | Exchange rates | 3 sliders | `result` + second readout | `lineChart` + spot line |
 
 ---
 
