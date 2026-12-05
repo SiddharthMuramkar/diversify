@@ -278,7 +278,7 @@ const content: readonly TopicContent[] = [
         id: 'misleading-numbers',
         slug: 'misleading-numbers',
         title: 'Where do reported numbers mislead?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Compare the tax rate shown by the accounts with the rate in law',

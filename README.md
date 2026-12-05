@@ -2,7 +2,7 @@
 
 An app for learning finance step by step, ending with diversification. A learner moves through five Topics in order. Each Topic is a numbered list of Lessons, and a Lesson pairs a written Tutor with Widgets the learner moves. The words Topic, Lesson, Lesson status, Widget and Tutor are defined in [GLOSSARY.md](GLOSSARY.md) and used exactly, in the code, the docs and every page.
 
-Eleven of 40 Lessons are Available. The first ten Lessons in Topic 1 cover the three financial statements, when sales and costs count, profit and the balance sheet, cash flows, margins, returns and debt. Topic 2 · Lesson 2, "What is future money worth today?", shows how a discount rate changes the value today of a fixed future payment. The other 29 Lessons are In progress and each has a page that says what it will teach.
+Twelve of 40 Lessons are Available. Topic 1 starts with eleven accounting Lessons on financial statements, cash flows, margins, returns, debt and adjustments to reported numbers. Its four statistics Lessons are In progress. Topic 2 · Lesson 2, "What is future money worth today?", shows how a discount rate changes the value today of a fixed future payment. The other In progress Lessons each have a page that says what they will teach.
 
 ## Pages
 
@@ -18,7 +18,7 @@ Every page shares a skip link and the top bar with the Topics menu. Browsing pag
 
 ## One catalogue drives every Topic and Lesson
 
-[lib/catalogue.ts](lib/catalogue.ts) holds every Topic and Lesson with its order, slug, title, copy, Lesson status and optional minutes. The pages, the Topics menu, the footer, the counts ("11 of 40 Lessons available across 5 Topics"), "Topic N · Lesson M", the breadcrumbs and previous and next are all read from it and from nowhere else. Adding or editing a Lesson there changes every page that mentions it. [lib/site-nav.ts](lib/site-nav.ts) builds the addresses.
+[lib/catalogue.ts](lib/catalogue.ts) holds every Topic and Lesson with its order, slug, title, copy, Lesson status and optional minutes. The pages, the Topics menu, the footer, the counts ("12 of 40 Lessons available across 5 Topics"), "Topic N · Lesson M", the breadcrumbs and previous and next are all read from it and from nowhere else. Adding or editing a Lesson there changes every page that mentions it. [lib/site-nav.ts](lib/site-nav.ts) builds the addresses.
 
 ### Making a Lesson Available
 
