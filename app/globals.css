@@ -606,6 +606,8 @@ main:focus { outline: none; }
 .about-roadmap-meter { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--line-strong); border-radius: 2px; }
 .about-roadmap-meter [data-status="Available"] { background: var(--accent); border-color: var(--accent); }
+/* On the hovered row's raised fill the resting outline drops under 3:1. */
+.about-roadmap-link:hover .about-roadmap-meter span:not([data-status="Available"]) { border-color: var(--muted); }
 
 @container roadmap (min-width: 38rem) {
   .about-roadmap-link { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -1245,6 +1247,10 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   color: var(--text);
   background: var(--bg);
 }
+
+/* A hint is text, so it takes the muted token and not the browser's grey,
+   which falls under 4.5:1 on the dark page. Firefox would dim it further. */
+.text-input::placeholder { color: var(--muted); opacity: 1; }
 
 .composer .text-input { flex: 1 1 auto; inline-size: 100%; }
 .chat-log { display: grid; gap: 15px; padding-inline: clamp(16px, 2.1vw, 24px); padding-block: 10px 18px; }

@@ -45,7 +45,7 @@ The neutrals are one low-chroma ramp at a single cool hue, built up from the dar
 Borders:
 - `--line` separates. It is quiet on purpose (about 1.4:1 on `--bg`) and never the only sign that something can be used.
 - `--line-strong` marks what a visitor can operate or count, and holds 3:1 on `--bg` and on `--surface` (§2.3).
-- `--muted` is a text colour. The pane divider turns `--muted` under the pointer (§5.16); no border rests in it.
+- `--muted` is a text colour. The pane divider (§5.16) and the empty marks of a hovered roadmap row (§5.14) turn `--muted` under the pointer; no border rests in it.
 
 ### 2.2 The 60-30-10 rule
 
@@ -238,7 +238,7 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 - Authored content has a heading, the Tutor’s text and a caption saying where progress is kept. An engine Key idea ends with a two-part Checkpoint. The learner submits an answer and a reason. A correct pair opens the next Key idea and resets the Tutor scroll to the top. The final Checkpoint opens Review.
 - Tutor messages appear below the authored content and Checkpoint. Each has a "Tutor" tag (`caption`, `--muted`, Geist) above serif `prose`, with 10px between paragraphs. The authored fallback uses "From the Lesson" as the tag. The pane follows the answer as it streams while the learner is at the bottom. Engine replies use text. Present-value replies can also show a comparison.
 - Learner message: right-aligned bubble, `max-width: 90%`, `--user` background, `--user-text` text, `chat` type, padding 9px 12px, radius `12px 12px 4px 12px`.
-- The composer has a top border, a visible "Ask about this Lesson" label, a text input and a primary "Send" button. It stays at the bottom of the Tutor pane on desktop and follows the Tutor content when stacked. A signed-out visitor sees "Sign in to ask the Tutor" when sign-in is configured.
+- The composer has a top border, a visible "Ask about this Lesson" label, a text input and a primary "Send" button. The input's placeholder is `--muted`, not the browser's grey. It stays at the bottom of the Tutor pane on desktop and follows the Tutor content when stacked. A signed-out visitor sees "Sign in to ask the Tutor" when sign-in is configured.
 
 ### 5.3 Widget pane header
 - "Workspace" is an `h2` in small, semibold UI type, with the compact Reset split button on the right in the side-by-side layout. The Lesson title is the page's main heading.
@@ -309,7 +309,7 @@ All: min-height 44px, radius 8px, padding 8px above and below and 16px at the si
 - **Running text** is Newsreader `prose` within `--measure`, `--space-16` between paragraphs. A link inside it is `--text` with a 1px underline.
 - **How a Lesson works:** one `prose` sentence introduces taking Key ideas one at a time. Then two §5.4 cards, "The Tutor explains" and "You move the Widgets", each with an `h3` and `body` text in `--muted`. They sit side by side when each can be 15rem wide and stack otherwise. A final `prose` paragraph explains that each Key idea ends with a Checkpoint the learner must answer correctly, and that the Lesson ends with a review. The landing page (§5.17) and About use the same copy from `lib/lesson-guide.ts`.
 - **Principles:** a list, not cards. Each is an `h3` over one `prose` paragraph, with a 1px `--line` rule between items.
-- **Roadmap:** one `--surface` card holding an ordered list of the five Topics. Each row is a single link to the Topic page, at least 44px tall, `--raised` on hover. Left: "Topic N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (2px corners, so it is a bar and not a pill; 1px `--line-strong` outline, filled `--accent` when the Lesson is Available) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. The card is a size container: when it is narrower than 38rem every row puts its marks under its title, and from 38rem every row keeps them on the right. The marks can wrap on narrow screens. All five rows always take the same shape. A line above the card gives the total in the sentence the Topics index uses (§5.15). Under the card sits the page's one primary button, "Browse the Topics".
+- **Roadmap:** one `--surface` card holding an ordered list of the five Topics. Each row is a single link to the Topic page, at least 44px tall, `--raised` on hover. Left: "Topic N" (`caption`, `--muted`) over the title (Newsreader `h3`). Right: one 16 × 8px mark per Lesson (2px corners, so it is a bar and not a pill; 1px `--line-strong` outline, filled `--accent` when the Lesson is Available; on a hovered row the empty outline turns `--muted`, because `--line-strong` falls below 3:1 on `--raised`) beside "N of M Lessons available" (`caption`, `--muted`, tabular). The marks are hidden from screen readers because the count says the same thing. The card is a size container: when it is narrower than 38rem every row puts its marks under its title, and from 38rem every row keeps them on the right. The marks can wrap on narrow screens. All five rows always take the same shape. A line above the card gives the total in the sentence the Topics index uses (§5.15). Under the card sits the page's one primary button, "Browse the Topics".
 - Everything in the roadmap is read from the Topic catalogue (`lib/catalogue.ts`). A Topic has no status word of its own: its count is its status.
 - **Not investment advice:** the sentence from `lib/brand.ts`, the same one as the footer (§5.12), set in Newsreader `h3` inside a `--surface` card, followed by `prose`.
 - A secondary button at the end of "How a Lesson works" names and opens the first Available Lesson, currently Topic 1 · Lesson 1, "What do a company's accounts tell you?".
@@ -349,7 +349,7 @@ The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). `SplitW
 - An 8px column, the full height of the panes, with a 44px hit area centered on the seam and a `col-resize` cursor.
 - A 1px hairline runs down its middle.
 - A small grip marks where to drag. Hover, keyboard focus, and dragging emphasize the divider. Keyboard focus has a visible ring.
-- The hairline, the grip's edge and its two lines rest in `--line-strong`. Under the pointer the hairline and the edge turn `--muted` and the grip fills with `--raised`; keyboard focus and dragging turn all three `--accent`.
+- The hairline, the grip's edge and its two lines rest in `--line-strong`. Under the pointer the hairline and the edge turn `--muted`, the two lines turn `--text` and the grip fills with `--raised`; keyboard focus and dragging keep the same `--raised` fill and turn all three `--accent`.
 - It is a focusable `separator` named "Tutor pane width". Left and Right move it 36px, Home and End go to the two limits. A vertical swipe that starts on it still scrolls the page.
 - No transition on any of it. Theme and reduced motion need no special case.
 
