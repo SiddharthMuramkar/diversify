@@ -24,6 +24,10 @@ export const swiggy = {
       page: 35,
       detail: "Disclosed consolidated Adjusted EBITDA of −₹2,871 crore.",
     },
+    {
+      page: 28,
+      detail: 'The company’s definition of Adjusted EBITDA also removes items other than share-based pay.',
+    },
   ],
   income: {
     sales: { crore: 23053, page: 118 },
@@ -83,6 +87,11 @@ export const swiggy = {
     closingCash: { crore: 2747, page: 120 },
   },
   extras: {
+    effectiveTax: {
+      profitBeforeTax: { crore: -4_154, page: 118, calculation: 'Reported loss before tax.' },
+      taxExpense: { crore: 0, page: 118, additionalPages: [138], calculation: 'No income tax expense was recognised.' },
+      scope: 'Consolidated loss year; rate not comparable.',
+    },
     marketValue: {
       crore: 71_782,
       page: 118,
@@ -98,7 +107,10 @@ export const swiggy = {
       activity: "financing",
     },
     adjustedProfit: {
-      figure: { crore: -2871, page: 35 },
+      figure: {
+        crore: -2871, page: 35, additionalPages: [28],
+        calculation: 'Reported consolidated Adjusted EBITDA. Starts from EBITDA (profit or loss before tax, depreciation and amortisation, and finance costs); adjusts other income, exceptional items, associate losses, share-based pay and rental expense on Ind AS 116 leases.',
+      },
       label: "Consolidated Adjusted EBITDA",
     },
   },

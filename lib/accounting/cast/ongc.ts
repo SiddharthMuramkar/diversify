@@ -257,6 +257,11 @@ export const ongc = {
     }
   },
   "extras": {
+    effectiveTax: {
+      profitBeforeTax: { crore: 67_623, exactCrore: 67_622.948, page: 434, additionalPages: [571], calculation: 'Line IX, reported PBT ₹676,229.48 million divided by 10.' },
+      taxExpense: { crore: 17_830, exactCrore: 17_829.844, page: 434, additionalPages: [571], calculation: 'Line X, reported total tax ₹178,298.44 million divided by 10.' },
+      scope: 'Reported consolidated profit and total tax expense.',
+    },
     "depreciation": {
       "crore": 18088,
       "page": 570,

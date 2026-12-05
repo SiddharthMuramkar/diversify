@@ -11,15 +11,16 @@ import { kiranBakes } from "@/lib/kiran-bakes";
 import {
   accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects,
 } from "@/lib/accounting/widget-maths";
-import { balanceWidget, capitalReturnWidget, carryingDebtWidget, cashBridgeWidget, cashUsesWidget, companyAssetsWidget, companyLiabilitiesWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, ratioBuilderWidget, saleWidget, statements, timelineWidget,
+import { balanceWidget, capitalReturnWidget, carryingDebtWidget, cashBridgeWidget, cashUsesWidget, companyAssetsWidget, companyLiabilitiesWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, ratioBuilderWidget, misleadingNumbersWidget, saleWidget, statements, timelineWidget,
   type BalanceWidget, type CapitalReturnWidget, type CarryingDebtWidget, type CashBridgeWidget, type CashUsesWidget, type CompanyAssetsWidget, type CompanyLiabilitiesWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
-  type RatioBuilderWidget, type SaleWidget, type TimelineWidget, type WidgetInputs,
+  type RatioBuilderWidget, type MisleadingNumbersWidget, type SaleWidget, type TimelineWidget, type WidgetInputs,
 } from "@/lib/lesson-engine";
 import { formatRupees } from "@/lib/lesson";
 import type { TopicLink } from "@/lib/site-nav";
 import { ExactRange, WidgetResult, WidgetSelect, type ComparisonWidth } from "./accounting-widget-parts";
 import CapitalReturn from "./capital-return-widget";
 import CarryingDebt from "./carrying-debt-widget";
+import MisleadingNumbers from "./misleading-numbers-widget";
 import CashBridge from "./cash-bridge-widget";
 import CashUses from "./cash-uses-widget";
 import CompanyAssets from "./company-assets-widget";
@@ -45,6 +46,7 @@ function useControls() {
 
 const catalog = defineCatalog(schema, {
   components: {
+    MisleadingNumbers: { props: misleadingNumbersWidget, description: "Compare taxes and alternative analytical treatments of staff pay, leases and research." },
     CarryingDebt: { props: carryingDebtWidget, description: "Compare borrowing with funding, yearly earnings, interest and the short-term cushion." },
     CapitalReturn: { props: capitalReturnWidget, description: "Relate the bakery’s profit and sales to closing book capital, then compare the sourced Cast." },
     RatioBuilder: { props: ratioBuilderWidget, description: "Build a ratio from live operands and compare the recorded Cast on a matching basis." },
@@ -65,6 +67,7 @@ const catalog = defineCatalog(schema, {
 
 const { registry } = defineRegistry(catalog, {
   components: {
+    MisleadingNumbers: ({ props }) => <MisleadingNumbersFromControls widget={props} />,
     CarryingDebt: ({ props }) => <CarryingDebtFromControls widget={props} />,
     CapitalReturn: ({ props }) => <CapitalReturnFromControls widget={props} />,
     RatioBuilder: ({ props }) => <RatioBuilderFromControls widget={props} />,
@@ -87,6 +90,7 @@ const widgetKind = {
   "ratio-builder": "RatioBuilder",
   "capital-return": "CapitalReturn",
   "carrying-debt": "CarryingDebt",
+  "misleading-numbers": "MisleadingNumbers",
   "cash-bridge": "CashBridge",
   "cash-uses": "CashUses",
   "company-assets": "CompanyAssets",
@@ -123,6 +127,11 @@ export default function EngineWidgetView({ widget, topicLink, children, ...contr
       {children}
     </WidgetShell>
   );
+}
+
+function MisleadingNumbersFromControls({ widget }: { widget: MisleadingNumbersWidget }) {
+  const controls = useControls();
+  return <MisleadingNumbers widget={widget} {...controls} />;
 }
 
 function CarryingDebtFromControls({ widget }: { widget: CarryingDebtWidget }) {

@@ -146,3 +146,13 @@
 @container lesson (width < 768px) {
   .resize { display: none; }
 }
+
+.benchmarkLegend { display: block; margin-block-start: 4px; }
+.track > .benchmarkMarker {
+  inset-block: -5px;
+  inline-size: 0;
+  border-inline-start: 2px dashed var(--text);
+  border-radius: 0;
+  background: transparent;
+}
+.comparison[data-benchmark="true"] td { white-space: normal; }

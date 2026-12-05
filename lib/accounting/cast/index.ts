@@ -7,6 +7,7 @@ import { tataSteel } from './tata-steel';
 import { trent } from './trent';
 import type { CastCompany } from './types';
 
+export { indianCorporateTaxBenchmark } from './tax-benchmark';
 export type { CastCompany, CastFigure, CastSource, FinancialYear } from './types';
 
 export const cast: readonly CastCompany[] = [

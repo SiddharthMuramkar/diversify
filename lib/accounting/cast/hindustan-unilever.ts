@@ -79,6 +79,11 @@ export const hindustanUnilever = {
     otherMovements: { crore: 8, page: 186, calculation: "Cash acquired in a business combination ₹13 crore less cash transferred in the ice cream demerger ₹5 crore." },
   },
   extras: {
+    effectiveTax: {
+      profitBeforeTax: { crore: 13_812, page: 184, additionalPages: [197], calculation: 'Reported profit before tax from continuing operations.' },
+      taxExpense: { crore: 3_160, page: 184, additionalPages: [197], calculation: 'Total income tax expense on continuing operations in Note 9A.' },
+      scope: 'Continuing operations only; excludes the discontinued business.',
+    },
     depreciation: { crore: 1436, page: 186 },
     operatingDepreciationAndAmortisation: { crore: 1333, page: 184, calculation: "Depreciation and amortisation expense from continuing operations." },
     shareBasedPay: { crore: 16, page: 186 },

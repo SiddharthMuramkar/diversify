@@ -66,6 +66,14 @@ export const hdfcBank = {
     closingCash: { crore: 311_926, page: 474 },
   },
   extras: {
+    effectiveTax: {
+      profitBeforeTax: {
+        crore: 102_141, exactCrore: 102_141.45, page: 472, additionalPages: [473, 532],
+        calculation: 'Consolidated net profit before minority interest ₹79,219.46 crore plus income tax provision ₹22,921.99 crore.',
+      },
+      taxExpense: { crore: 22_922, exactCrore: 22_921.99, page: 473, additionalPages: [532], calculation: 'Income tax provision for the consolidated group.' },
+      scope: 'Consolidated group before minority interest; reconstructed from net profit and matching tax expense.',
+    },
     marketValue: {
       crore: 1_126_102,
       page: 475,

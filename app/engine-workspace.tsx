@@ -33,7 +33,8 @@ export default function EngineWorkspace({
   const nextWideRequest = useRef(0);
   const ratioComparison = visibleWidget.widget.kind === "ratio-builder"
     || visibleWidget.widget.kind === "capital-return"
-    || visibleWidget.widget.kind === "carrying-debt";
+    || visibleWidget.widget.kind === "carrying-debt"
+    || visibleWidget.widget.kind === "misleading-numbers";
   const canWiden = ratioComparison || (
     visibleWidget.widget.kind === "cash-uses" && visibleWidget.widget.variant === "payout-capacity"
   );

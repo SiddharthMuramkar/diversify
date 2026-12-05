@@ -114,13 +114,14 @@ Built so far: `controls`, `result`, `table`, `formula`, `explain`, `barChart`, `
 ### 5.3 `statRow`
 - Replaces `result` when 2–3 numbers matter equally (break-even / max loss / max gain).
 - No panel fill. `border-top` + `border-bottom` 1px `--line`, padding `14px 0`. Columns flex 1, separated by 1px `--line` left borders with 16–20px padding. Values 24–32px / 600.
+- Before-and-after comparisons with several measures (such as margin, return and capital after adjusting research) use the table form in §5.5 rather than competing key numbers. The selected interpretation is labelled and highlighted in the Widget palette; the unchanged figures stay visible.
 
 ### 5.4 `formula`
 - Replaces `result` when the Lesson *is* a formula (Gordon growth).
 - Panel styling as `result`. Terms are live values (26px / 600) each with a 12px `--muted` caption; operators (`÷ × − + =`) in 26px `--muted`, `aria-hidden`. The answer sits right-aligned at key-number size.
 
 ### 5.5 `table`
-- For a short statement (≤ 6 rows) such as an income statement. Geist 14/21, tabular, numbers right-aligned, `<caption>` in 13px `--muted`. Subtotal rows: weight 600 with a 1px `--line` top border. Negative numbers use `−` (U+2212).
+- For a short statement or before-and-after comparison (≤ 10 rows) such as an income statement. Geist 14/21, tabular, numbers right-aligned, `<caption>` in 13px `--muted`. Subtotal rows: weight 600 with a 1px `--line` top border. Negative numbers use `−` (U+2212).
 - Width 260–280px, beside a `result` panel; stacks above it below 600px.
 
 ### 5.6 `explain`
@@ -304,6 +305,7 @@ Build the catalog in `@json-render/core` and register React components in `@json
 | `ProfitLadder` | Takes a profit subtotal, its controls and the starting Cast company. Shows a signed waterfall for Kiran Bakes and sourced lines for the chosen Cast company. |
 | `RatioBuilder` | Takes a margin variant with a range or comparison selectors. Shows the bakery’s live profit and sales as a formula, then compares them with the sourced Cast on a matching basis. |
 | `CapitalReturn` | Takes an equity, funding, turnover or sales-target question and its controls. Shows Kiran Bakes with a formula or result and uses sourced comparisons for the Cast. |
+| `MisleadingNumbers` | Takes tax expense, share-payment mix and add-back, lease classification or research useful life. Reuses the ratio formula and company comparer with a sourced tax benchmark, and compares original and illustrative measures in a labelled before-and-after table. |
 | `CashUses` | Takes spending, borrowing and payout scenarios. Reuses the signed waterfall for Kiran Bakes, followed by sourced Cast lines and a seven-company cash flow comparison. |
 | `CashBridge` | Takes a cash reconciliation and its controls. Traces changes in cash or the path from profit to operating cash with a signed waterfall for Kiran Bakes, followed by sourced Cast figures. |
 | `CompanyLiabilities` | Takes a liability or equity question, its controls and the starting Cast company. Reuses stacked bars for sorting, the maturity schedule and book equity, and the waterfall for the change in equity. |

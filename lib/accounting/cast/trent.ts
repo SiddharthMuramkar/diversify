@@ -80,6 +80,11 @@ export const trent = {
     otherMovements: { crore: 1, page: 215, calculation: "Effect of exchange fluctuation on translation reserve." },
   },
   extras: {
+    effectiveTax: {
+      profitBeforeTax: { crore: 2_236, exactCrore: 2_236.48, page: 213, calculation: 'Line D, profit before tax after the share of results of associates and joint ventures.' },
+      taxExpense: { crore: 515, exactCrore: 515.15, page: 213, calculation: 'Line E, total tax expense.' },
+      scope: 'Consolidated profit before tax, including the associate and joint venture result.',
+    },
     workingCapitalAdjustments: {
       inventory: { crore: -243, page: 215, calculation: "Reported adjustment of −₹243.21 crore, rounded." },
       receivablesAndOtherCurrentAssets: { crore: -196, page: 215, calculation: "Reported adjustment of −₹196.15 crore, rounded." },

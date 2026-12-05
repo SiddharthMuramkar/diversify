@@ -6,6 +6,7 @@ import { sortableLiabilities } from './accounting/liability-maths';
 import { marginBases, marginPeriods } from './accounting/margin-scenario';
 import { returnYears } from './accounting/return-scenario';
 import { debtBases, liquidityBases } from './accounting/debt-scenario';
+import { sharePayTreatments, leaseBases } from './accounting/misleading-maths';
 
 const range = z.object({
   min: z.number().int(), max: z.number().int(), step: z.number().int().positive(), initial: z.number().int(),
@@ -96,6 +97,14 @@ export const carryingDebtWidget = z.discriminatedUnion('variant', [
   z.object({ ...carryingDebtText, variant: z.literal('cover'), profit: range }),
   z.object({ ...carryingDebtText, variant: z.literal('liquidity'), inventory: range }),
 ]);
+const misleadingNumbersText = { ...widgetText, kind: z.literal('misleading-numbers') };
+export const misleadingNumbersWidget = z.discriminatedUnion('variant', [
+  z.object({ ...misleadingNumbersText, variant: z.literal('tax'), tax: range }),
+  z.object({ ...misleadingNumbersText, variant: z.literal('pay'), share: range }),
+  z.object({ ...misleadingNumbersText, variant: z.literal('lease') }),
+  z.object({ ...misleadingNumbersText, variant: z.literal('research'), years: range }),
+]);
+export type MisleadingNumbersWidget = z.infer<typeof misleadingNumbersWidget>;
 export type CarryingDebtWidget = z.infer<typeof carryingDebtWidget>;
 export type CapitalReturnWidget = z.infer<typeof capitalReturnWidget>;
 export type RatioBuilderWidget = z.infer<typeof ratioBuilderWidget>;
@@ -109,7 +118,7 @@ export type EventWidget = z.infer<typeof eventWidget>;
 export type SaleWidget = z.infer<typeof saleWidget>;
 export type PeriodBarsWidget = z.infer<typeof periodBarsWidget>;
 export type CostSpreaderWidget = z.infer<typeof costSpreaderWidget>;
-export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget | RatioBuilderWidget | CapitalReturnWidget | CarryingDebtWidget;
+export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget | RatioBuilderWidget | CapitalReturnWidget | CarryingDebtWidget | MisleadingNumbersWidget;
 
 type Choice = { readonly id: string; readonly text: string };
 
@@ -202,6 +211,14 @@ export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
           nextProfit: widget.profit.initial, nextPayout: widget.payout.initial, company,
         };
         case 'market': return { loss: widget.loss.initial, company };
+      }
+    }
+    case 'misleading-numbers': {
+      switch (widget.variant) {
+        case 'tax': return { tax: widget.tax.initial };
+        case 'pay': return { share: widget.share.initial, treatment: 'expense' };
+        case 'lease': return { basis: 'included' };
+        case 'research': return { years: widget.years.initial };
       }
     }
     case 'carrying-debt': {
@@ -301,6 +318,14 @@ export function parseWidgetInputs(widget: EngineWidget, input: unknown): WidgetI
             return z.strictObject({ year: equityYear, profit, payout, nextProfit: profit, nextPayout: payout, company }).safeParse(input);
           }
           case 'market': return z.strictObject({ loss: rangeInput(widget.loss), company }).safeParse(input);
+        }
+      }
+      case 'misleading-numbers': {
+        switch (widget.variant) {
+          case 'tax': return z.strictObject({ tax: rangeInput(widget.tax) }).safeParse(input);
+          case 'pay': return z.strictObject({ share: rangeInput(widget.share), treatment: z.enum(sharePayTreatments) }).safeParse(input);
+          case 'lease': return z.strictObject({ basis: z.enum(leaseBases) }).safeParse(input);
+          case 'research': return z.strictObject({ years: rangeInput(widget.years) }).safeParse(input);
         }
       }
       case 'carrying-debt': {
