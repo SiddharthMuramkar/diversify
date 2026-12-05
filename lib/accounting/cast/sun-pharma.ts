@@ -244,6 +244,11 @@ export const sunPharma = {
     }
   },
   "extras": {
+    effectiveTax: {
+      profitBeforeTax: { crore: 15_119, exactCrore: 15_118.88, page: 242, calculation: 'Line VII, reported PBT ₹151,188.8 million divided by 10.' },
+      taxExpense: { crore: 3_554, exactCrore: 3_554.36, page: 242, calculation: 'Line VIII, total tax expense ₹35,543.6 million divided by 10.' },
+      scope: 'Consolidated profit and tax before the subsequent post-tax associate and joint venture results.',
+    },
     "depreciation": {
       "crore": 2938,
       "page": 242,
@@ -290,6 +295,13 @@ export const sunPharma = {
       "page": 34,
       "calculation": "Reported market capitalisation as on 31 March 2026 is ₹4,216 billion."
     },
+    expensedResearchHistory: [
+      { financialYear: '2021–22', figure: { crore: 2_133, exactCrore: 2_132.5, page: 7, calculation: 'Revenue R&D excluding depreciation: ₹21,325 million ÷ 10.' } },
+      { financialYear: '2022–23', figure: { crore: 2_308, exactCrore: 2_307.7, page: 7, calculation: 'Revenue R&D excluding depreciation: ₹23,077 million ÷ 10.' } },
+      { financialYear: '2023–24', figure: { crore: 3_128, exactCrore: 3_127.7, page: 7, calculation: 'Revenue R&D excluding depreciation: ₹31,277 million ÷ 10.' } },
+      { financialYear: '2024–25', figure: { crore: 3_154, exactCrore: 3_154.2, page: 7, calculation: 'Revenue R&D excluding depreciation: ₹31,542 million ÷ 10.' } },
+      { financialYear: '2025–26', figure: { crore: 3_474, exactCrore: 3_474.1, page: 7, calculation: 'Revenue R&D excluding depreciation: ₹34,741 million ÷ 10.' } },
+    ],
     "researchHistory": [
       {
         "financialYear": "2021–22",

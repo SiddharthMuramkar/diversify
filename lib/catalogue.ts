@@ -242,7 +242,7 @@ const content: readonly TopicContent[] = [
         id: 'return-on-capital',
         slug: 'return-on-capital',
         title: 'Is the business earning enough on the money put in?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Work out the return earned on owners’ equity and on all capital invested',
@@ -260,7 +260,7 @@ const content: readonly TopicContent[] = [
         id: 'carrying-debt',
         slug: 'carrying-debt',
         title: 'Can the company carry its debt?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Work out what share of a company’s funding comes from debt',
@@ -278,7 +278,7 @@ const content: readonly TopicContent[] = [
         id: 'misleading-numbers',
         slug: 'misleading-numbers',
         title: 'Where do reported numbers mislead?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Compare the tax rate shown by the accounts with the rate in law',

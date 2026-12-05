@@ -19,7 +19,11 @@
   justify-content: space-between;
 }
 
-.terms { flex-wrap: wrap; }
+.terms {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto minmax(0, max-content);
+  align-items: end;
+}
 
 .formula p {
   color: var(--muted);
@@ -45,6 +49,9 @@
   color: var(--widget-primary);
   display: block;
 }
+
+.answer output[data-tone="risk"] { color: var(--widget-risk); }
+.answer output[data-tone="loss"] { color: var(--widget-loss); }
 
 .reference {
   color: var(--muted);
@@ -113,10 +120,39 @@
 .sources a {
   display: inline-flex;
   align-items: center;
-  min-block-size: 24px;
+  min-block-size: 44px;
 }
 
 @container widget (width >= 600px) {
   .comparison th:first-child { inline-size: 58%; }
   .comparison { font-size: var(--text-small); }
 }
+
+.comparisonHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.resize {
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+
+.resize[aria-pressed="true"] { color: var(--widget-primary); }
+
+@container lesson (width < 768px) {
+  .resize { display: none; }
+}
+
+.benchmarkLegend { display: block; margin-block-start: 4px; }
+.track > .benchmarkMarker {
+  inset-block: -5px;
+  inline-size: 0;
+  border-inline-start: 2px dashed var(--text);
+  border-radius: 0;
+  background: transparent;
+}
+.comparison[data-benchmark="true"] td { white-space: normal; }

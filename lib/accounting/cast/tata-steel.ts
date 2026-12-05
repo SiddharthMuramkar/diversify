@@ -88,6 +88,11 @@ export const tataSteel = {
     closingCash: { crore: 8_885, page: 427 },
   },
   extras: {
+    effectiveTax: {
+      profitBeforeTax: { crore: 15_969, exactCrore: 15_968.69, page: 422, additionalPages: [464], calculation: 'Line VIII, profit before tax after exceptional items.' },
+      taxExpense: { crore: 5_083, exactCrore: 5_082.87, page: 422, additionalPages: [464], calculation: 'Line IX, total tax expense.' },
+      scope: 'Consolidated profit before tax, after exceptional items.',
+    },
     depreciation: { crore: 11_955, page: 422, calculation: 'Reported depreciation and amortisation expense.' },
     researchSpending: { crore: 1_456, page: 497, calculation: 'Research and development expenditure charged to the consolidated income statement.' },
     dividendsPaid: { crore: 4_490, page: 427 },

@@ -59,7 +59,7 @@ function CastCashUse({ companyName, financialYear, rows, caption, explanation, s
       </figure>
       <p className="widget-footnote">{explanation}</p>
       <ul className="accounting-cast-sources" aria-label="Annual report pages">
-        {sources.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
+        {sources.map(({ label, href }) => <li key={`${href}:${label}`}><a href={href}>{label}</a></li>)}
       </ul>
     </section>
   );
@@ -95,7 +95,7 @@ function CastComparison({ financialYear, rows, explanation, width }: CashCompari
                 {companyName}
                 <ul className="accounting-cast-sources" aria-label={`Report pages for ${companyName}`}>
                   {sources.map(({ label, href }) => (
-                    <li key={href}><a href={href} aria-label={`${companyName} ${label}`}>{label.split(" · ").at(-1)}</a></li>
+                    <li key={`${href}:${label}`}><a href={href} aria-label={`${companyName} ${label}`}>{label.split(" · ").at(-1)}</a></li>
                   ))}
                 </ul>
               </th>

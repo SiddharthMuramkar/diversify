@@ -6,7 +6,7 @@ const { rivalPurchase } = kiranBakesScenarios;
 
 export const companyAssetsLesson: LessonDefinition = {
   id: 'what-a-company-owns',
-  version: 1,
+  version: 2,
   ideas: [
     {
       id: 'balance-sheet-snapshot',
@@ -15,19 +15,19 @@ export const companyAssetsLesson: LessonDefinition = {
       explanation: [
         'The balance sheet tells you what a business owns and how that amount is split between what it owes and what is left for its owners. We call those three amounts assets, liabilities and equity. Those same assets are accounted for on the other side by the amounts owed and the owners’ equity.',
         'Read the date before reading the amounts. An income statement might cover a full year. A balance sheet dated 31 March shows the amounts recorded at the end of that day. A purchase on 1 April will belong to a later balance sheet.',
-        'On 15 May, Kiran Bakes buys a new oven for ₹1,00,000. Paying from cash exchanges one asset for another. Borrowing brings in an equal amount of cash and new debt. Try paying the full price from cash, then borrowing the full price. Check what happens to total assets, total liabilities and the owners’ equity. Then try the ₹60,000 loan the bakery actually took.',
+        'On 14 May, Kiran Bakes borrows for a new oven. Borrowing brings in an equal amount of cash and new debt. On 15 May, it buys the ₹1,00,000 oven. Paying from cash exchanges one asset for another. Try paying the full price from cash, then borrowing the full price. Check what happens to total assets, total liabilities and the owners’ equity. Then try the ₹60,000 loan the bakery actually took.',
         'Switch to the Cast. Find the date for Tata Steel, then read its assets and add its liabilities and equity. Try HDFC Bank next. The totals differ greatly, and the equality works the same way for both.',
       ],
       widget: {
         kind: 'company-assets',
         variant: 'snapshot',
         title: 'An oven purchase keeps both sides equal',
-        setup: 'Kiran Bakes buys a ₹1,00,000 oven on 15 May 2025. Choose how much it borrows and compare the books just before and after the purchase and its funding.',
+        setup: 'Kiran Bakes borrows on 14 May 2025 and buys a ₹1,00,000 oven on 15 May. Choose how much it borrows and compare the books around both events.',
         loan: { min: 0, max: ovenPurchase.cost, step: 10_000, initial: ovenPurchase.loan },
         castInitial: 'tata-steel',
       },
       checkpoint: {
-        question: 'Kiran Bakes pays ₹25,000 from cash and takes a ₹75,000 loan for the oven. By how much do total assets rise on the purchase date?',
+        question: 'Kiran Bakes pays ₹25,000 from cash and takes a ₹75,000 loan for the oven. By how much do total assets rise across the two events?',
         answers: [
           { id: 'cost', text: '₹1,00,000' },
           { id: 'borrowed', text: '₹75,000' },
@@ -83,7 +83,7 @@ export const companyAssetsLesson: LessonDefinition = {
         'Start with what the company paid for a long-lived asset. For equipment that wears out, the company allocates some of that cost to each year of use. This is depreciation. Subtract all depreciation recorded so far from the purchase cost to get the carrying amount in our cost-based example.',
         'Kiran Bakes bought its older oven for ₹80,000. By the end of March 2026 it had counted ₹40,000 of depreciation, leaving ₹40,000 in the books. The bakery also holds a plot of land bought for ₹30,000. In this example the land has no depreciation and is still carried at cost.',
         'Type a low offer for the oven and a high offer for the plot. Try the reverse. Both offers change the amounts a buyer might pay. The Widget keeps the carrying amounts tied to cost and depreciation. Actual reporting can also reflect events such as a write-down, when an asset’s recorded amount has to be reduced.',
-        'In the Cast, compare Tata Steel and Swiggy’s reported property, plant and equipment. These lines help you see how much of the reported asset total sits in equipment and facilities. The reports can put leased facilities and equipment on a separate line, so check how each company labels the amount.',
+        'In the Cast, compare the cost, accumulated charge and carrying amount for Trent’s investment property. The company also gives a separate estimate of fair value. Find the amount that follows the cost calculation and compare it with the estimate. Switch to Swiggy to see its cost and carrying amount for property, plant and equipment.',
       ],
       widget: {
         kind: 'company-assets',
@@ -92,7 +92,7 @@ export const companyAssetsLesson: LessonDefinition = {
         setup: 'Set offers for Kiran Bakes’ older oven and plot. Compare each offer with the amount carried in the 31 March 2026 books.',
         oven: { min: 0, max: 100_000, step: 5_000, initial: 35_000 },
         land: { min: 0, max: 150_000, step: 5_000, initial: 70_000 },
-        castInitial: 'tata-steel',
+        castInitial: 'trent',
       },
       checkpoint: {
         question: 'A buyer offers ₹65,000 for the older oven. In the cost-based example, what carrying amount remains in the books?',

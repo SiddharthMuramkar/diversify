@@ -49,15 +49,15 @@ const inventoryAndCost: NonNullable<KeyIdea['cast']> = {
   }],
 };
 
-const steelSales = tataSteel.income.sales;
-const contractAndAnnualSales: NonNullable<KeyIdea['cast']> = {
+const { recognisedOverTime, contractLiabilities } = swiggy.extras.serviceRevenueTiming;
+const contractAndServiceRevenue: NonNullable<KeyIdea['cast']> = {
   placement: 'workspace',
-  intro: `Open Tata Steel’s income statement and read the period next to its sales. Imagine you are trying to follow an order for deliveries that cross 31 March. Which figure gives the value of the deliveries before that date? The consolidated total includes many orders. To split a single order between years, you would need the price agreed for its deliveries and the record of what reached the customer in each year. The payment schedule would answer a separate cash question.`,
+  intro: 'Swiggy uses the same idea for services it provides over time. Its policy counts subscription revenue over the subscription period (PDF p. 124). The report separates services earned during the year from the obligation to provide services covered by advances still held at year-end. These are group totals; the disclosure does not give a three-year payment and delivery schedule like the bakery’s.',
   companies: [{
-    name: tataSteel.name,
-    role: `${crore(steelSales.crore)} in sales for ${year}.`,
-    figures: `The amount is the year’s consolidated revenue from operations, rounded to whole crore (PDF p. ${steelSales.page}).`,
-    source: `${tataSteel.report.url}#page=${steelSales.page}`,
+    name: swiggy.name,
+    role: `Services earned over time in ${year}.`,
+    figures: `${crore(recognisedOverTime.crore)} of services revenue recognised over time and ${crore(contractLiabilities.crore)} in contract liabilities at 31 March (PDF p. ${recognisedOverTime.page}). The latter is money received in advance for services still owed. These are different amounts, not two parts of one contract.`,
+    source: `${swiggy.report.url}#page=${recognisedOverTime.page}`,
   }],
 };
 
@@ -74,7 +74,7 @@ const equipmentCharges: NonNullable<KeyIdea['cast']> = {
 
 export const whenASaleCountsLesson = {
   id: 'when-a-sale-counts',
-  version: 1,
+  version: 2,
   ideas: [
     {
       id: 'delivery-earns-sale',
@@ -169,7 +169,7 @@ export const whenASaleCountsLesson = {
         years: cafeSupplyContract.years,
         advance: { min: 0, max: cafeSupplyContract.value, step: 5_000, initial: cafeSupplyContract.advance },
       },
-      cast: contractAndAnnualSales,
+      cast: contractAndServiceRevenue,
       notes: ['Any cash received before the corresponding goods are delivered represents an obligation to deliver. The scenario compares cumulative earned sales with cumulative cash. The contract’s billing terms would determine the classification of amounts earned ahead of payment.'],
       checkpoint: {
         question: 'Kiran Bakes agrees to deliver ₹72,000 of bread over three years with equal deliveries each year. The chain pays ₹42,000 at signing and ₹15,000 in each of Years 2 and 3. What does Kiran Bakes record in sales for Year 1 after that year’s deliveries?',

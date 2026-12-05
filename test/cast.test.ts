@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cast, type CastFigure, type CastSource } from '../lib/accounting/cast';
+import { cast, indianCorporateTaxBenchmark, type CastFigure, type CastSource } from '../lib/accounting/cast';
 
 test('the bank shows interest, deposits, and loans in its own statement lines', () => {
   const bank = cast.find((company) => company.role === 'bank');
@@ -55,6 +55,60 @@ test('Sun Pharma provides five years of reported research spending', () => {
     ['2025–26', 3_554],
   ]);
   assert.equal(drugMaker?.extras.researchSpending?.crore, 3_554);
+});
+
+test('FY26 tax figures retain source precision and matched statement scope for the whole Cast', () => {
+  assert.deepEqual(cast.map(({ id, extras }) => {
+    const { profitBeforeTax, taxExpense } = extras.effectiveTax;
+    return [id, profitBeforeTax.exactCrore ?? profitBeforeTax.crore, taxExpense.exactCrore ?? taxExpense.crore];
+  }), [
+    ['swiggy', -4_154, 0],
+    ['trent', 2_236.48, 515.15],
+    ['hindustan-unilever', 13_812, 3_160],
+    ['tata-steel', 15_968.69, 5_082.87],
+    ['hdfc-bank', 102_141.45, 22_921.99],
+    ['ongc', 67_622.948, 17_829.844],
+    ['sun-pharma', 15_118.88, 3_554.36],
+  ]);
+  // HUL's total statement includes a discontinued gain; HDFC's net profit
+  // before minority interest is the group basis used to infer pre-tax profit.
+  assert.match(cast.find(({ id }) => id === 'hindustan-unilever')!.extras.effectiveTax.scope, /continuing/i);
+  assert.match(cast.find(({ id }) => id === 'hdfc-bank')!.extras.effectiveTax.scope, /minority interest/i);
+});
+
+test('Sun Pharma retains expense-only research history separately from total spending', () => {
+  const drugMaker = cast.find(({ role }) => role === 'drug-maker');
+  assert.deepEqual(drugMaker?.extras.expensedResearchHistory?.map(({ financialYear, figure }) => [
+    financialYear, figure.exactCrore, figure.page,
+  ]), [
+    ['2021–22', 2_132.5, 7],
+    ['2022–23', 2_307.7, 7],
+    ['2023–24', 3_127.7, 7],
+    ['2024–25', 3_154.2, 7],
+    ['2025–26', 3_474.1, 7],
+  ]);
+});
+
+test('FY26 benchmark cites eligible domestic company regime and distinguishes later Sun election', () => {
+  assert.equal(indianCorporateTaxBenchmark.rate, 0.25168);
+  assert.equal(indianCorporateTaxBenchmark.financialYear, '2025–26');
+  assert.match(indianCorporateTaxBenchmark.label, /eligible domestic companies/i);
+  assert.deepEqual(indianCorporateTaxBenchmark.sources.map(({ page }) => page), [464, 571]);
+  assert.equal(indianCorporateTaxBenchmark.corroboratingSources[0].page, 310);
+  assert.match(indianCorporateTaxBenchmark.corroboratingSources[0].note, /2026–27/);
+  for (const source of [...indianCorporateTaxBenchmark.sources, ...indianCorporateTaxBenchmark.corroboratingSources]) {
+    validSource(source);
+    validPage(source.page);
+  }
+});
+
+test('Swiggy adjusted EBITDA cites the reported amount and its definition', () => {
+  const swiggy = cast.find(({ id }) => id === 'swiggy');
+  assert.equal(swiggy?.extras.shareBasedPay?.crore, 966);
+  assert.equal(swiggy?.extras.shareBasedPay?.page, 119);
+  assert.equal(swiggy?.extras.adjustedProfit?.figure.crore, -2_871);
+  assert.equal(swiggy?.extras.adjustedProfit?.figure.page, 35);
+  assert.ok(swiggy?.extras.adjustedProfit?.figure.additionalPages?.includes(28));
 });
 
 function reconciles(total: number, terms: readonly number[], label: string) {
@@ -129,7 +183,7 @@ for (const company of cast) {
   });
 
   test(`${company.name} cites every figure to a dated source and page`, () => {
-    const { interestPaid, adjustedProfit, researchHistory, borrowingMaturities, workingCapitalAdjustments, ...extras } = company.extras;
+    const { interestPaid, adjustedProfit, researchHistory, expensedResearchHistory, borrowingMaturities, workingCapitalAdjustments, effectiveTax, serviceRevenueTiming, assetBookValues, ...extras } = company.extras;
     const figures: (CastFigure | undefined)[] = [
       ...Object.values(company.income),
       ...Object.values(company.balance.opening),
@@ -137,9 +191,17 @@ for (const company of cast) {
       ...Object.values(company.cashFlow),
       ...Object.values(extras),
       ...Object.values(workingCapitalAdjustments ?? {}),
+      ...Object.values(serviceRevenueTiming ?? {}),
+      assetBookValues?.grossCost,
+      assetBookValues?.accumulatedCharge,
+      assetBookValues?.carryingAmount,
+      assetBookValues?.fairValue,
+      effectiveTax.profitBeforeTax,
+      effectiveTax.taxExpense,
       interestPaid?.figure,
       adjustedProfit?.figure,
       ...(researchHistory?.map(({ figure }) => figure) ?? []),
+      ...(expensedResearchHistory?.map(({ figure }) => figure) ?? []),
       ...(borrowingMaturities?.periods.map(({ principal }) => principal) ?? []),
       borrowingMaturities?.capitalisedTransactionCosts,
     ];
@@ -153,6 +215,10 @@ for (const company of cast) {
     for (const figure of figures) {
       if (!figure) continue;
       assert.ok(Number.isSafeInteger(figure.crore), `Non-whole crore value ${figure.crore}`);
+      if (figure.exactCrore !== undefined) {
+        assert.ok(Number.isFinite(figure.exactCrore));
+        assert.ok(Math.abs(figure.crore - figure.exactCrore) <= 0.5, 'Whole-crore display disagrees with precise amount');
+      }
       validSource(figure.source ?? company.report);
       validPage(figure.page);
       figure.additionalPages?.forEach(validPage);

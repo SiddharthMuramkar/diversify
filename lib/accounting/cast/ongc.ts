@@ -257,10 +257,21 @@ export const ongc = {
     }
   },
   "extras": {
+    effectiveTax: {
+      profitBeforeTax: { crore: 67_623, exactCrore: 67_622.948, page: 434, additionalPages: [571], calculation: 'Line IX, reported PBT ₹676,229.48 million divided by 10.' },
+      taxExpense: { crore: 17_830, exactCrore: 17_829.844, page: 434, additionalPages: [571], calculation: 'Line X, reported total tax ₹178,298.44 million divided by 10.' },
+      scope: 'Reported consolidated profit and total tax expense.',
+    },
     "depreciation": {
       "crore": 18088,
       "page": 570,
       "calculation": "Note 43 total depreciation after allocations to exploratory drilling, development drilling and other uses. Depletion, amortisation and impairment are separately reported."
+    },
+    operatingDepreciationAndAmortisation: {
+      crore: 37263,
+      exactCrore: 37262.544,
+      page: 570,
+      calculation: "Note 43 total expense in ₹ million: depreciation 180,878.42 + depletion 189,378.73 + amortisation 2,368.29; divide by 10 for crore. Excludes impairment.",
     },
     "researchSpending": {
       "crore": 1087,

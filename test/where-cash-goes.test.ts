@@ -36,7 +36,7 @@ test('Tutor grounds a question in the selected second-shop spend and the frozen 
   const request = {
     questionId: 'f9311b3a-0ed2-4f2d-b6a5-b579744e82ca',
     lessonId: 'where-cash-goes',
-    version: 1,
+    version: 2,
     ideaId: 'spend-on-the-future',
     widgetValues: { shop: 60_000 },
     question: 'What happens to profit if I spend this much?',

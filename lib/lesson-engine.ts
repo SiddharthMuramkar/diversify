@@ -4,6 +4,9 @@ import { payoutMethods } from './accounting/cash-uses';
 import { cashActivities } from './accounting/cash-bridge';
 import { sortableLiabilities } from './accounting/liability-maths';
 import { marginBases, marginPeriods } from './accounting/margin-scenario';
+import { returnYears } from './accounting/return-scenario';
+import { debtBases, liquidityBases } from './accounting/debt-scenario';
+import { sharePayTreatments, leaseBases } from './accounting/misleading-maths';
 
 const range = z.object({
   min: z.number().int(), max: z.number().int(), step: z.number().int().positive(), initial: z.number().int(),
@@ -80,6 +83,30 @@ export const ratioBuilderWidget = z.discriminatedUnion('variant', [
   z.object({ ...ratioBuilderText, variant: z.literal('operating'), sales: range }),
   z.object({ ...ratioBuilderText, variant: z.literal('net'), loan: range }),
 ]);
+const capitalReturnText = { ...widgetText, kind: z.literal('capital-return') };
+export const capitalReturnWidget = z.discriminatedUnion('variant', [
+  z.object({ ...capitalReturnText, variant: z.literal('equity') }),
+  z.object({ ...capitalReturnText, variant: z.literal('funding'), loan: range }),
+  z.object({ ...capitalReturnText, variant: z.literal('turnover'), sales: range }),
+  z.object({ ...capitalReturnText, variant: z.literal('growth'), target: range }),
+]);
+const carryingDebtText = { ...widgetText, kind: z.literal('carrying-debt') };
+export const carryingDebtWidget = z.discriminatedUnion('variant', [
+  z.object({ ...carryingDebtText, variant: z.literal('capital'), loan: range, cash: range }),
+  z.object({ ...carryingDebtText, variant: z.literal('earnings'), loan: range }),
+  z.object({ ...carryingDebtText, variant: z.literal('cover'), profit: range }),
+  z.object({ ...carryingDebtText, variant: z.literal('liquidity'), inventory: range }),
+]);
+const misleadingNumbersText = { ...widgetText, kind: z.literal('misleading-numbers') };
+export const misleadingNumbersWidget = z.discriminatedUnion('variant', [
+  z.object({ ...misleadingNumbersText, variant: z.literal('tax'), tax: range }),
+  z.object({ ...misleadingNumbersText, variant: z.literal('pay'), share: range }),
+  z.object({ ...misleadingNumbersText, variant: z.literal('lease') }),
+  z.object({ ...misleadingNumbersText, variant: z.literal('research'), years: range }),
+]);
+export type MisleadingNumbersWidget = z.infer<typeof misleadingNumbersWidget>;
+export type CarryingDebtWidget = z.infer<typeof carryingDebtWidget>;
+export type CapitalReturnWidget = z.infer<typeof capitalReturnWidget>;
 export type RatioBuilderWidget = z.infer<typeof ratioBuilderWidget>;
 export type CashUsesWidget = z.infer<typeof cashUsesWidget>;
 export type CashBridgeWidget = z.infer<typeof cashBridgeWidget>;
@@ -91,7 +118,7 @@ export type EventWidget = z.infer<typeof eventWidget>;
 export type SaleWidget = z.infer<typeof saleWidget>;
 export type PeriodBarsWidget = z.infer<typeof periodBarsWidget>;
 export type CostSpreaderWidget = z.infer<typeof costSpreaderWidget>;
-export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget | RatioBuilderWidget;
+export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget | RatioBuilderWidget | CapitalReturnWidget | CarryingDebtWidget | MisleadingNumbersWidget;
 
 type Choice = { readonly id: string; readonly text: string };
 
@@ -150,162 +177,143 @@ const liabilityGroup = z.enum(['unsorted', 'dues', 'borrowing']);
 const liabilitySorting = Object.fromEntries(sortableLiabilities.map(({ id }) => [id, liabilityGroup]));
 const equityYear = z.enum(['recorded', 'following']);
 
-export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
+type InputField = readonly [initial: number | string, schema: z.ZodType<number | string>];
+type InputContract = {
+  initial: WidgetInputs;
+  schema: z.ZodType<WidgetInputs>;
+};
+
+function field(initial: number | string, schema: InputField[1]): InputField {
+  return [initial, schema];
+}
+
+function rangeField({ min, max, step, initial }: z.infer<typeof range>): InputField {
+  return field(initial, z.number().int().min(min).max(max).refine((value) => (value - min) % step === 0));
+}
+
+/** Keep each control's default and accepted values together. */
+function contract(fields: Record<string, InputField>): InputContract {
+  const initial: WidgetInputs = {};
+  const shape: Record<string, InputField[1]> = {};
+  for (const [key, [value, schema]] of Object.entries(fields)) {
+    initial[key] = value;
+    shape[key] = schema;
+  }
+  return { initial, schema: z.strictObject(shape) };
+}
+
+function widgetInputContract(widget: EngineWidget): InputContract {
   switch (widget.kind) {
-    case 'timeline': return { date: 0 };
-    case 'balance-stack': return { loan: widget.loan.initial };
-    case 'event-sorter': return { event: widget.initial };
-    case 'statement-table': return { sale: widget.sale.initial, paid: widget.paid.initial };
+    case 'timeline': return contract({ date: field(0, z.number().int().min(0).max(widget.events.length)) });
+    case 'balance-stack': return contract({ loan: rangeField(widget.loan) });
+    case 'event-sorter':
+      return contract({ event: field(widget.initial, z.string().refine((id) => widget.events.some((event) => event.id === id))) });
+    case 'statement-table': return contract({ sale: rangeField(widget.sale), paid: rangeField(widget.paid) });
     case 'period-bars': {
       switch (widget.variant) {
-        case 'sale': return { late: widget.late.initial };
-        case 'flour': return { sold: widget.sold.initial };
-        case 'contract': return { advance: widget.advance.initial };
+        case 'sale': return contract({ late: rangeField(widget.late) });
+        case 'flour': return contract({ sold: rangeField(widget.sold) });
+        case 'contract': return contract({ advance: rangeField(widget.advance) });
       }
     }
-    case 'cost-spreader': return { years: widget.years.initial };
+    case 'cost-spreader': return contract({ years: rangeField(widget.years) });
     case 'company-assets': {
-      const company = widget.castInitial;
+      const company = field(widget.castInitial, castCompany);
       switch (widget.variant) {
-        case 'snapshot': return { loan: widget.loan.initial, company };
-        case 'sort': return { asset: 'cash', cash: 'unsorted', inventory: 'unsorted', receivables: 'unsorted', ovens: 'unsorted', shopFittings: 'unsorted', company };
-        case 'book': return { oven: widget.oven.initial, land: widget.land.initial, company };
-        case 'goodwill': return { price: widget.price.initial, company };
+        case 'snapshot': return contract({ loan: rangeField(widget.loan), company });
+        case 'sort': return contract({
+          asset: field('cash', z.enum(Object.keys(assetSorting))),
+          ...Object.fromEntries(Object.entries(assetSorting).map(([id, schema]) => [id, field('unsorted', schema)])),
+          company,
+        });
+        case 'book': return contract({ oven: rangeField(widget.oven), land: rangeField(widget.land), company });
+        case 'goodwill': return contract({ price: rangeField(widget.price), company });
       }
     }
     case 'company-liabilities': {
-      const company = widget.castInitial;
+      const company = field(widget.castInitial, castCompany);
       switch (widget.variant) {
-        case 'sort': return { liability: sortableLiabilities[0].id, company,
-          ...Object.fromEntries(sortableLiabilities.map(({ id }) => [id, 'unsorted'])) };
-        case 'maturity': return { term: widget.term.initial, company };
-        case 'history': return {
-          year: 'recorded', profit: widget.profit.initial, payout: widget.payout.initial,
-          nextProfit: widget.profit.initial, nextPayout: widget.payout.initial, company,
-        };
-        case 'market': return { loss: widget.loss.initial, company };
+        case 'sort': return contract({
+          liability: field(sortableLiabilities[0].id, z.enum(sortableLiabilities.map(({ id }) => id))),
+          company,
+          ...Object.fromEntries(Object.entries(liabilitySorting).map(([id, schema]) => [id, field('unsorted', schema)])),
+        });
+        case 'maturity': return contract({ term: rangeField(widget.term), company });
+        case 'history': {
+          const profit = rangeField(widget.profit);
+          const payout = rangeField(widget.payout);
+          return contract({ year: field('recorded', equityYear), profit, payout, nextProfit: profit, nextPayout: payout, company });
+        }
+        case 'market': return contract({ loss: rangeField(widget.loss), company });
+      }
+    }
+    case 'misleading-numbers': {
+      switch (widget.variant) {
+        case 'tax': return contract({ tax: rangeField(widget.tax) });
+        case 'pay': return contract({ share: rangeField(widget.share), treatment: field('expense', z.enum(sharePayTreatments)) });
+        case 'lease': return contract({ basis: field('included', z.enum(leaseBases)) });
+        case 'research': return contract({ years: rangeField(widget.years) });
+      }
+    }
+    case 'carrying-debt': {
+      switch (widget.variant) {
+        case 'capital': return contract({ loan: rangeField(widget.loan), cash: rangeField(widget.cash), basis: field('gross', z.enum(debtBases)) });
+        case 'earnings': return contract({ loan: rangeField(widget.loan) });
+        case 'cover': return contract({ profit: rangeField(widget.profit) });
+        case 'liquidity': return contract({ inventory: rangeField(widget.inventory), basis: field('current', z.enum(liquidityBases)) });
+      }
+    }
+    case 'capital-return': {
+      switch (widget.variant) {
+        case 'equity': return contract({ year: field('current', z.enum(returnYears)) });
+        case 'funding': return contract({ loan: rangeField(widget.loan) });
+        case 'turnover': return contract({ sales: rangeField(widget.sales) });
+        case 'growth': return contract({ target: rangeField(widget.target) });
       }
     }
     case 'ratio-builder': {
       switch (widget.variant) {
-        case 'ratio': return { period: 'current', basis: 'rupees' };
-        case 'gross': return { flour: widget.flour.initial };
-        case 'operating': return { sales: widget.sales.initial };
-        case 'net': return { loan: widget.loan.initial };
+        case 'ratio': return contract({ period: field('current', z.enum(marginPeriods)), basis: field('rupees', z.enum(marginBases)) });
+        case 'gross': return contract({ flour: rangeField(widget.flour) });
+        case 'operating': return contract({ sales: rangeField(widget.sales) });
+        case 'net': return contract({ loan: rangeField(widget.loan) });
       }
     }
     case 'cash-uses': {
       switch (widget.variant) {
         case 'reinvest':
-        case 'payout-capacity': return { shop: widget.shop.initial };
-        case 'debt': return { borrowing: widget.borrowing.initial, repayment: widget.repayment.initial };
-        case 'payout': return { method: 'dividend' };
+        case 'payout-capacity': return contract({ shop: rangeField(widget.shop) });
+        case 'debt': return contract({ borrowing: rangeField(widget.borrowing), repayment: rangeField(widget.repayment) });
+        case 'payout': return contract({ method: field('dividend', z.enum(payoutMethods.map(({ id }) => id))) });
       }
     }
     case 'cash-bridge': {
       switch (widget.variant) {
-        case 'cash-change': return { activity: 'all' };
-        case 'noncash-costs': return { depreciation: widget.depreciation.initial };
-        case 'cash-tied-up': return { customerDays: widget.customerDays.initial, inventory: widget.inventory.initial };
-        case 'funding-growth': return { growth: widget.growth.initial, supplierDays: widget.supplierDays.initial };
+        case 'cash-change': return contract({ activity: field('all', z.enum(cashActivities.map(({ id }) => id))) });
+        case 'noncash-costs': return contract({ depreciation: rangeField(widget.depreciation) });
+        case 'cash-tied-up': return contract({ customerDays: rangeField(widget.customerDays), inventory: rangeField(widget.inventory) });
+        case 'funding-growth': return contract({ growth: rangeField(widget.growth), supplierDays: rangeField(widget.supplierDays) });
       }
     }
     case 'profit-ladder': {
-      const company = widget.castInitial;
+      const company = field(widget.castInitial, castCompany);
       switch (widget.variant) {
-        case 'gross': return { flour: widget.flour.initial, company };
-        case 'operating': return { staff: widget.staff.initial, marketing: widget.marketing.initial, company };
-        case 'net': return { loan: widget.loan.initial, company };
-        case 'one-off': return { van: 'included', company };
+        case 'gross': return contract({ flour: rangeField(widget.flour), company });
+        case 'operating': return contract({ staff: rangeField(widget.staff), marketing: rangeField(widget.marketing), company });
+        case 'net': return contract({ loan: rangeField(widget.loan), company });
+        case 'one-off': return contract({ van: field('included', z.enum(['included', 'excluded'])), company });
       }
     }
   }
 }
 
-function rangeInput({ min, max, step }: z.infer<typeof range>) {
-  return z.number().int().min(min).max(max).refine((value) => (value - min) % step === 0);
+export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
+  return widgetInputContract(widget).initial;
 }
 
 /** Validate a complete input snapshot against the authored Widget's controls. */
 export function parseWidgetInputs(widget: EngineWidget, input: unknown): WidgetInputs | null {
-  const result = (() => {
-    switch (widget.kind) {
-      case 'timeline':
-        return z.strictObject({ date: z.number().int().min(0).max(widget.events.length) }).safeParse(input);
-      case 'balance-stack':
-        return z.strictObject({ loan: rangeInput(widget.loan) }).safeParse(input);
-      case 'event-sorter':
-        return z.strictObject({ event: z.string().refine((id) => widget.events.some((event) => event.id === id)) }).safeParse(input);
-      case 'statement-table':
-        return z.strictObject({ sale: rangeInput(widget.sale), paid: rangeInput(widget.paid) }).safeParse(input);
-      case 'period-bars': {
-        switch (widget.variant) {
-          case 'sale': return z.strictObject({ late: rangeInput(widget.late) }).safeParse(input);
-          case 'flour': return z.strictObject({ sold: rangeInput(widget.sold) }).safeParse(input);
-          case 'contract': return z.strictObject({ advance: rangeInput(widget.advance) }).safeParse(input);
-        }
-      }
-      case 'cost-spreader':
-        return z.strictObject({ years: rangeInput(widget.years) }).safeParse(input);
-      case 'company-assets': {
-        const company = castCompany;
-        switch (widget.variant) {
-          case 'snapshot': return z.strictObject({ loan: rangeInput(widget.loan), company }).safeParse(input);
-          case 'sort': return z.strictObject({ asset: z.enum(Object.keys(assetSorting)), ...assetSorting, company }).safeParse(input);
-          case 'book': return z.strictObject({ oven: rangeInput(widget.oven), land: rangeInput(widget.land), company }).safeParse(input);
-          case 'goodwill': return z.strictObject({ price: rangeInput(widget.price), company }).safeParse(input);
-        }
-      }
-      case 'company-liabilities': {
-        const company = castCompany;
-        switch (widget.variant) {
-          case 'sort': return z.strictObject({ liability: z.enum(sortableLiabilities.map(({ id }) => id)), ...liabilitySorting, company }).safeParse(input);
-          case 'maturity': return z.strictObject({ term: rangeInput(widget.term), company }).safeParse(input);
-          case 'history': {
-            const profit = rangeInput(widget.profit);
-            const payout = rangeInput(widget.payout);
-            return z.strictObject({ year: equityYear, profit, payout, nextProfit: profit, nextPayout: payout, company }).safeParse(input);
-          }
-          case 'market': return z.strictObject({ loss: rangeInput(widget.loss), company }).safeParse(input);
-        }
-      }
-      case 'ratio-builder': {
-        switch (widget.variant) {
-          case 'ratio': return z.strictObject({ period: z.enum(marginPeriods), basis: z.enum(marginBases) }).safeParse(input);
-          case 'gross': return z.strictObject({ flour: rangeInput(widget.flour) }).safeParse(input);
-          case 'operating': return z.strictObject({ sales: rangeInput(widget.sales) }).safeParse(input);
-          case 'net': return z.strictObject({ loan: rangeInput(widget.loan) }).safeParse(input);
-        }
-      }
-      case 'cash-uses': {
-        switch (widget.variant) {
-          case 'reinvest':
-          case 'payout-capacity': return z.strictObject({ shop: rangeInput(widget.shop) }).safeParse(input);
-          case 'debt': return z.strictObject({ borrowing: rangeInput(widget.borrowing), repayment: rangeInput(widget.repayment) }).safeParse(input);
-          case 'payout': return z.strictObject({ method: z.enum(payoutMethods.map(({ id }) => id)) }).safeParse(input);
-        }
-      }
-      case 'cash-bridge': {
-        switch (widget.variant) {
-          case 'cash-change': return z.strictObject({ activity: z.enum(cashActivities.map(({ id }) => id)) }).safeParse(input);
-          case 'noncash-costs': return z.strictObject({ depreciation: rangeInput(widget.depreciation) }).safeParse(input);
-          case 'cash-tied-up':
-            return z.strictObject({ customerDays: rangeInput(widget.customerDays), inventory: rangeInput(widget.inventory) }).safeParse(input);
-          case 'funding-growth':
-            return z.strictObject({ growth: rangeInput(widget.growth), supplierDays: rangeInput(widget.supplierDays) }).safeParse(input);
-        }
-      }
-      case 'profit-ladder': {
-        const company = castCompany;
-        switch (widget.variant) {
-          case 'gross': return z.strictObject({ flour: rangeInput(widget.flour), company }).safeParse(input);
-          case 'operating': return z.strictObject({ staff: rangeInput(widget.staff), marketing: rangeInput(widget.marketing), company }).safeParse(input);
-          case 'net': return z.strictObject({ loan: rangeInput(widget.loan), company }).safeParse(input);
-          case 'one-off': return z.strictObject({ van: z.enum(['included', 'excluded']), company }).safeParse(input);
-        }
-      }
-    }
-  })();
+  const result = widgetInputContract(widget).schema.safeParse(input);
   return result.success ? result.data : null;
 }
 

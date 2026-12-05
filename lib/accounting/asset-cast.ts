@@ -1,8 +1,10 @@
-import type { CastCompany } from './cast';
+import type { CastCompany, CastFigure } from './cast';
 import type { CompanyAssetsWidget } from '../lesson-engine';
 
 const line = (label: string, value: number, tone: 'primary' | 'reference' | 'neutral') => ({ label, value, tone });
 const chart = (label: string, ...segments: ReturnType<typeof line>[]) => ({ label, segments });
+const single = (label: string, value: number, tone: Parameters<typeof line>[2]) => chart(label, line(label, value, tone));
+const exact = (figure: CastFigure) => figure.exactCrore ?? figure.crore;
 
 export function getCastAssets(company: CastCompany, focus: CompanyAssetsWidget['variant']) {
   const sheet = company.balance.closing;
@@ -23,6 +25,22 @@ export function getCastAssets(company: CastCompany, focus: CompanyAssetsWidget['
     };
   }
 
+  if (focus === 'book' && company.extras.assetBookValues) {
+    const { label, grossCost, accumulatedCharge, chargeLabel, carryingAmount, fairValue } = company.extras.assetBookValues;
+    return {
+      source: { label: `${label} note · PDF p. ${grossCost.page}`, href: `${company.report.url}#page=${grossCost.page}` },
+      stacks: [
+        single('Gross cost', exact(grossCost), 'reference'),
+        single(chargeLabel, exact(accumulatedCharge), 'reference'),
+        single('Carrying amount', exact(carryingAmount), 'reference'),
+        ...(fairValue ? [single('Estimated fair value', exact(fairValue), 'primary')] : []),
+      ],
+      explanation: `${company.name} reports ${label.toLowerCase()} at gross cost less the accumulated charge. ${fairValue
+        ? 'The separately disclosed fair value is an approximate estimate based on the ready reckoner; it does not replace the carrying amount.'
+        : 'This example has no estimated sale price. The carrying amount comes from the accounts, not a buyer’s offer.'}`,
+    };
+  }
+
   if (company.kind === 'bank') {
     const { cash, investments, loans, fixedAssets, otherAssets } = company.balance.closing;
     const rounding = assets - cash.crore - investments.crore - loans.crore - fixedAssets.crore - otherAssets.crore;
@@ -40,9 +58,8 @@ export function getCastAssets(company: CastCompany, focus: CompanyAssetsWidget['
       };
       case 'book': return {
         source,
-        stacks: [chart('Bank assets', line('Fixed assets', fixedAssets.crore, 'primary'),
-          line('Remaining assets', assets - fixedAssets.crore, 'reference'))],
-        explanation: 'HDFC Bank reports a line called fixed assets. Its balance sheet gives the amount in the accounts. Buyers’ offers for individual branches or equipment are separate information.',
+        stacks: [single('Fixed assets in the books', fixedAssets.crore, 'reference')],
+        explanation: 'HDFC Bank reports fixed assets on its balance sheet. This example does not include separate cost or estimated selling prices. Buyers’ offers for individual branches or equipment are separate information.',
       };
       case 'goodwill': return {
         source: { label: 'Capital reserve note · PDF p. 530', href: `${company.report.url}#page=530` },
@@ -63,11 +80,9 @@ export function getCastAssets(company: CastCompany, focus: CompanyAssetsWidget['
     };
     case 'book': return {
       source,
-      stacks: [chart('Total assets',
-        line(company.id === 'ongc' ? 'Tangible oil and gas assets plus other property, plant and equipment' : 'Property, plant and equipment',
-          propertyPlantEquipment.crore, 'primary'),
-        line('Remaining assets', assets - propertyPlantEquipment.crore, 'reference'))],
-      explanation: 'Compare Tata Steel’s plant with Swiggy’s smaller equipment share. These are reported carrying amounts. The treatment of leased assets can affect how the property, plant and equipment line compares across companies.',
+      stacks: [single(company.id === 'ongc' ? 'Tangible oil and gas assets plus other property, plant and equipment' : 'Property, plant and equipment',
+        propertyPlantEquipment.crore, 'reference')],
+      explanation: 'This is the reported carrying amount. This example does not include its separate cost or estimated sale price. Compare with Swiggy’s cost-to-book figures or Trent’s separately estimated property value.',
     };
     case 'goodwill': return {
       source,

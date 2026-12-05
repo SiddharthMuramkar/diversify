@@ -7,7 +7,7 @@ export interface CastSource {
 
 export interface CastFigure {
   readonly crore: number;
-  /** Report precision retained when deriving a rounded total from multiple lines. */
+  /** Report precision retained where a calculation needs more than whole crore. */
   readonly exactCrore?: number;
   /** One-based PDF page. The company report is the default source. */
   readonly page: number;
@@ -86,13 +86,35 @@ interface CashFlow {
 }
 
 interface CastExtras {
+  /** Report-matched tax expense and accounting profit on the same consolidated scope. */
+  readonly effectiveTax: {
+    readonly profitBeforeTax: CastFigure;
+    readonly taxExpense: CastFigure;
+    readonly scope: string;
+  };
   /** Signed lines as grouped in the consolidated cash flow statement. */
   readonly workingCapitalAdjustments?: {
     readonly inventory: CastFigure;
     readonly receivablesAndOtherCurrentAssets: CastFigure;
     readonly payablesAndOtherCurrentLiabilities: CastFigure;
   };
+  /** Services earned over time and year-end obligations for advances received. */
+  readonly serviceRevenueTiming?: {
+    readonly recognisedOverTime: CastFigure;
+    readonly contractLiabilities: CastFigure;
+  };
+  /** Cost model disclosures for the same asset category at year-end. */
+  readonly assetBookValues?: {
+    readonly label: string;
+    readonly grossCost: CastFigure;
+    readonly accumulatedCharge: CastFigure;
+    readonly chargeLabel: string;
+    readonly carryingAmount: CastFigure;
+    readonly fairValue?: CastFigure;
+  };
   readonly depreciation?: CastFigure;
+  /** Operating-profit scope when the general depreciation figure differs. May include depletion. */
+  readonly operatingDepreciationAndAmortisation?: CastFigure;
   readonly shareBasedPay?: CastFigure;
   readonly equityRaised?: CastFigure;
   readonly researchSpending?: CastFigure;
@@ -120,6 +142,11 @@ interface CastExtras {
     readonly periods: readonly { readonly label: string; readonly principal: CastFigure }[];
     readonly capitalisedTransactionCosts: CastFigure;
   };
+  /** Only revenue R&D excluding depreciation; excludes amounts already invested as assets. */
+  readonly expensedResearchHistory?: readonly {
+    readonly financialYear: FinancialYear;
+    readonly figure: CastFigure;
+  }[];
   readonly researchHistory?: readonly {
     readonly financialYear: FinancialYear;
     readonly figure: CastFigure;
