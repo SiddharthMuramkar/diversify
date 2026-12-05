@@ -621,22 +621,48 @@ main:focus { outline: none; }
 
 /* ---- Landing Widgets (ticket #10, WIDGETS.md §2 to §5 and §14) ----
 
-   A landing Widget sits in the shared Widget shell (app/widget-shell.tsx):
-   .widget-shell is the size container `widget`, and .widget draws the card and
-   its padding. These rules only add the landing Widget's parts, and let the card
-   fill its slot so takeaways line up when Widgets share a row. */
+   A landing Widget is built from the parts a Lesson's Widget is built from:
+   the shell, header, controls, visual panel and explanation are the shared
+   rules under "The Widget shell" further down. This section adds only what
+   the landing page needs: the card fills its slot, so two Widgets in a row
+   end level, and the marks of the three charts that only these Widgets draw. */
 .landing-widget > .widget { display: flex; flex-direction: column; block-size: 100%; }
+.landing-widget .widget-header h3 { font-size: clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem); }
+.landing-widget .widget-header p { max-inline-size: var(--measure); }
+
+/* The reset's label, not its hit area, lines up with the card's right edge. */
+.landing-widget .widget-header-row .button { margin-inline-end: calc(-1 * var(--space-8)); }
+
+/* The signed change always takes the line under the key number, and the note
+   of a second readout the line under its value. Left to wrap on their own
+   they would jump beside the number and back as its digits change while a
+   slider is dragged, and move the chart with them. A fixed value never
+   changes, so its note may sit beside it. */
+.landing-widget .key-number,
+.landing-widget .value-readout:not(.value-readout-fixed) .value-secondary { flex-basis: 100%; }
+
+/* The panel takes the height the card has left. While the explanation is
+   under the chart, the spare height goes to the chart's row, and the chart
+   sits in the middle of it. */
+.landing-widget .widget-visual { flex: 1; grid-template-rows: 1fr auto; }
+.landing-widget .widget-visual-main { align-content: center; }
+
+@container widget (min-width: 620px) {
+  .landing-widget .widget-visual { grid-template-rows: none; }
+}
+
+/* A field holding something it cannot use. The message under it says what
+   to type; red stays for a signed loss (WIDGETS.md §3). */
+.landing-widget .text-input[aria-invalid="true"] { border-color: var(--text); }
 
 /* The eyebrow of every Widget, on the landing page and in a Lesson: its Topic,
-   as a link. The link is 44px tall; the negative margins take the extra height
-   back, so the eyebrow sits where a line of caption text would. */
-.landing-widget-header { display: grid; justify-items: start; gap: var(--space-4); }
+   as a link, 44px tall. It shares the header's first row with the reset
+   (.widget-header-row, under "The Widget shell"). */
 .widget-topic {
   display: flex;
   inline-size: fit-content;
   align-items: center;
   min-block-size: var(--target);
-  margin-block: calc(-1 * var(--space-12)) calc(-1 * var(--space-4));
   color: var(--muted);
   font-size: var(--text-caption);
   text-decoration: underline;
@@ -644,113 +670,61 @@ main:focus { outline: none; }
   text-underline-offset: 3px;
 }
 .widget-topic:hover { color: var(--text); text-decoration-color: currentColor; }
-.landing-widget-header h3 { font: 500 clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem) / 1.2 var(--font-serif), Georgia, serif; }
-.landing-widget-description { max-inline-size: 62ch; color: var(--muted); font-size: var(--text-chat); line-height: 1.6; }
 
-.landing-widget-controls { display: grid; gap: var(--space-8) 20px; }
-.landing-widget-field { display: grid; align-content: end; gap: 2px; min-inline-size: 0; }
-.landing-widget-label { display: flex; justify-content: space-between; gap: var(--space-8); font-size: var(--text-small); line-height: 1.57; }
-.landing-widget-value { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.landing-widget-field input[type="range"] { display: block; inline-size: 100%; min-block-size: var(--target); margin: 0; accent-color: var(--accent); cursor: pointer; }
-.landing-widget-input {
-  inline-size: 100%;
-  min-block-size: var(--target);
-  padding: var(--space-8) var(--space-12);
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  font-variant-numeric: tabular-nums;
+/* Compound growth: one bar per year, spread along the years and never wider
+   than 24px. Each bar is a stack, from the baseline up: what was put in,
+   growth on that sum, growth on earlier growth.
+
+   What was put in takes its exact share of the bar, so its top is one level
+   line across the chart. The two bands above share the rest, and each gives
+   up 2px at its foot (a clear border) so that two palette colours never
+   touch; a band is never thinner than 2px of colour. Only the bar's top is
+   rounded. */
+.growth-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; block-size: 9rem; border-block-end: 1px solid var(--line); }
+.growth-bar { display: flex; flex: 1 1 0; flex-direction: column-reverse; min-inline-size: 2px; max-inline-size: 1.5rem; }
+.growth-bar > span { flex: none; background: var(--tone); }
+.growth-bar > span + span { flex: 1 1 0; min-block-size: 4px; border-block-end: 2px solid transparent; background-clip: padding-box; }
+.growth-bar > span:last-child { border-radius: 2px 2px 0 0; }
+
+/* Basis points: 100 squares make 1%. An empty square is outlined in
+   --line-strong, so all 100 can be counted in both themes. The readouts sit
+   over the squares, and beside them from 470px of Widget width until the
+   explanation moves beside the panel at 620px and takes that room. */
+.bps-layout { display: grid; gap: var(--space-16); }
+
+@container widget (470px <= width < 620px) {
+  .bps-layout { grid-template-columns: minmax(0, 1fr) auto; }
 }
-.landing-widget-input[aria-invalid] { border-color: var(--muted); }
-.landing-widget-error { grid-column: 1 / -1; color: var(--muted); font-size: var(--text-caption); }
 
-@supports not (accent-color: white) {
-  .landing-widget-field input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
-  .landing-widget-field input[type="range"]::-webkit-slider-runnable-track { block-size: 6px; background: var(--chart-2); border-radius: 4px; }
-  .landing-widget-field input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; block-size: 20px; inline-size: 20px; margin-block-start: -7px; border-radius: 50%; background: var(--accent); }
-}
-
-.landing-widget-result {
-  display: grid;
-  gap: var(--space-16);
-  padding: 16px 20px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.landing-widget-primary, .landing-widget-secondary { display: grid; align-content: end; gap: 2px; min-inline-size: 0; }
-.landing-widget-secondary { padding-block-start: var(--space-16); border-block-start: 1px solid var(--line); }
-.landing-widget-result-label, .landing-widget-note { color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
-.landing-widget-key {
-  display: block;
-  color: var(--accent);
-  font: 600 clamp(2.25rem, 1.9rem + 2cqi, 2.75rem) / 1.15 var(--font-sans), system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.landing-widget-secondary-value { font: 600 1.5rem / 1.2 var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-
-.landing-widget-figure { display: grid; gap: var(--space-8); min-inline-size: 0; }
-.landing-widget-chart-head, .landing-widget-axis, .landing-widget-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-16);
-  color: var(--muted);
-  font-size: var(--text-caption);
-  line-height: 1.54;
-  font-variant-numeric: tabular-nums;
-}
-.landing-widget-caption { color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
-.landing-widget-takeaway { margin-block-start: auto; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
-
-/* Present value: today against the payment, as two bars on a zero baseline,
-   the same height as the compound-growth chart so a row of Widgets balances. */
-.pv-plot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
-.pv-cell { display: flex; align-items: flex-end; justify-content: center; block-size: 9rem; padding-inline: var(--space-8); border-block-end: 1px solid var(--line); }
-.pv-bar { display: block; inline-size: min(100%, 8rem); background: var(--chart-2); border-radius: 3px 3px 0 0; }
-.pv-bar[data-series="main"] { background: var(--accent); }
-.pv-label { display: grid; justify-items: center; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; font-variant-numeric: tabular-nums; }
-.pv-label strong { color: var(--text); font-weight: 600; }
-
-/* Compound growth: one bar per year, the last in the accent. */
-.growth-bars { display: flex; align-items: flex-end; gap: 3px; block-size: 9rem; border-block-end: 1px solid var(--line); }
-.growth-bar { flex: 1 1 0; min-inline-size: 2px; background: var(--chart-2); border-radius: 2px 2px 0 0; }
-.growth-bar[data-series="main"] { background: var(--accent); }
-
-/* Basis points: 100 squares make 1%. An empty square is outlined in --muted,
-   so all 100 can be counted in both themes. */
-.bps-figure { justify-items: start; }
 .bps-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; inline-size: 13.5rem; max-inline-size: 100%; aspect-ratio: 1; }
-.bps-square { border: 1px solid var(--muted); border-radius: 2px; }
-.bps-square[data-filled] { background: var(--accent); border-color: var(--accent); }
+.bps-square { border: 1px solid var(--line-strong); border-radius: 2px; }
+.bps-square[data-filled] { background: var(--widget-primary); border-color: var(--widget-primary); }
 
 /* Diversification: volatility of the mix against the share in asset A. The SVG
-   stretches to the plot; the marker and labels are HTML so they never scale. */
-.landing-widget-legend { justify-content: flex-start; }
-.landing-widget-legend > span { display: inline-flex; align-items: center; gap: var(--space-8); }
-.mix-swatch { display: inline-block; inline-size: 1.25rem; border-block-start: 2px solid var(--accent); }
-.mix-swatch[data-series="compare"] { border-block-start: 2px dashed var(--muted); }
+   stretches to the plot; the marker, the gap and the labels are HTML, so they
+   never scale. The mix is the solid line, moving in step the dashed one, and
+   the risk the mix removes is the short bar that joins them. */
 .mix-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 9rem auto; column-gap: var(--space-8); }
 .mix-y { position: relative; min-inline-size: 2.25rem; color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
 .mix-y span { position: absolute; inset-inline-end: 0; translate: 0 -50%; line-height: 1; }
 .mix-plot { position: relative; border-block-end: 1px solid var(--line); }
 .mix-plot svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
-.mix-line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mix-line[data-series="main"] { stroke: var(--accent); }
-.mix-line[data-series="compare"] { stroke: var(--muted); stroke-dasharray: 5 4; }
+.mix-line { fill: none; stroke: var(--tone); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mix-line[data-tone="reference"] { stroke-dasharray: 5 4; }
 .mix-guide { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }
-.mix-marker { position: absolute; inline-size: 10px; block-size: 10px; translate: -50% -50%; background: var(--accent); border-radius: 50%; }
-.mix-x { grid-column: 2; padding-block-start: var(--space-4); }
-
-@container widget (min-width: 600px) {
-  .landing-widget-controls { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .landing-widget-controls.bps-controls { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) 11rem; }
-  .landing-widget-result:has(.landing-widget-secondary) { grid-template-columns: minmax(0, 1fr) 13rem; align-items: end; }
-  .landing-widget-secondary { padding-block-start: 0; padding-inline-start: 20px; border-block-start: 0; border-inline-start: 1px solid var(--line); }
-  .bps-figure { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--space-24); }
+.mix-gap { position: absolute; inline-size: 2px; translate: -50% 0; background: var(--widget-risk); }
+/* The dot wears a ring of the panel's own colour, so the lines stop short of it. */
+.mix-marker {
+  position: absolute;
+  inline-size: 14px;
+  block-size: 14px;
+  translate: -50% -50%;
+  background: var(--widget-primary);
+  border: 2px solid var(--bg);
+  border-color: color-mix(in srgb, var(--widget-primary) 5%, var(--bg));
+  border-radius: 50%;
 }
+.mix-x { grid-column: 2; padding-block-start: var(--space-4); }
 
 /* ---- Topics index, Topic page, Lesson page (ticket #6, DESIGN.md §5.15) ---- */
 
@@ -1083,9 +1057,6 @@ main:focus { outline: none; }
      window does not animate the page on every press. */
   html:has(:focus-visible) { scroll-behavior: auto; }
 
-  /* A live value may ease to its new size (DESIGN.md §7). */
-  .pv-bar { transition: block-size 150ms ease-out; }
-
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes landing-reveal {
       from { opacity: 0; translate: 0 0.75rem; }
@@ -1389,6 +1360,24 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .widget-header-row .widget-topic { min-inline-size: 0; margin-block: 0; }
 .widget-header-row .button { flex-shrink: 0; padding-inline: var(--space-8); color: var(--muted); font-size: var(--text-caption); }
 
+/* One name for each palette colour, set as an attribute where a mark, a
+   swatch or a signed number needs it: data-tone="primary" for what the learner
+   moves, "reference" for what stays fixed, "gain" and "loss" for a signed
+   change, "risk" for risk. A rule then draws with var(--tone). */
+.widget [data-tone="primary"] { --tone: var(--widget-primary); }
+.widget [data-tone="reference"] { --tone: var(--widget-reference); }
+.widget [data-tone="gain"] { --tone: var(--widget-gain); }
+.widget [data-tone="loss"] { --tone: var(--widget-loss); }
+.widget [data-tone="risk"] { --tone: var(--widget-risk); }
+
+/* A slider anywhere in a Widget: the Widget's own colour, a 44px hit area, the
+   full width of its field. */
+.widget input[type="range"] { display: block; inline-size: 100%; min-block-size: 44px; margin: 0; accent-color: var(--widget-primary); }
+
+/* Sliders with no exact field beside them: one to a row, and side by side
+   once the Widget is 470px wide (set below). */
+.widget-controls { display: grid; gap: var(--space-8) 20px; }
+
 .rate-fields { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) minmax(6em, 18%); gap: 2px var(--space-12); }
 .range-field { min-inline-size: 0; }
 .rate-fields .field-label { display: block; }
@@ -1396,13 +1385,21 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .rate-fields .text-input { inline-size: 100%; font-variant-numeric: tabular-nums; }
 .field-error { grid-column: 1 / -1; font-size: var(--text-caption); color: var(--muted); }
 
+/* A slider's label with its live value at the far end of the same line. */
+.field-label.field-label-row { display: flex; justify-content: space-between; gap: var(--space-8); }
+.field-value { color: var(--widget-primary); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 @supports not (accent-color: white) {
-  .rate-fields input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
-  .rate-fields input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--line); border-radius: 4px; }
-  .rate-fields input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; height: 20px; width: 20px; margin-top: -7px; border-radius: 50%; background: var(--widget-primary); }
+  .widget input[type="range"], .rate-fields input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+  .widget input[type="range"]::-webkit-slider-runnable-track, .rate-fields input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--line); border-radius: 4px; }
+  .widget input[type="range"]::-webkit-slider-thumb, .rate-fields input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; height: 20px; width: 20px; margin-top: -7px; border-radius: 50%; background: var(--widget-primary); }
 }
 
-.present-value-visual {
+/* The visual panel: the answer and its chart on a tint of the Widget's own
+   colour, with the explanation under them, or beside them from 620px. The
+   .present-value-* names came first; .widget-* are the same rules for any
+   Widget. */
+.present-value-visual, .widget-visual {
   display: grid;
   gap: var(--space-16);
   padding: clamp(0.75rem, 3cqi, 1.375rem);
@@ -1412,7 +1409,8 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   border-radius: var(--radius-card);
 }
 
-.present-value-chart { display: grid; align-content: start; gap: var(--space-16); }
+.present-value-chart, .widget-visual-main { display: grid; align-content: start; gap: var(--space-16); }
+.widget-visual > * { min-inline-size: 0; }
 .value-readout-detail { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-4) var(--space-12); }
 .key-number { font-size: clamp(2.25rem, 8cqi, 2.75rem); letter-spacing: -.035em; font-weight: 600; line-height: 1.13; font-variant-numeric: tabular-nums; }
 .value-secondary { font-size: 1.45rem; letter-spacing: -.02em; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
@@ -1420,11 +1418,12 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .widget :is(.value-readout, .delta)[data-direction="gain"] { --value-direction: var(--widget-gain); }
 .widget :is(.value-readout, .delta)[data-direction="loss"] { --value-direction: var(--widget-loss); }
 .delta strong { color: var(--value-direction, var(--muted)); font-weight: 600; }
+.delta[data-tone] strong { color: var(--tone); }
 .value-track { block-size: 10px; margin-block-start: var(--space-8); background: var(--line); border-radius: 4px; }
 .value-track span { display: block; block-size: 100%; border-radius: inherit; background: var(--value-direction, var(--widget-primary)); }
 .value-readout-fixed .value-track span { background: var(--widget-reference); }
 
-.present-value-explanation {
+.present-value-explanation, .widget-explanation {
   display: grid;
   align-content: center;
   gap: var(--space-4);
@@ -1435,7 +1434,32 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   line-height: 1.5;
 }
 
-.present-value-explanation .present-value-formula { color: var(--widget-primary); font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+:is(.present-value-explanation, .widget-explanation) :is(.present-value-formula, .widget-formula) { color: var(--widget-primary); font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The formula's two parts, the calculation and "= result", stay whole: a
+   formula too long for one line breaks between them, before the equals sign.
+   A part wider than the panel still wraps inside itself, into even lines. */
+.widget-formula { display: flex; flex-wrap: wrap; column-gap: 0.3em; text-wrap: balance; }
+/* An exponent stays at the smallest text size, not below it. */
+.widget-formula sup { font-size: max(var(--text-caption), 0.8em); line-height: 0; }
+.widget-assumptions { font-size: var(--text-caption); }
+
+/* A key number with a second readout under it. */
+.widget-readouts { display: grid; align-content: start; gap: var(--space-16); }
+
+/* A chart with its axis labels directly under it. */
+.widget-chart { display: grid; gap: var(--space-4); min-inline-size: 0; }
+
+/* A chart's key: one row per series, with the mark as the chart draws it, its
+   name and, where the chart does not print it, its value. */
+.widget-legend { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--text-caption); line-height: 1.45; }
+.widget-legend li { display: flex; align-items: baseline; gap: var(--space-8); }
+.widget-legend-value { margin-inline-start: auto; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.widget-swatch { flex: none; inline-size: 10px; block-size: 10px; border-radius: 2px; background: var(--tone); }
+.widget-swatch[data-mark] { align-self: center; inline-size: 1.25rem; block-size: 0; border-radius: 0; background: none; border-block-start: 2px solid var(--tone); }
+.widget-swatch[data-mark="dash"] { border-block-start-style: dashed; }
+
+/* The labels along a chart's axis: the first at the start, the last at the end. */
+.widget-axis { display: flex; justify-content: space-between; gap: var(--space-4) var(--space-16); color: var(--muted); font-size: var(--text-caption); line-height: 1.45; font-variant-numeric: tabular-nums; }
 
 .comparison-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; background: var(--bg); font-size: var(--text-small); line-height: 1.3; }
 .comparison-table :is(th, td) { border-block-end: 1px solid var(--line); text-align: start; padding: 9px 7px; vertical-align: middle; }
@@ -1451,6 +1475,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 @container widget (min-width: 470px) {
   .comparison-table :is(th, td) { padding: 11px 13px; }
   .comparison-result td { font-size: 1.3rem; }
+  .widget-controls { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 }
 
 @container widget (min-width: 600px) {
@@ -1459,8 +1484,8 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 }
 
 @container widget (min-width: 620px) {
-  .present-value-visual { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .present-value-explanation { border-block-start: 0; padding-block-start: 0; border-inline-start: 1px solid var(--line); padding-inline-start: var(--space-16); }
+  .present-value-visual, .widget-visual { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .present-value-explanation, .widget-explanation { border-block-start: 0; padding-block-start: 0; border-inline-start: 1px solid var(--line); padding-inline-start: var(--space-16); }
 }
 
 @container widget (max-width: 245px) {

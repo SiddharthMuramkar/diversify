@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  bpsToPercent, compoundGrowth, growthOnGrowth, formatCorrelation, formatPercent, formatRupees0, interestForBps, percentToBps,
-  portfolioVolatilityBps, presentValuePaise,
+  bpsToPercent, changeInWholeRupees, compoundGrowth, growthOnGrowth, formatCorrelation, formatGrowthFactor, formatPercent,
+  formatRupees0, formatSignedPoints, formatSignedRupees0, interestForBps, isWholeNumber, percentToBps, portfolioVolatilityBps,
+  presentValuePaise, roundBpsToPercent, simpleGrowth,
 } from '../lib/widget-maths';
+
+// A rupee amount as printed, back as a number: "−₹8,333" → −8333.
+const rupeesShown = (text: string) => Number(text.replace('−', '-').replace(/[₹,+]/g, ''));
 
 // Weight of the first asset in whole percent, volatilities in basis points, correlation in hundredths.
 const volatility = (weightA: number, volABps: number, volBBps: number, correlation: number) =>
@@ -82,7 +86,84 @@ test('the landing present value reuses the Lesson maths: ₹1,10,000 in one year
   assert.deepEqual([1000, 2000, 0].map((rate) => formatRupees0(presentValuePaise(1_10_00_000, rate) / 100)), ['₹1,00,000', '₹91,667', '₹1,10,000']);
 });
 
+test('the landing present value shows a change that agrees with the two values it compares', () => {
+  const start = presentValuePaise(1_10_00_000, 1000) / 100;
+  for (let rate = 0; rate <= 3000; rate += 100) {
+    const today = presentValuePaise(1_10_00_000, rate) / 100;
+    const change = formatSignedRupees0(changeInWholeRupees(start, today));
+    assert.equal(rupeesShown(formatRupees0(today)) - rupeesShown(formatRupees0(start)), rupeesShown(change), `${rate} bps: ${change}`);
+  }
+  assert.deepEqual([2000, 1000, 0].map((rate) => formatSignedRupees0(changeInWholeRupees(start, presentValuePaise(1_10_00_000, rate) / 100))), ['−₹8,333', '₹0', '+₹10,000']);
+  // At 28% today's value is ₹85,937.50: shown as ₹85,938, so the change shown is −₹14,062.
+  assert.equal(formatRupees0(presentValuePaise(1_10_00_000, 2800) / 100), '₹85,938');
+  assert.equal(formatSignedRupees0(changeInWholeRupees(start, presentValuePaise(1_10_00_000, 2800) / 100)), '−₹14,062');
+});
+
 test('lower correlation always means lower portfolio volatility for a mix', () => {
   const results = [100, 50, 0, -50, -100].map((correlation) => volatility(60, 2000, 1500, correlation));
   for (let index = 1; index < results.length; index += 1) assert.ok(results[index] < results[index - 1]);
+});
+
+test('simple growth is the same slice of the starting sum each year, and the three parts make the compound amount', () => {
+  assert.equal(simpleGrowth(1_00_000, 800, 10), 80_000);
+  assert.equal(simpleGrowth(1_00_000, 0, 30), 0);
+  assert.equal(simpleGrowth(1_00_000, 1500, 0), 0);
+  for (let rate = 0; rate <= 1500; rate += 100) {
+    for (let years = 0; years <= 30; years += 1) {
+      const parts = 1_00_000 + simpleGrowth(1_00_000, rate, years) + growthOnGrowth(1_00_000, rate, years);
+      const whole = compoundGrowth(1_00_000, rate, years);
+      assert.ok(Math.abs(parts - whole) < 1e-6, `${rate} bps, ${years} years: ${parts} against ${whole}`);
+      assert.ok(growthOnGrowth(1_00_000, rate, years) >= 0, `${rate} bps, ${years} years`);
+      // And as printed: the three amounts in the key add up to the key number, and the growth beside it too.
+      const shown = [simpleGrowth(1_00_000, rate, years), growthOnGrowth(1_00_000, rate, years), whole].map((amount) => rupeesShown(formatRupees0(amount)));
+      assert.equal(1_00_000 + shown[0] + shown[1], shown[2], `${rate} bps, ${years} years`);
+      assert.equal(rupeesShown(formatSignedRupees0(whole - 1_00_000)), shown[2] - 1_00_000, `${rate} bps, ${years} years`);
+    }
+  }
+});
+
+test('a change in rupees always carries its sign, and none when it rounds to zero', () => {
+  assert.deepEqual([1_15_892.4997, -8_333.33, 75].map(formatSignedRupees0), ['+₹1,15,892', '−₹8,333', '+₹75']);
+  assert.deepEqual([0, -0, -0.4, 0.4].map(formatSignedRupees0), ['₹0', '₹0', '₹0', '₹0']);
+});
+
+test('the growth factor is one plus the rate, to at least two decimals', () => {
+  assert.deepEqual([1000, 800, 0, 1500, 2000, 1025].map(formatGrowthFactor), ['1.10', '1.08', '1.00', '1.15', '1.20', '1.1025']);
+});
+
+test('a difference between two rates reads in signed percentage points', () => {
+  assert.deepEqual([-177.12, 0, -4, 4, 250, -1000].map((bps) => formatSignedPoints(bps, 1)), ['−1.8', '0.0', '0.0', '0.0', '+2.5', '−10.0']);
+});
+
+test('a formula says "=" only when its result is a whole number of the unit shown', () => {
+  assert.equal(isWholeNumber(compoundGrowth(1_00_000, 800, 10)), false); // ₹2,15,892.50
+  assert.equal(isWholeNumber(compoundGrowth(1_00_000, 1000, 2)), true); // 121000.00000000001 as a double
+  assert.equal(isWholeNumber(compoundGrowth(1_00_000, 0, 30)), true);
+  assert.equal(isWholeNumber((1_10_000 * 10_000) / (10_000 + 1000)), true); // ₹1,10,000 ÷ 1.10
+  assert.equal(isWholeNumber((1_10_000 * 10_000) / (10_000 + 2000)), false); // ₹91,666.67
+  // Every state the compound-growth Widget can show, against exact whole-number arithmetic.
+  for (let percent = 0; percent <= 15; percent += 1) {
+    for (let years = 1; years <= 30; years += 1) {
+      const exact = (BigInt(1_00_000) * BigInt(100 + percent) ** BigInt(years)) % BigInt(100) ** BigInt(years) === BigInt(0);
+      assert.equal(isWholeNumber(compoundGrowth(1_00_000, percent * 100, years)), exact, `${percent}%, ${years} years`);
+    }
+  }
+});
+
+test('the diversification numbers on screen add up: in step, less the gap, is the mix', () => {
+  assert.deepEqual([1322.88, 1500, 1118.034, 0].map((bps) => roundBpsToPercent(bps, 1)), [1320, 1500, 1120, 0]);
+  assert.deepEqual([25.4, 849.6].map((bps) => roundBpsToPercent(bps, 2)), [25, 850]);
+  const tenths = (text: string) => Math.round(Number(text.replace('−', '-').replace('%', '')) * 10);
+  for (let weight = 0; weight <= 100; weight += 5) {
+    for (let correlation = -100; correlation <= 100; correlation += 10) {
+      const mix = roundBpsToPercent(volatility(weight, 2000, 1000, correlation), 1);
+      const inStep = roundBpsToPercent(volatility(weight, 2000, 1000, 100), 1);
+      const [mixText, inStepText, gapText] = [formatPercent(mix, 1), formatPercent(inStep, 1), formatSignedPoints(mix - inStep, 1)];
+      assert.equal(tenths(inStepText) + tenths(gapText), tenths(mixText), `${weight}% in A at ${correlation}: ${inStepText} ${gapText} = ${mixText}`);
+      // Rounding first never changes what the mix itself reads as.
+      assert.equal(mixText, formatPercent(volatility(weight, 2000, 1000, correlation), 1), `${weight}% in A at ${correlation}`);
+      assert.ok(mix <= inStep, `${weight}% in A at ${correlation}`);
+    }
+  }
+  assert.equal(formatSignedPoints(roundBpsToPercent(volatility(50, 2000, 1000, 50), 1) - 1500, 1), '−1.8');
 });

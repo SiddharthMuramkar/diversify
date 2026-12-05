@@ -4,7 +4,11 @@
 
 // signDisplay 'negative' keeps an amount that rounds to zero from showing as "−₹0".
 const rupees0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0, signDisplay: 'negative' });
+// 'exceptZero' signs a gain as well as a loss, and leaves a change that rounds to zero bare.
+const signedRupees0 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+const growthFactor = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const percentFormats = new Map<number, Intl.NumberFormat>();
+const signedPointFormats = new Map<number, Intl.NumberFormat>();
 const correlation1 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // The value today of a payment due in one year. Lives here so the Widgets can use it
@@ -23,6 +27,34 @@ export function compoundGrowth(principalRupees: number, rateBps: number, years: 
 // or at 0%, they are the same double and the result is exactly 0.
 export function growthOnGrowth(principalRupees: number, rateBps: number, years: number) {
   return principalRupees * (((10_000 + rateBps) / 10_000) ** years - (10_000 + rateBps * years) / 10_000);
+}
+
+// Simple yearly growth: the same slice of the starting sum every year, never of the growth
+// already added. Principal + simpleGrowth + growthOnGrowth is compoundGrowth.
+export function simpleGrowth(principalRupees: number, rateBps: number, years: number) {
+  return (principalRupees * rateBps * years) / 10_000;
+}
+
+// True when a result is already a whole number of the unit it is shown in, so a formula can
+// say "=" and must otherwise say "≈". The tolerance absorbs float noise (1.1² × 1,00,000 is
+// 121000.00000000001) and is far below any real fraction these Widgets produce.
+export function isWholeNumber(value: number) {
+  return Math.abs(value - Math.round(value)) < 1e-6;
+}
+
+// The change between two amounts as they are shown, in whole rupees. Each is rounded first
+// and then they are subtracted, so the numbers on screen agree: ₹85,938 against ₹1,00,000
+// is −₹14,062. Rounding the exact change, −₹14,062.50, would print −₹14,063.
+export function changeInWholeRupees(fromRupees: number, toRupees: number) {
+  return Math.round(toRupees) - Math.round(fromRupees);
+}
+
+// A rate in basis points, rounded to what formatPercent shows with that many decimals, still
+// in basis points. Round each rate with this before subtracting one from another, and the
+// numbers on screen add up: 15.0% − 1.8 points = 13.2%.
+export function roundBpsToPercent(bps: number, fractionDigits: number) {
+  const step = 10 ** (2 - fractionDigits);
+  return Math.round(bps / step) * step;
 }
 
 // One basis point is a hundredth of a percent: 25 bps = 0.25%.
@@ -67,6 +99,17 @@ export function formatRupees0(rupees: number) {
   return rupees0.format(rupees).replace('-', '−');
 }
 
+// A change in whole rupees, always signed: "+₹1,15,892", "−₹8,333", and "₹0" for a change
+// that rounds to nothing.
+export function formatSignedRupees0(rupees: number) {
+  return signedRupees0.format(rupees).replace('-', '−');
+}
+
+// What a sum is multiplied by in one year at a rate in basis points: 8% → "1.08".
+export function formatGrowthFactor(rateBps: number) {
+  return growthFactor.format((10_000 + rateBps) / 10_000);
+}
+
 // A rate in basis points as a percent with a fixed number of decimals: 25 bps → "0.25%".
 export function formatPercent(bps: number, fractionDigits: number) {
   let format = percentFormats.get(fractionDigits);
@@ -75,6 +118,17 @@ export function formatPercent(bps: number, fractionDigits: number) {
     percentFormats.set(fractionDigits, format);
   }
   return format.format(bps / 10_000).replace('-', '−');
+}
+
+// A difference between two rates, given in basis points, as signed percentage points with a
+// fixed number of decimals: −177.12 → "−1.8". No sign on a difference that rounds to zero.
+export function formatSignedPoints(bps: number, fractionDigits: number) {
+  let format = signedPointFormats.get(fractionDigits);
+  if (!format) {
+    format = new Intl.NumberFormat('en-IN', { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits, signDisplay: 'exceptZero' });
+    signedPointFormats.set(fractionDigits, format);
+  }
+  return format.format(bps / 100).replace('-', '−');
 }
 
 // A correlation given in hundredths, to one decimal with a true minus sign: −50 → "−0.5".

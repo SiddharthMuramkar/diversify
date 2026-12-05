@@ -34,7 +34,7 @@ Site colors are CSS custom properties. The site frame and Lesson panes use the s
 | `--muted` | `#9CABBC` | `#445466` | Secondary text, labels, captions, inactive nav. Text only, never a resting border |
 | `--accent` | `#FFFFFF` | `#05101C` | Primary button, focus ring, the 2px rule under the current section or step |
 | `--on-accent` | `#05101C` | `#FFFFFF` | Text on `--accent` |
-| `--chart-2` | `#6E86C2` | `#6E86C2` | Second chart series, legend swatch |
+| `--chart-2` | `#6E86C2` | `#6E86C2` | The 2px rule over a finished step in the Tutor pane (§5.2). Not a chart colour: a chart draws from the Widget palette (§5.9) |
 | `--user` | `#22396F` | `#22396F` | The learner's chat bubbles |
 | `--user-text` | `#FFFFFF` | `#FFFFFF` | Text inside `--user` bubbles |
 | `--gain` | `#70D8AC` | `#137253` | Positive changes (numbers only) |
@@ -112,9 +112,9 @@ Every number uses `font-variant-numeric: tabular-nums` so columns and changing v
 | `small` | Geist | 14 / 22px | 400 / 600 | Labels, legends, slider values (600) |
 | `caption` | Geist | 13 / 20px | 400 | "Tutor" name tag, field labels, chart axis |
 | `chat` | Geist | 15 / 22px | 400 | Nav links, the learner's own messages |
-| `key-number` | Geist | 40 to 44px, line-height 1.15, tracking −0.02em, tabular | 600 | The main result in a Widget |
+| `key-number` | Geist | 36 to 44px, line-height 1.13, tracking −0.035em, tabular | 600 | The main result in a Widget |
 
-The sizes above are what a 1440px-wide window shows. §3.3 says how each one scales. The key number is the exception: it has no token and does not follow the window. It scales with its Widget's width, 40 to 44px in a Lesson's Widget (`.key-number`) and 36 to 44px in a landing Widget (`.landing-widget-key`), both in `app/globals.css` (`WIDGETS.md` §4 and §14).
+The sizes above are what a 1440px-wide window shows. §3.3 says how each one scales. The key number is the exception: it has no token and does not follow the window. It scales with its Widget's width, from 36px in a narrow Widget to 44px from 550px of Widget width. One class draws it in a Lesson's Widget and in a landing Widget, `.key-number` in `app/globals.css` (`WIDGETS.md` §4 and §14).
 
 Rules:
 - Sentence case everywhere. No all-caps labels, no letter-spaced eyebrows.
@@ -260,9 +260,9 @@ A chart of what a total is made of (`WIDGETS.md` §5.10). When several bars shar
 - Container gets `role="img"` and an `aria-label` summarising the split.
 
 ### 5.7 Slider
-- Native `<input type="range">` with a real `<label>`; `accent-color: var(--accent)`.
-- Row above the track: label left (`small`), live value right (`small`, 600, tabular, with unit).
-- Hit area at least 44px tall.
+- Native `<input type="range">` with a real `<label>`. Its colour is the Widget's own: `accent-color: var(--widget-primary)`.
+- Row above the track: label left (`caption`, `--muted`), live value right (`caption`, 600, `--widget-primary`, tabular, with unit).
+- Hit area at least 44px tall, the full width of its field.
 
 ### 5.8 Buttons
 | Variant | Fill | Text | Border | Weight |
@@ -274,9 +274,11 @@ A chart of what a total is made of (`WIDGETS.md` §5.10). When several bars shar
 All: min-height 44px, radius 8px, padding 8px above and below and 16px at the sides (12px for quiet, 18px for the landing page's calls to action), Geist 14–15px. Hover: secondary and quiet get `--raised` fill; primary lowers opacity to 0.9. One primary button per view. Quiet works for secondary actions such as the theme toggle, "Sign in", and a Widget's reset. The icon-only theme control has a 44px target and an accessible action name; it is one quiet button, drawn the same in the top bar, the small-screen menu and the footer. The edge of a secondary button is `--line-strong`, not `--line`: the edge is what shows it can be pressed (§2.1).
 
 ### 5.9 Charts
-- Main series `--accent`, second series `--chart-2`. Baseline and gridlines `--line`. Axis and labels `caption`, `--muted`; values tabular.
-- Bars: top corners 3px, flat fills. No 3D extrusion, no gradients, no drop shadows.
-- Always a legend (swatch + words). Charts carry an `aria-label` or a visible text summary.
+- A chart draws its data from the Widget palette, one job per colour (`WIDGETS.md` §3): `--widget-primary` for what the learner moves, `--widget-reference` for what stays fixed, `--widget-gain` and `--widget-loss` for a signed change, `--widget-risk` for risk. `--accent` and `--chart-2` are not chart colours.
+- Two palette colours never touch. Where two marks meet, a 2px gap, a dash, a position of their own or a label separates them, never hue alone.
+- Baseline and guides `--line`. An empty mark that must be counted is outlined in `--line-strong`. Axis and labels `caption`, `--muted`, never smaller; values tabular.
+- Bars: top corners 2 to 3px, flat fills. No 3D extrusion, no gradients, no drop shadows.
+- Two or more series always have a legend (the mark as drawn + words). Charts carry an `aria-label` or sit beside their values as text.
 
 ### 5.10 Focus
 - `:focus-visible` → `outline: 2px solid var(--accent); outline-offset: 2px` on every interactive element. Never remove focus outlines.
@@ -366,7 +368,7 @@ It has five parts in this order. The order is the argument: what this is, proof 
   - Below `72em` the hero is one column. From `72em` the tagline takes the width of its longer sentence, with one sentence to a line, and the rest sits beside it, aligned to its last line.
   - No picture, no band, no gradient. The type is the hero; the Widgets, directly below, are the pictures.
 - **Section.** The three middle parts share one shape: a 1px `--line` rule, `--space-56` of padding above and below, then a head and the content. The head is an `h2` at `--text-display` and one `prose` paragraph in `--muted`; from `60em` they sit side by side (5 of 12 and 7 of 12). The `id` an in-page link points at is on the `h2`.
-- **Widgets** (`#widgets`): the four slots, placed by one component, `LandingWidgets` in `app/_landing/landing-widgets.tsx`. The page never names a Widget. One column below `60em`, two by two from there. Each slot is a list item and a size container named `landing-widget`, so a Widget lays itself out by its slot's width (`WIDGETS.md` §3). Order: present value, compound growth, basis points, two-asset diversification, ending on the idea the product is named for. Each slot holds a compact landing Widget (`WIDGETS.md` §14) in the shared Widget shell: its Topic as a link above a claim-style title (the eyebrow of every Widget, `WIDGETS.md` §8), one or two sliders, one key number, a small chart and a one-line takeaway with its assumptions. The Widget fills its slot's height, so the takeaways of two Widgets in a row line up. The slot reveals as it scrolls in (§7); the Widget's own parts never animate in.
+- **Widgets** (`#widgets`): the four slots, placed by one component, `LandingWidgets` in `app/_landing/landing-widgets.tsx`. The page never names a Widget. One column below `60em`, two by two from there. Each slot is a list item and a size container named `landing-widget`, so a Widget lays itself out by its slot's width (`WIDGETS.md` §3). Order: present value, compound growth, basis points, two-asset diversification, ending on the idea the product is named for. Each slot holds a compact landing Widget (`WIDGETS.md` §14) in the shared Widget shell: its Topic as a link above a claim-style title (the eyebrow of every Widget, `WIDGETS.md` §8), one or two sliders, then one tinted panel with the key number, a small chart and the explanation (the formula, one sentence and the assumptions). The Widget fills its slot's height, so the explanations of two Widgets in a row line up. The slot reveals as it scrolls in (§7); the Widget's own parts never animate in.
 - **Topics** (`#topics`): the Topic list from §5.15 with `h3` titles. From `60em` the head stays in the left column, pinned below the bar while the five cards run down the right, and each card keeps its count under its description. A line under the head's paragraph gives the total ("2 of 40 Lessons available across 5 Topics", `small`, tabular).
 - **How a Lesson works** (`#how-a-lesson-works`): the `prose` introduction on Key ideas, then one `--surface` card in two halves, "The Tutor explains" and "You move the Widgets". A 1px `--line` rule separates the halves, side by side from `40em` and stacked below. The `prose` paragraph on Checkpoints and review follows. Everything reads from the same guide as About (§5.14). A secondary button names and opens the first Available Lesson.
 - **Closing call to action:** one `--surface` card (§5.4, with `--space-48` of padding) holding an `h2` at `--text-display`, one `prose` sentence, the primary button again and a secondary button to the About page. The hero and the closing card are a page apart, so each view still has one primary button.
@@ -379,11 +381,12 @@ It has five parts in this order. The order is the argument: what this is, proof 
 
 Widgets are the heart of the product. `WIDGETS.md` is their rulebook; the visual rules that tie them to this file:
 
-- Drawn only from the tokens above: surfaces in `--surface`, `--bg` and `--line`, the key number and the main series in `--accent`, comparisons in `--chart-2`.
+- Surfaces and rules come from the tokens above (`--surface`, `--bg`, `--line`, `--line-strong`). Controls, data and the formula come from the Widget palette (`--widget-*`), each colour with one job (§5.9, `WIDGETS.md` §3).
+- One anatomy everywhere, in a Lesson and on the landing page: header, controls, then one tinted panel that holds the key number, the chart and its explanation (`WIDGETS.md` §2).
 - Flat and two-dimensional. No illustration, no characters, no 3D (`WIDGETS.md` §1 and §12). Shapes exist only to show data.
 - One idea per Widget: one key number, one interaction (sliders, toggles), at most one chart.
 - Every Widget sits in the shared Widget shell and lays itself out from its own width (§4.2, `WIDGETS.md` §3).
-- Every Widget works in both themes using tokens only; check both before shipping.
+- Every Widget works in both themes, using the tokens and the Widget palette only; check both before shipping.
 
 ---
 
