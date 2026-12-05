@@ -93,6 +93,8 @@ interface CastExtras {
     readonly payablesAndOtherCurrentLiabilities: CastFigure;
   };
   readonly depreciation?: CastFigure;
+  /** Operating-profit scope when the general depreciation figure differs. May include depletion. */
+  readonly operatingDepreciationAndAmortisation?: CastFigure;
   readonly shareBasedPay?: CastFigure;
   readonly equityRaised?: CastFigure;
   readonly researchSpending?: CastFigure;

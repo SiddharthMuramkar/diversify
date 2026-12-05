@@ -80,6 +80,7 @@ export const hindustanUnilever = {
   },
   extras: {
     depreciation: { crore: 1436, page: 186 },
+    operatingDepreciationAndAmortisation: { crore: 1333, page: 184, calculation: "Depreciation and amortisation expense from continuing operations." },
     shareBasedPay: { crore: 16, page: 186 },
     dividendsPaid: { crore: 10124, page: 186 },
     capitalExpenditure: { crore: 1361, page: 186, calculation: "Purchase of property, plant and equipment ₹1,258 crore + purchase of intangible assets ₹103 crore." },

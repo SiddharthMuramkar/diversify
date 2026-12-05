@@ -11,6 +11,8 @@ import { getKiranLiabilities } from '../accounting/liability-scenario';
 import { marginCast } from '../accounting/margin-cast';
 import { getKiranMargin, moneyInCrore } from '../accounting/margin-scenario';
 import { formatRatio, ratioValue } from '../accounting/ratios';
+import { describeDebtComparison } from '../accounting/debt-cast';
+import { debtFormat, getKiranDebt } from '../accounting/debt-scenario';
 import { castCompanyReturns } from '../accounting/return-cast';
 import {
   afterTaxOperatingProfit, allCapitalReturn, capitalForAdditionalSales, capitalTurnover, illustrativeOperatingTaxRate, returnOnEquity,
@@ -101,6 +103,10 @@ function describeWidget(widget: EngineWidget, inputs: WidgetInputs): string | nu
       const lines = example.stacks.flatMap(({ segments }) => segments).map(({ label, value }) => `${label} ${rupees(value)} crore`);
       const castFigures = lines.length ? ` ${lines.join(', ')}.` : '';
       return `${bakery.explanation} The selected Cast example is ${company.name} on 31 March 2026, from simplified consolidated figures.${castFigures} ${example.explanation}`;
+    }
+    case 'carrying-debt': {
+      const { numerator, denominator, labels, reference, explanation } = getKiranDebt(widget.variant, inputs);
+      return `Kiran Bakes, FY ${kiranBakes.financialYear}: ${labels.numerator} ${rupees(numerator)} over ${labels.denominator.toLowerCase()} ${rupees(denominator)} gives ${formatRatio(ratioValue(numerator, denominator), debtFormat(widget.variant))}. ${reference.label}: ${reference.value}. ${explanation}`;
     }
     case 'capital-return': return describeKiranReturn(widget.variant, inputs);
     case 'ratio-builder': {
@@ -255,6 +261,7 @@ export function prepareEngineTutorQuestion(input: z.infer<typeof engineTutorRequ
       `Authored explanation and notes: ${[...idea.explanation, ...(idea.notes ?? [])].join('\n')}`,
       `Current Widget: ${idea.widget.title}. ${idea.widget.setup} ${scenario}`,
       ...(idea.widget.kind === 'ratio-builder' ? [describeMarginComparison(idea.widget.variant)] : []),
+      ...(idea.widget.kind === 'carrying-debt' ? [describeDebtComparison(idea.widget.variant, String(values.basis))] : []),
       ...(idea.widget.kind === 'capital-return' ? [describeReturnComparison(idea.widget.variant)] : []),
       `Kiran Bakes’ frozen books, amounts in rupees: ${frozenBakery}`,
       `Cast’s frozen consolidated statements, simplified to whole ₹ crore: ${frozenCast}`,

@@ -262,6 +262,12 @@ export const ongc = {
       "page": 570,
       "calculation": "Note 43 total depreciation after allocations to exploratory drilling, development drilling and other uses. Depletion, amortisation and impairment are separately reported."
     },
+    operatingDepreciationAndAmortisation: {
+      crore: 37263,
+      exactCrore: 37262.544,
+      page: 570,
+      calculation: "Note 43 total expense in ₹ million: depreciation 180,878.42 + depletion 189,378.73 + amortisation 2,368.29; divide by 10 for crore. Excludes impairment.",
+    },
     "researchSpending": {
       "crore": 1087,
       "page": 137

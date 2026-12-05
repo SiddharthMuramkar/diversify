@@ -6,13 +6,14 @@ import {
 import type { ComparisonWidth } from "./accounting-widget-parts";
 import styles from "./ratio-widget-parts.module.css";
 
-export function RatioFormula({ operands, labels, formatAmount, format, reference, explanation }: {
+export function RatioFormula({ operands, labels, formatAmount, format, reference, explanation, tone }: {
   operands: RatioOperands;
   labels: RatioLabels;
   formatAmount: (amount: number) => string;
   format: RatioFormat;
   reference?: { label: string; value: string };
   explanation: ReactNode;
+  tone?: "risk" | "loss";
 }) {
   const id = useId();
   const { numerator, denominator } = operands;
@@ -36,7 +37,7 @@ export function RatioFormula({ operands, labels, formatAmount, format, reference
           <span className={styles.operator} aria-hidden="true">=</span>
           <div>
             <p id={id}>{labels.result}</p>
-            <output aria-labelledby={id} className="key-number">{result}</output>
+            <output aria-labelledby={id} className="key-number" data-tone={tone}>{result}</output>
           </div>
         </div>
       </div>

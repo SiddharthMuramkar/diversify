@@ -5,6 +5,7 @@ import { cashActivities } from './accounting/cash-bridge';
 import { sortableLiabilities } from './accounting/liability-maths';
 import { marginBases, marginPeriods } from './accounting/margin-scenario';
 import { returnYears } from './accounting/return-scenario';
+import { debtBases, liquidityBases } from './accounting/debt-scenario';
 
 const range = z.object({
   min: z.number().int(), max: z.number().int(), step: z.number().int().positive(), initial: z.number().int(),
@@ -88,6 +89,14 @@ export const capitalReturnWidget = z.discriminatedUnion('variant', [
   z.object({ ...capitalReturnText, variant: z.literal('turnover'), sales: range }),
   z.object({ ...capitalReturnText, variant: z.literal('growth'), target: range }),
 ]);
+const carryingDebtText = { ...widgetText, kind: z.literal('carrying-debt') };
+export const carryingDebtWidget = z.discriminatedUnion('variant', [
+  z.object({ ...carryingDebtText, variant: z.literal('capital'), loan: range, cash: range }),
+  z.object({ ...carryingDebtText, variant: z.literal('earnings'), loan: range }),
+  z.object({ ...carryingDebtText, variant: z.literal('cover'), profit: range }),
+  z.object({ ...carryingDebtText, variant: z.literal('liquidity'), inventory: range }),
+]);
+export type CarryingDebtWidget = z.infer<typeof carryingDebtWidget>;
 export type CapitalReturnWidget = z.infer<typeof capitalReturnWidget>;
 export type RatioBuilderWidget = z.infer<typeof ratioBuilderWidget>;
 export type CashUsesWidget = z.infer<typeof cashUsesWidget>;
@@ -100,7 +109,7 @@ export type EventWidget = z.infer<typeof eventWidget>;
 export type SaleWidget = z.infer<typeof saleWidget>;
 export type PeriodBarsWidget = z.infer<typeof periodBarsWidget>;
 export type CostSpreaderWidget = z.infer<typeof costSpreaderWidget>;
-export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget | RatioBuilderWidget | CapitalReturnWidget;
+export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget | RatioBuilderWidget | CapitalReturnWidget | CarryingDebtWidget;
 
 type Choice = { readonly id: string; readonly text: string };
 
@@ -195,6 +204,14 @@ export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
         case 'market': return { loss: widget.loss.initial, company };
       }
     }
+    case 'carrying-debt': {
+      switch (widget.variant) {
+        case 'capital': return { loan: widget.loan.initial, cash: widget.cash.initial, basis: 'gross' };
+        case 'earnings': return { loan: widget.loan.initial };
+        case 'cover': return { profit: widget.profit.initial };
+        case 'liquidity': return { inventory: widget.inventory.initial, basis: 'current' };
+      }
+    }
     case 'capital-return': {
       switch (widget.variant) {
         case 'equity': return { year: 'current' };
@@ -284,6 +301,14 @@ export function parseWidgetInputs(widget: EngineWidget, input: unknown): WidgetI
             return z.strictObject({ year: equityYear, profit, payout, nextProfit: profit, nextPayout: payout, company }).safeParse(input);
           }
           case 'market': return z.strictObject({ loss: rangeInput(widget.loss), company }).safeParse(input);
+        }
+      }
+      case 'carrying-debt': {
+        switch (widget.variant) {
+          case 'capital': return z.strictObject({ loan: rangeInput(widget.loan), cash: rangeInput(widget.cash), basis: z.enum(debtBases) }).safeParse(input);
+          case 'earnings': return z.strictObject({ loan: rangeInput(widget.loan) }).safeParse(input);
+          case 'cover': return z.strictObject({ profit: rangeInput(widget.profit) }).safeParse(input);
+          case 'liquidity': return z.strictObject({ inventory: rangeInput(widget.inventory), basis: z.enum(liquidityBases) }).safeParse(input);
         }
       }
       case 'capital-return': {

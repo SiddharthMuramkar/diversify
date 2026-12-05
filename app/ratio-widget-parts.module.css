@@ -50,6 +50,9 @@
   display: block;
 }
 
+.answer output[data-tone="risk"] { color: var(--widget-risk); }
+.answer output[data-tone="loss"] { color: var(--widget-loss); }
+
 .reference {
   color: var(--muted);
   font-size: var(--text-small);
