@@ -7,7 +7,7 @@ const loan = { min: 0, max: 360_000, step: 30_000, initial: closing.bankLoan };
 
 export const carryingDebtLesson = {
   id: 'carrying-debt',
-  version: 1,
+  version: 2,
   ideas: [
     {
       id: 'debt-share',
@@ -145,7 +145,7 @@ export const carryingDebtLesson = {
       widget: {
         kind: 'carrying-debt',
         variant: 'liquidity',
-        title: 'The short-term cushion changes when stock is excluded',
+        title: 'The cushion shrinks when stock is excluded',
         setup: 'Vary the share of Kiran Bakes’ current assets held in stock instead of customer bills. Total current assets, cash and current liabilities stay fixed.',
         inventory: { min: 0, max: 90_000, step: 10_000, initial: closing.inventory },
       },

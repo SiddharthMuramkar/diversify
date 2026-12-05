@@ -80,6 +80,14 @@ export const trent = {
     otherMovements: { crore: 1, page: 215, calculation: "Effect of exchange fluctuation on translation reserve." },
   },
   extras: {
+    assetBookValues: {
+      label: 'Investment property',
+      grossCost: { crore: 36, exactCrore: 36.30, page: 223 },
+      accumulatedCharge: { crore: 6, exactCrore: 6.19, page: 223 },
+      chargeLabel: 'Accumulated amortisation',
+      carryingAmount: { crore: 30, exactCrore: 30.11, page: 223 },
+      fairValue: { crore: 80, exactCrore: 80.28, page: 223, calculation: 'Approximate fair value based on the ready reckoner.' },
+    },
     effectiveTax: {
       profitBeforeTax: { crore: 2_236, exactCrore: 2_236.48, page: 213, calculation: 'Line D, profit before tax after the share of results of associates and joint ventures.' },
       taxExpense: { crore: 515, exactCrore: 515.15, page: 213, calculation: 'Line E, total tax expense.' },

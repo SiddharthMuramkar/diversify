@@ -6,7 +6,7 @@ const shop = { min: 0, max: kiranBakesScenarios.secondShop.capitalSpending, step
 
 export const whereCashGoesLesson = {
   id: 'where-cash-goes',
-  version: 1,
+  version: 2,
   ideas: [
     {
       id: 'spend-on-the-future',
@@ -22,7 +22,7 @@ export const whereCashGoesLesson = {
       widget: {
         kind: 'cash-uses',
         variant: 'reinvest',
-        title: 'A shop payment uses cash before its cost reaches profit',
+        title: 'A shop uses cash before its cost reaches profit',
         setup: 'Choose what Kiran Bakes pays for fittings in the second shop. The fittings go into use three months before year-end.',
         shop,
       },
@@ -136,7 +136,7 @@ export const whereCashGoesLesson = {
       widget: {
         kind: 'cash-uses',
         variant: 'payout-capacity',
-        title: 'Reinvestment and lender payments shape what owners can take out',
+        title: 'Reinvestment shapes cash available to owners',
         setup: 'Start from Kiran Bakes’ recorded cash flows. Change extra spending on the second shop, with the oven purchase and van proceeds included.',
         shop,
       },

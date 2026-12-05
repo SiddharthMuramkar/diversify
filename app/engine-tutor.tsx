@@ -52,6 +52,7 @@ export function useEngineTutor({
     scope, question: "", turns: [],
   });
   const request = useRef<AbortController | null>(null);
+  const latestRequest = useRef<AbortController | null>(null);
   const followReply = useRef(false);
   const composerForm = useRef<HTMLFormElement>(null);
   // Reset the draft and conversation together when a Checkpoint opens a new Key idea.
@@ -64,6 +65,7 @@ export function useEngineTutor({
   useLayoutEffect(() => () => {
     request.current?.abort();
     request.current = null;
+    latestRequest.current = null;
     followReply.current = false;
   }, [scope]);
 
@@ -104,7 +106,9 @@ export function useEngineTutor({
 
     const questionId = crypto.randomUUID();
     const controller = new AbortController();
+    const start = performance.now();
     request.current = controller;
+    latestRequest.current = controller;
     followReply.current = true;
     setConversation((previous) => ({
       ...previous, question: "", turns: [...previous.turns, { id: questionId, question: text, text: "" }],
@@ -120,13 +124,23 @@ export function useEngineTutor({
     }
 
     let finished = false;
+    let firstText = true;
     function accept(line: string) {
-      if (finished || !line.trim()) return;
+      if (finished || controller.signal.aborted || request.current !== controller || !line.trim()) return;
       const result = tutorEvent.safeParse(JSON.parse(line));
       if (!result.success || result.data.questionId !== questionId) return;
       const part = result.data;
       if (part.type === "text") {
         updateTurn((turn) => ({ ...turn, text: turn.text + part.text }));
+        if (firstText && part.text.trim()) {
+          firstText = false;
+          // Wait for the text to paint; skip measurements from a superseded idea or request.
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (!controller.signal.aborted && latestRequest.current === controller) {
+              performance.measure("diversify:tutor-first-text", { start });
+            }
+          }));
+        }
       } else {
         finished = true;
         updateTurn((turn) => ({ ...turn, finished: true, fallback: part.fallback }));
@@ -179,7 +193,9 @@ export function useEngineTutor({
           <p className="chat-user">{turn.question}</p>
           <div className="chat-tutor">
             <p className="eyebrow">{turn.fallback ? "From the Lesson" : "Tutor"}</p>
-            {turn.text && <p className="tutor-copy">{turn.text}</p>}
+            {turn.text.split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).filter((paragraph) => paragraph.trim()).map((paragraph, index) => (
+              <p className="tutor-copy" key={index}>{paragraph.trim()}</p>
+            ))}
             {!turn.finished && !turn.text && !turn.error && <p className="tutor-copy">Thinking…</p>}
             {turn.error && <p className="tutor-notice" role="status">{turn.error}</p>}
           </div>

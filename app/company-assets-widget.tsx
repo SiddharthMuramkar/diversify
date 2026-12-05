@@ -77,11 +77,11 @@ function CastAssetsPanel({ widget, inputs, onChange, disabled }: AssetControls) 
   return (
     <section className="accounting-cast" aria-labelledby={id}>
       <h4 id={id}>The Cast</h4>
-      <p className="widget-footnote">Simplified consolidated balance sheets · 31 March 2026 · whole ₹ crore</p>
+      <p className="widget-footnote">Simplified consolidated accounts · 31 March 2026 · ₹ crore</p>
       <WidgetSelect label="Cast company" options={castOptions} value={company.id} disabled={disabled}
         onChange={(company) => onChange({ ...inputs, company })} />
       {stacks.length > 0 ? (
-        <StackedBar caption={company.name} stacks={stacks} format={crore} showPercent={widget.variant !== "snapshot"} />
+        <StackedBar caption={company.name} stacks={stacks} format={crore} showPercent={widget.variant === "sort" || widget.variant === "goodwill"} />
       ) : null}
       <p className="widget-footnote">{explanation}</p>
       <ul className="accounting-cast-sources" aria-label="Annual report pages">

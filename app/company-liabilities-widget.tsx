@@ -89,7 +89,7 @@ function CastLiabilitiesPanel({ widget, inputs, onChange, disabled }: LiabilityC
       <StackedBar caption={caption} stacks={stacks} format={crore} />
       <p className="widget-footnote">{explanation}</p>
       <ul className="accounting-cast-sources" aria-label="Sources">
-        {sources.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
+        {sources.map(({ label, href }) => <li key={`${href}:${label}`}><a href={href}>{label}</a></li>)}
       </ul>
     </section>
   );

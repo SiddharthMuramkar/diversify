@@ -308,6 +308,8 @@ Build the catalog in `@json-render/core` and register React components in `@json
 | `MisleadingNumbers` | Takes tax expense, share-payment mix and add-back, lease classification or research useful life. Reuses the ratio formula and company comparer with a sourced tax benchmark, and compares original and illustrative measures in a labelled before-and-after table. |
 | `CashUses` | Takes spending, borrowing and payout scenarios. Reuses the signed waterfall for Kiran Bakes, followed by sourced Cast lines and a seven-company cash flow comparison. |
 | `CashBridge` | Takes a cash reconciliation and its controls. Traces changes in cash or the path from profit to operating cash with a signed waterfall for Kiran Bakes, followed by sourced Cast figures. |
+| `CompanyAssets` | Takes a balance snapshot, asset sorter, carrying amount or goodwill question, its controls and the starting Cast company. Shows sourced balance stacks and reported cost, carrying value and separate valuation where available. |
+| `CarryingDebt` | Takes the debt share, earnings multiple, interest cover or liquidity question and its controls. Uses the ratio formula and sourced company comparer, including explicit unavailable states for banks and unsuitable denominators. |
 | `CompanyLiabilities` | Takes a liability or equity question, its controls and the starting Cast company. Reuses stacked bars for sorting, the maturity schedule and book equity, and the waterfall for the change in equity. |
 
 Example comparison spec for 10% versus 20%:

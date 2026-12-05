@@ -170,6 +170,7 @@ const frozenCast = JSON.stringify(cast.map(({ name, financialYear, income, balan
   closingBalance: figureAmounts(balance.closing),
   cashFlow: figureAmounts(cashFlow),
   extras: {
+    serviceRevenueTiming: extras.serviceRevenueTiming && figureAmounts(extras.serviceRevenueTiming),
     depreciation: extras.depreciation?.crore,
     shareBasedPay: extras.shareBasedPay?.crore,
     researchSpending: extras.researchSpending?.crore,

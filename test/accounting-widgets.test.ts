@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects } from '../lib/accounting/widget-maths';
 import { kiranBakes, kiranBakesEvents } from '../lib/kiran-bakes';
+import { whenASaleCountsLesson } from '../lib/accounting/when-a-sale-counts';
+import { companyAccountsLesson } from '../lib/accounting/company-accounts';
+import type { LessonDefinition } from '../lib/lesson-engine';
 
 test('the timeline includes only completed events and reconciles cash and sales at year-end', () => {
   const opening = kiranBakes.balance.opening.cash;
@@ -57,4 +60,22 @@ test('oven use spreads the purchase price and leaves the day-one cash payment un
   assert.deepEqual(spreadOvenCost(100_000, 2), { annualCharge: 50_000, paidOnPurchase: -100_000 });
   assert.deepEqual(spreadOvenCost(100_000, 10), { annualCharge: 10_000, paidOnPurchase: -100_000 });
   assert.equal(spreadOvenCost(100_000, 3).annualCharge.toFixed(2), '33333.33');
+});
+
+
+test('each first-Lesson Widget follows the bakery with a page-cited Cast example', () => {
+  const lesson: LessonDefinition = companyAccountsLesson;
+  for (const idea of lesson.ideas) {
+    assert.equal(idea.cast?.placement, 'workspace');
+    assert.ok(idea.cast.companies.every(({ source }) => /#page=\d+$/.test(source)));
+  }
+  assert.equal(lesson.ideas[2].cast?.companies.length, 7);
+});
+
+test('the long-contract Widget cites Swiggy’s services recognised over time and year-end contract liabilities', () => {
+  const lesson: LessonDefinition = whenASaleCountsLesson;
+  const example = lesson.ideas.find(({ id }) => id === 'earn-contract-by-delivery')?.cast;
+  assert.equal(example?.companies[0].name, 'Swiggy');
+  assert.match(example?.companies[0].figures ?? '', /₹1,788.*₹40/);
+  assert.match(example?.companies[0].source ?? '', /#page=137$/);
 });

@@ -570,7 +570,7 @@ function CastProfitPanel({ focus }: { focus: ProfitLadderWidget["variant"] }) {
         </div>
       )}
       <ul className="accounting-cast-sources" aria-label="Annual report pages">
-        {citations.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
+        {citations.map(({ label, href }) => <li key={`${href}:${label}`}><a href={href}>{label}</a></li>)}
       </ul>
     </section>
   );

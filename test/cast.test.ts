@@ -183,7 +183,7 @@ for (const company of cast) {
   });
 
   test(`${company.name} cites every figure to a dated source and page`, () => {
-    const { interestPaid, adjustedProfit, researchHistory, expensedResearchHistory, borrowingMaturities, workingCapitalAdjustments, effectiveTax, ...extras } = company.extras;
+    const { interestPaid, adjustedProfit, researchHistory, expensedResearchHistory, borrowingMaturities, workingCapitalAdjustments, effectiveTax, serviceRevenueTiming, assetBookValues, ...extras } = company.extras;
     const figures: (CastFigure | undefined)[] = [
       ...Object.values(company.income),
       ...Object.values(company.balance.opening),
@@ -191,6 +191,11 @@ for (const company of cast) {
       ...Object.values(company.cashFlow),
       ...Object.values(extras),
       ...Object.values(workingCapitalAdjustments ?? {}),
+      ...Object.values(serviceRevenueTiming ?? {}),
+      assetBookValues?.grossCost,
+      assetBookValues?.accumulatedCharge,
+      assetBookValues?.carryingAmount,
+      assetBookValues?.fairValue,
       effectiveTax.profitBeforeTax,
       effectiveTax.taxExpense,
       interestPaid?.figure,

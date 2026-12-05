@@ -70,7 +70,7 @@ function CastCashExample({ company, caption, explanation, sources, steps, rows }
       )}
       <p className="widget-footnote">{explanation}</p>
       <ul className="accounting-cast-sources" aria-label="Annual report pages">
-        {sources.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
+        {sources.map(({ label, href }) => <li key={`${href}:${label}`}><a href={href}>{label}</a></li>)}
       </ul>
     </section>
   );

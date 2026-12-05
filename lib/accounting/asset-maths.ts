@@ -14,17 +14,22 @@ export function ovenBalance(loan: number) {
     liabilities: opening.totalLiabilities,
     equity: opening.equity + vanSale.gain,
   };
+  const afterLoan = {
+    ...before,
+    cash: before.cash + funding.liabilities,
+    assets: before.assets + funding.liabilities,
+    liabilities: before.liabilities + funding.liabilities,
+  };
   return {
     fromCash: funding.equity,
     cost: funding.assets,
     loan: funding.liabilities,
     before,
+    afterLoan,
     after: {
-      ...before,
-      cash: before.cash - funding.equity,
-      ovens: before.ovens + funding.assets,
-      assets: before.assets + funding.liabilities,
-      liabilities: before.liabilities + funding.liabilities,
+      ...afterLoan,
+      cash: afterLoan.cash - funding.assets,
+      ovens: afterLoan.ovens + funding.assets,
     },
   };
 }

@@ -103,7 +103,7 @@ test('every Tutor question captures the current bakery state and grounded Cast c
   ];
   for (const { ideaId, widgetValues, answer, cast } of requests) {
     const tutor = prepareEngineTutorQuestion({
-      lessonId: 'carrying-debt', version: 1, questionId: 'f9311b3a-0ed2-4f2d-b6a5-b579744e82ca',
+      lessonId: 'carrying-debt', version: 2, questionId: 'f9311b3a-0ed2-4f2d-b6a5-b579744e82ca',
       ideaId, widgetValues, question: 'What does this number mean?',
     });
     assert.ok(tutor);

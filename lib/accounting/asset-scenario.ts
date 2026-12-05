@@ -10,9 +10,9 @@ const single = (label: string, value: number, tone: ReturnType<typeof part>['ton
 export function getKiranAssets(widget: CompanyAssetsWidget, inputs: WidgetInputs) {
   switch (widget.variant) {
     case 'snapshot': {
-      const { before, after, fromCash, cost, loan } = ovenBalance(Number(inputs.loan));
+      const { before, afterLoan, after, cost, loan } = ovenBalance(Number(inputs.loan));
       return {
-        caption: 'Kiran Bakes · just after buying the oven',
+        caption: 'Kiran Bakes · 15 May 2025, after buying the oven',
         label: 'Total assets after buying the oven',
         result: rupees(after.assets),
         formula: `${rupees(after.assets)} = ${rupees(after.liabilities)} + ${rupees(after.equity)}`,
@@ -22,7 +22,7 @@ export function getKiranAssets(widget: CompanyAssetsWidget, inputs: WidgetInputs
           stack('Liabilities and equity', part('Liabilities', after.liabilities, 'primary'), part('Owners’ equity', after.equity, 'reference')),
         ],
         max: before.assets + cost,
-        explanation: `On 15 May 2025 the books show ${rupees(before.assets)} in assets before the loan and purchase. The oven adds ${rupees(cost)} to equipment and uses ${rupees(fromCash)} of the bakery’s own cash. Assets and liabilities each rise by ${rupees(loan)}. The purchase and its funding leave equity at ${rupees(after.equity)}.`,
+        explanation: `Before borrowing on 14 May: assets ${rupees(before.assets)}, liabilities ${rupees(before.liabilities)}. After borrowing on 14 May: both rise by ${rupees(loan)} to ${rupees(afterLoan.assets)} and ${rupees(afterLoan.liabilities)}. On 15 May, ${rupees(cost)} moves from cash into ovens; both totals stay the same. Equity stays at ${rupees(after.equity)} throughout.`,
       };
     }
     case 'sort': {

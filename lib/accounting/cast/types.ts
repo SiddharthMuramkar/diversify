@@ -98,6 +98,20 @@ interface CastExtras {
     readonly receivablesAndOtherCurrentAssets: CastFigure;
     readonly payablesAndOtherCurrentLiabilities: CastFigure;
   };
+  /** Services earned over time and year-end obligations for advances received. */
+  readonly serviceRevenueTiming?: {
+    readonly recognisedOverTime: CastFigure;
+    readonly contractLiabilities: CastFigure;
+  };
+  /** Cost model disclosures for the same asset category at year-end. */
+  readonly assetBookValues?: {
+    readonly label: string;
+    readonly grossCost: CastFigure;
+    readonly accumulatedCharge: CastFigure;
+    readonly chargeLabel: string;
+    readonly carryingAmount: CastFigure;
+    readonly fairValue?: CastFigure;
+  };
   readonly depreciation?: CastFigure;
   /** Operating-profit scope when the general depreciation figure differs. May include depletion. */
   readonly operatingDepreciationAndAmortisation?: CastFigure;

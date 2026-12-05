@@ -1489,6 +1489,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .engine-composer .text-input { font-size: max(1rem, 1em); }
 .engine-composer .button { flex-shrink: 0; }
 .engine-chat { overflow-wrap: anywhere; }
+.engine-chat .tutor-copy + .tutor-copy { margin-block-start: 10px; }
 
 .engine-tutor .lesson-copy + .lesson-copy { margin-block-start: var(--space-12); }
 .engine-tutor :is(.checkpoint, .engine-cast) { margin-block-start: var(--space-16); }
