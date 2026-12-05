@@ -29,13 +29,19 @@ export default function EngineWorkspace({
   const idea = findKeyIdea(lesson, progress.currentIdeaId);
   const visibleWidget = idea ?? lesson.ideas[lesson.ideas.length - 1];
   const comparisonId = useId();
-  const [wideToken, setWideToken] = useState<string | null>(null);
+  const [wideRequest, setWideRequest] = useState<{ ideaId: string; token: string } | null>(null);
   const nextWideRequest = useRef(0);
-  const cashComparison = visibleWidget.widget.kind === "cash-uses" && visibleWidget.widget.variant === "payout-capacity";
-  const comparisonWidth = cashComparison ? {
+  const ratioComparison = visibleWidget.widget.kind === "ratio-builder";
+  const canWiden = ratioComparison || (
+    visibleWidget.widget.kind === "cash-uses" && visibleWidget.widget.variant === "payout-capacity"
+  );
+  const wideToken = canWiden && wideRequest?.ideaId === visibleWidget.id ? wideRequest.token : null;
+  const comparisonWidth = canWiden ? {
     id: comparisonId,
     expanded: wideToken !== null,
-    onToggle: () => setWideToken(wideToken ? null : String(++nextWideRequest.current)),
+    onToggle: () => setWideRequest(wideToken ? null : {
+      ideaId: visibleWidget.id, token: String(++nextWideRequest.current),
+    }),
   } : undefined;
   const workspaceCast = visibleWidget.cast?.placement === "workspace" ? visibleWidget.cast : undefined;
   const currentIndex = idea ? lesson.ideas.indexOf(idea) : lesson.ideas.length;
@@ -78,7 +84,8 @@ export default function EngineWorkspace({
 
   return (
     <SplitWorkspace
-      wideToken={cashComparison ? wideToken : null}
+      wideToken={wideToken}
+      workspaceResetKey={ratioComparison ? visibleWidget.id : undefined}
       wideWidgetId={comparisonWidth?.id}
       tutorScrollRef={tutorScroll}
       onTutorScroll={tutor.onTutorScroll}

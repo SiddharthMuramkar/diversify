@@ -4,7 +4,7 @@ import { formatCashUseRow, getKiranCashUses, payoutMethods } from "@/lib/account
 import { kiranBakes } from "@/lib/kiran-bakes";
 import { formatRupees } from "@/lib/lesson";
 import type { CashUsesWidget, WidgetInputs } from "@/lib/lesson-engine";
-import { ExactRange, WidgetResult, WidgetSelect } from "./accounting-widget-parts";
+import { ExactRange, WidgetResult, WidgetSelect, type ComparisonWidth } from "./accounting-widget-parts";
 import styles from "./cash-uses-widget.module.css";
 import Waterfall from "./waterfall";
 
@@ -12,13 +12,12 @@ const rupees = (amount: number) => formatRupees(amount * 100);
 const signed = (amount: number) => amount > 0 ? `+${rupees(amount)}` : rupees(amount);
 const signedCrore = new Intl.NumberFormat("en-IN", { signDisplay: "exceptZero" });
 
-export type CashComparisonWidth = { id: string; expanded: boolean; onToggle: () => void };
 type CashUsesProps = {
   widget: CashUsesWidget;
   inputs: WidgetInputs;
   onChange: (inputs: WidgetInputs) => void;
   disabled: boolean;
-  comparisonWidth?: CashComparisonWidth;
+  comparisonWidth?: ComparisonWidth;
 };
 
 function CashUsesControls({ widget, inputs, onChange, disabled }: CashUsesProps) {
@@ -66,7 +65,7 @@ function CastCashUse({ companyName, financialYear, rows, caption, explanation, s
   );
 }
 
-function CastComparison({ financialYear, rows, explanation, width }: CashComparison & { width?: CashComparisonWidth }) {
+function CastComparison({ financialYear, rows, explanation, width }: CashComparison & { width?: ComparisonWidth }) {
   const id = useId();
   const largest = Math.max(...rows.flatMap(({ operating, investing, financing }) => (
     [Math.abs(operating), Math.abs(investing), Math.abs(financing)]

@@ -96,7 +96,7 @@ All numbers anywhere in a Widget use `font-variant-numeric: tabular-nums`.
 
 Start with these shared blocks and `squares` from §14. When a concept needs a different visual to explain it clearly, add a reviewed teaching block through the catalog (§11).
 
-Built so far: `controls`, `result`, `table`, `explain`, `barChart`, `lineChart`, `stackedBar`, `squares` and `footnote`. The other blocks are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
+Built so far: `controls`, `result`, `table`, `formula`, `explain`, `barChart`, `lineChart`, `stackedBar`, `squares` and `footnote`. The other blocks are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
 
 ### 5.1 `controls`
 - One row, `display: flex; gap: 20px; align-items: flex-end`. Wraps to one control per row below 600px.
@@ -302,6 +302,7 @@ Build the catalog in `@json-render/core` and register React components in `@json
 | `PeriodBars` | Takes a sale, flour purchase, or delivery contract with one editable amount. Compares recorded sales or costs with cash across fixed periods, with a labelled data table. |
 | `CostSpreader` | Takes a purchase price and useful-life range. Shows the day-one cash outflow and one equal charge for each full year of use, assuming zero value at the end. |
 | `ProfitLadder` | Takes a profit subtotal, its controls and the starting Cast company. Shows a signed waterfall for Kiran Bakes and sourced lines for the chosen Cast company. |
+| `RatioBuilder` | Takes a margin variant with a range or comparison selectors. Shows the bakery’s live profit and sales as a formula, then compares them with the sourced Cast on a matching basis. |
 | `CashUses` | Takes spending, borrowing and payout scenarios. Reuses the signed waterfall for Kiran Bakes, followed by sourced Cast lines and a seven-company cash flow comparison. |
 | `CashBridge` | Takes a cash reconciliation and its controls. Traces changes in cash or the path from profit to operating cash with a signed waterfall for Kiran Bakes, followed by sourced Cast figures. |
 | `CompanyLiabilities` | Takes a liability or equity question, its controls and the starting Cast company. Reuses stacked bars for sorting, the maturity schedule and book equity, and the waterfall for the change in equity. |

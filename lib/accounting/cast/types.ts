@@ -108,6 +108,8 @@ interface CastExtras {
     readonly figure: CastFigure;
     readonly activity: 'operating' | 'investing' | 'financing';
   };
+  /** Net profit on the same continuing scope as sales where operations were discontinued. */
+  readonly continuingNetProfit?: CastFigure;
   readonly adjustedProfit?: {
     readonly figure: CastFigure;
     readonly label: string;

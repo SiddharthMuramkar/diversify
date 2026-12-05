@@ -87,6 +87,7 @@ export const hindustanUnilever = {
       figure: { crore: 133, page: 186, calculation: "Interest paid on borrowings ₹4 crore + interest paid on lease liabilities ₹129 crore." },
       activity: "financing",
     },
+    continuingNetProfit: { crore: 10_652, page: 184 },
     adjustedProfit: { figure: { crore: 14_047, page: 184 }, label: 'Profit before exceptional items and tax from continuing operations' },
     marketValue: { crore: 483029, page: 124 },
   },

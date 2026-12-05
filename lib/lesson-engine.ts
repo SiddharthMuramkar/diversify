@@ -3,6 +3,7 @@ import { cast } from './accounting/cast';
 import { payoutMethods } from './accounting/cash-uses';
 import { cashActivities } from './accounting/cash-bridge';
 import { sortableLiabilities } from './accounting/liability-maths';
+import { marginBases, marginPeriods } from './accounting/margin-scenario';
 
 const range = z.object({
   min: z.number().int(), max: z.number().int(), step: z.number().int().positive(), initial: z.number().int(),
@@ -72,6 +73,14 @@ export const cashUsesWidget = z.discriminatedUnion('variant', [
   z.object({ ...cashUsesText, variant: z.literal('payout') }),
   z.object({ ...cashUsesText, variant: z.literal('payout-capacity'), shop: range }),
 ]);
+const ratioBuilderText = { ...widgetText, kind: z.literal('ratio-builder') };
+export const ratioBuilderWidget = z.discriminatedUnion('variant', [
+  z.object({ ...ratioBuilderText, variant: z.literal('ratio') }),
+  z.object({ ...ratioBuilderText, variant: z.literal('gross'), flour: range }),
+  z.object({ ...ratioBuilderText, variant: z.literal('operating'), sales: range }),
+  z.object({ ...ratioBuilderText, variant: z.literal('net'), loan: range }),
+]);
+export type RatioBuilderWidget = z.infer<typeof ratioBuilderWidget>;
 export type CashUsesWidget = z.infer<typeof cashUsesWidget>;
 export type CashBridgeWidget = z.infer<typeof cashBridgeWidget>;
 export type CompanyLiabilitiesWidget = z.infer<typeof companyLiabilitiesWidget>;
@@ -82,7 +91,7 @@ export type EventWidget = z.infer<typeof eventWidget>;
 export type SaleWidget = z.infer<typeof saleWidget>;
 export type PeriodBarsWidget = z.infer<typeof periodBarsWidget>;
 export type CostSpreaderWidget = z.infer<typeof costSpreaderWidget>;
-export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget;
+export type EngineWidget = TimelineWidget | BalanceWidget | EventWidget | SaleWidget | PeriodBarsWidget | CostSpreaderWidget | ProfitLadderWidget | CompanyAssetsWidget | CompanyLiabilitiesWidget | CashBridgeWidget | CashUsesWidget | RatioBuilderWidget;
 
 type Choice = { readonly id: string; readonly text: string };
 
@@ -177,6 +186,14 @@ export function initialWidgetInputs(widget: EngineWidget): WidgetInputs {
         case 'market': return { loss: widget.loss.initial, company };
       }
     }
+    case 'ratio-builder': {
+      switch (widget.variant) {
+        case 'ratio': return { period: 'current', basis: 'rupees' };
+        case 'gross': return { flour: widget.flour.initial };
+        case 'operating': return { sales: widget.sales.initial };
+        case 'net': return { loan: widget.loan.initial };
+      }
+    }
     case 'cash-uses': {
       switch (widget.variant) {
         case 'reinvest':
@@ -250,6 +267,14 @@ export function parseWidgetInputs(widget: EngineWidget, input: unknown): WidgetI
             return z.strictObject({ year: equityYear, profit, payout, nextProfit: profit, nextPayout: payout, company }).safeParse(input);
           }
           case 'market': return z.strictObject({ loss: rangeInput(widget.loss), company }).safeParse(input);
+        }
+      }
+      case 'ratio-builder': {
+        switch (widget.variant) {
+          case 'ratio': return z.strictObject({ period: z.enum(marginPeriods), basis: z.enum(marginBases) }).safeParse(input);
+          case 'gross': return z.strictObject({ flour: rangeInput(widget.flour) }).safeParse(input);
+          case 'operating': return z.strictObject({ sales: rangeInput(widget.sales) }).safeParse(input);
+          case 'net': return z.strictObject({ loan: rangeInput(widget.loan) }).safeParse(input);
         }
       }
       case 'cash-uses': {
