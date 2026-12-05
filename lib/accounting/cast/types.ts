@@ -7,6 +7,8 @@ export interface CastSource {
 
 export interface CastFigure {
   readonly crore: number;
+  /** Report precision retained when deriving a rounded total from multiple lines. */
+  readonly exactCrore?: number;
   /** One-based PDF page. The company report is the default source. */
   readonly page: number;
   readonly additionalPages?: readonly number[];
@@ -97,6 +99,11 @@ interface CastExtras {
   readonly dividendsPaid?: CastFigure;
   readonly buybacks?: CastFigure;
   readonly capitalExpenditure?: CastFigure;
+  readonly longTermBorrowingProceeds?: CastFigure;
+  readonly longTermBorrowingRepayments?: CastFigure;
+  /** Signed net cash from short-term borrowings. */
+  readonly shortTermBorrowingNetCash?: CastFigure;
+  readonly leasePrincipalPaid?: CastFigure;
   readonly interestPaid?: {
     readonly figure: CastFigure;
     readonly activity: 'operating' | 'investing' | 'financing';

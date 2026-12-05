@@ -11,14 +11,15 @@ import { kiranBakes } from "@/lib/kiran-bakes";
 import {
   accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects,
 } from "@/lib/accounting/widget-maths";
-import { balanceWidget, cashBridgeWidget, companyAssetsWidget, companyLiabilitiesWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
-  type BalanceWidget, type CashBridgeWidget, type CompanyAssetsWidget, type CompanyLiabilitiesWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
+import { balanceWidget, cashBridgeWidget, cashUsesWidget, companyAssetsWidget, companyLiabilitiesWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
+  type BalanceWidget, type CashBridgeWidget, type CashUsesWidget, type CompanyAssetsWidget, type CompanyLiabilitiesWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
   type SaleWidget, type TimelineWidget, type WidgetInputs,
 } from "@/lib/lesson-engine";
 import { formatRupees } from "@/lib/lesson";
 import type { TopicLink } from "@/lib/site-nav";
 import { ExactRange, WidgetResult, WidgetSelect } from "./accounting-widget-parts";
 import CashBridge from "./cash-bridge-widget";
+import CashUses, { type CashComparisonWidth } from "./cash-uses-widget";
 import CompanyAssets from "./company-assets-widget";
 import CompanyLiabilities from "./company-liabilities-widget";
 import Waterfall from "./waterfall";
@@ -30,7 +31,7 @@ const displayDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "s
 const dateLabel = (date: string) => displayDate.format(new Date(date));
 const percent = (value: number) => `${value}%`;
 
-type Controls = { inputs: WidgetInputs; onChange: (inputs: WidgetInputs) => void; disabled: boolean };
+type Controls = { inputs: WidgetInputs; onChange: (inputs: WidgetInputs) => void; disabled: boolean; comparisonWidth?: CashComparisonWidth };
 const WidgetControls = createContext<Controls | null>(null);
 
 function useControls() {
@@ -41,6 +42,7 @@ function useControls() {
 
 const catalog = defineCatalog(schema, {
   components: {
+    CashUses: { props: cashUsesWidget, description: "Trace investment spending, borrowing, owner payouts and cash left after reinvestment." },
     CashBridge: { props: cashBridgeWidget, description: "Trace cash flows from opening cash or recorded profit. Explore the effect of customer and supplier payments, stock and growth." },
     CompanyAssets: { props: companyAssetsWidget, description: "Explore the bakery’s assets and the corresponding balance sheet lines in the Cast." },
     CompanyLiabilities: { props: companyLiabilitiesWidget, description: "Sort dues, adjust a loan term and explore changes in recorded equity with corresponding Cast figures." },
@@ -57,6 +59,7 @@ const catalog = defineCatalog(schema, {
 
 const { registry } = defineRegistry(catalog, {
   components: {
+    CashUses: ({ props }) => <CashUsesFromControls widget={props} />,
     CashBridge: ({ props }) => <CashBridgeFromControls widget={props} />,
     CompanyAssets: ({ props }) => <CompanyAssetsFromControls widget={props} />,
     CompanyLiabilities: ({ props }) => <CompanyLiabilitiesFromControls widget={props} />,
@@ -73,6 +76,7 @@ const { registry } = defineRegistry(catalog, {
 const widgetKind = {
   timeline: "AccountsTimeline",
   "cash-bridge": "CashBridge",
+  "cash-uses": "CashUses",
   "company-assets": "CompanyAssets",
   "company-liabilities": "CompanyLiabilities",
   "balance-stack": "BalanceStack",
@@ -107,6 +111,11 @@ export default function EngineWidgetView({ widget, topicLink, children, ...contr
       {children}
     </WidgetShell>
   );
+}
+
+function CashUsesFromControls({ widget }: { widget: CashUsesWidget }) {
+  const controls = useControls();
+  return <CashUses widget={widget} {...controls} />;
 }
 
 function CashBridgeFromControls({ widget }: { widget: CashBridgeWidget }) {
