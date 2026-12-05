@@ -11,15 +11,18 @@ import { kiranBakes } from "@/lib/kiran-bakes";
 import {
   accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects,
 } from "@/lib/accounting/widget-maths";
-import { balanceWidget, companyAssetsWidget, companyLiabilitiesWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
-  type BalanceWidget, type CompanyAssetsWidget, type CompanyLiabilitiesWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
-  type SaleWidget, type TimelineWidget, type WidgetInputs,
+import { balanceWidget, cashBridgeWidget, cashUsesWidget, companyAssetsWidget, companyLiabilitiesWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, ratioBuilderWidget, saleWidget, statements, timelineWidget,
+  type BalanceWidget, type CashBridgeWidget, type CashUsesWidget, type CompanyAssetsWidget, type CompanyLiabilitiesWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
+  type RatioBuilderWidget, type SaleWidget, type TimelineWidget, type WidgetInputs,
 } from "@/lib/lesson-engine";
 import { formatRupees } from "@/lib/lesson";
 import type { TopicLink } from "@/lib/site-nav";
-import { ExactRange, WidgetResult, WidgetSelect } from "./accounting-widget-parts";
+import { ExactRange, WidgetResult, WidgetSelect, type ComparisonWidth } from "./accounting-widget-parts";
+import CashBridge from "./cash-bridge-widget";
+import CashUses from "./cash-uses-widget";
 import CompanyAssets from "./company-assets-widget";
 import CompanyLiabilities from "./company-liabilities-widget";
+import RatioBuilder from "./ratio-builder-widget";
 import Waterfall from "./waterfall";
 import WidgetShell, { WidgetTopic } from "./widget-shell";
 
@@ -29,7 +32,7 @@ const displayDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "s
 const dateLabel = (date: string) => displayDate.format(new Date(date));
 const percent = (value: number) => `${value}%`;
 
-type Controls = { inputs: WidgetInputs; onChange: (inputs: WidgetInputs) => void; disabled: boolean };
+type Controls = { inputs: WidgetInputs; onChange: (inputs: WidgetInputs) => void; disabled: boolean; comparisonWidth?: ComparisonWidth };
 const WidgetControls = createContext<Controls | null>(null);
 
 function useControls() {
@@ -40,6 +43,9 @@ function useControls() {
 
 const catalog = defineCatalog(schema, {
   components: {
+    RatioBuilder: { props: ratioBuilderWidget, description: "Build a ratio from live operands and compare the recorded Cast on a matching basis." },
+    CashUses: { props: cashUsesWidget, description: "Trace investment spending, borrowing, owner payouts and cash left after reinvestment." },
+    CashBridge: { props: cashBridgeWidget, description: "Trace cash flows from opening cash or recorded profit. Explore the effect of customer and supplier payments, stock and growth." },
     CompanyAssets: { props: companyAssetsWidget, description: "Explore the bakery’s assets and the corresponding balance sheet lines in the Cast." },
     CompanyLiabilities: { props: companyLiabilitiesWidget, description: "Sort dues, adjust a loan term and explore changes in recorded equity with corresponding Cast figures." },
     AccountsTimeline: { props: timelineWidget, description: "View the bakery’s recorded events and totals on a date." },
@@ -55,6 +61,9 @@ const catalog = defineCatalog(schema, {
 
 const { registry } = defineRegistry(catalog, {
   components: {
+    RatioBuilder: ({ props }) => <RatioBuilderFromControls widget={props} />,
+    CashUses: ({ props }) => <CashUsesFromControls widget={props} />,
+    CashBridge: ({ props }) => <CashBridgeFromControls widget={props} />,
     CompanyAssets: ({ props }) => <CompanyAssetsFromControls widget={props} />,
     CompanyLiabilities: ({ props }) => <CompanyLiabilitiesFromControls widget={props} />,
     AccountsTimeline: ({ props }) => <AccountsTimeline widget={props} />,
@@ -69,6 +78,9 @@ const { registry } = defineRegistry(catalog, {
 
 const widgetKind = {
   timeline: "AccountsTimeline",
+  "ratio-builder": "RatioBuilder",
+  "cash-bridge": "CashBridge",
+  "cash-uses": "CashUses",
   "company-assets": "CompanyAssets",
   "company-liabilities": "CompanyLiabilities",
   "balance-stack": "BalanceStack",
@@ -103,6 +115,21 @@ export default function EngineWidgetView({ widget, topicLink, children, ...contr
       {children}
     </WidgetShell>
   );
+}
+
+function RatioBuilderFromControls({ widget }: { widget: RatioBuilderWidget }) {
+  const controls = useControls();
+  return <RatioBuilder widget={widget} {...controls} />;
+}
+
+function CashUsesFromControls({ widget }: { widget: CashUsesWidget }) {
+  const controls = useControls();
+  return <CashUses widget={widget} {...controls} />;
+}
+
+function CashBridgeFromControls({ widget }: { widget: CashBridgeWidget }) {
+  const controls = useControls();
+  return <CashBridge widget={widget} {...controls} />;
 }
 
 function CompanyAssetsFromControls({ widget }: { widget: CompanyAssetsWidget }) {

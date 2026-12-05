@@ -2,8 +2,15 @@ import { z } from 'zod';
 import { cast, type CastFigure } from '../accounting/cast';
 import { getCastAssets } from '../accounting/asset-cast';
 import { getKiranAssets } from '../accounting/asset-scenario';
+import { getKiranCashBridge } from '../accounting/cash-bridge';
+import { describeCastCashBridge } from '../accounting/cash-cast';
+import { describeCashUsesCast } from '../accounting/cash-uses-cast';
+import { formatCashUseRow, getKiranCashUses } from '../accounting/cash-uses';
 import { getCastLiabilities } from '../accounting/liability-cast';
 import { getKiranLiabilities } from '../accounting/liability-scenario';
+import { marginCast } from '../accounting/margin-cast';
+import { getKiranMargin, moneyInCrore } from '../accounting/margin-scenario';
+import { formatRatio, ratioValue } from '../accounting/ratios';
 import { getCastProfit } from '../accounting/profit-cast';
 import { kiranProfitLadder } from '../accounting/profit-ladder';
 import { accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost } from '../accounting/widget-maths';
@@ -90,6 +97,22 @@ function describeWidget(widget: EngineWidget, inputs: WidgetInputs): string | nu
       const castFigures = lines.length ? ` ${lines.join(', ')}.` : '';
       return `${bakery.explanation} The selected Cast example is ${company.name} on 31 March 2026, from simplified consolidated figures.${castFigures} ${example.explanation}`;
     }
+    case 'ratio-builder': {
+      const { numerator, denominator, labels, financialYear, display, explanation, reference } = getKiranMargin(widget.variant, inputs);
+      const margin = formatRatio(ratioValue(numerator, denominator), 'percent');
+      const result = display === 'amount' ? '' : ` ${labels.result} is ${margin}.`;
+      const comparison = reference ? ` ${reference.label} is ${reference.value}.` : '';
+      return `Kiran Bakes, FY ${financialYear}: ${labels.numerator} ${rupees(numerator)} on ${labels.denominator.toLowerCase()} of ${rupees(denominator)}.${result}${comparison} ${explanation}`;
+    }
+    case 'cash-uses': {
+      const bakery = getKiranCashUses(widget.variant, inputs);
+      const figures = bakery.rows.map((row) => `${row.label} ${formatCashUseRow(row)}`).join(', ');
+      return `For Kiran Bakes in the FY ${kiranBakes.financialYear} Widget, ${bakery.result.label} is ${rupees(bakery.result.value)}. ${figures}. ${bakery.explanation} ${describeCashUsesCast(widget.variant)}`;
+    }
+    case 'cash-bridge': {
+      const { result, explanation } = getKiranCashBridge(widget.variant, inputs);
+      return `At Kiran Bakes in the FY ${kiranBakes.financialYear} Widget, ${result.label} is ${rupees(result.value)}. ${explanation} ${describeCastCashBridge(widget.variant)}`;
+    }
     case 'company-liabilities': {
       const company = cast.find(({ id }) => id === inputs.company);
       if (!company) return null;
@@ -141,10 +164,19 @@ const frozenCast = JSON.stringify(cast.map(({ name, financialYear, income, balan
     capitalExpenditure: extras.capitalExpenditure?.crore,
     yearEndMarketValue: extras.marketValue?.crore,
     interestPaid: extras.interestPaid && { amount: extras.interestPaid.figure.crore, activity: extras.interestPaid.activity },
+    continuingNetProfit: extras.continuingNetProfit?.crore,
     adjustedProfit: extras.adjustedProfit && { amount: extras.adjustedProfit.figure.crore, label: extras.adjustedProfit.label },
     researchHistory: extras.researchHistory?.map(({ financialYear, figure }) => ({ financialYear, amount: figure.crore })),
   },
 })));
+
+function describeMarginComparison(variant: Parameters<typeof marginCast>[0]) {
+  const comparison = marginCast(variant);
+  const figures = [...comparison.companies, ...(comparison.bank ? [comparison.bank] : [])].map((row) =>
+    `${row.name}: ${moneyInCrore(row.numerator)} divided by ${moneyInCrore(row.denominator)} = ${formatRatio(ratioValue(row.numerator, row.denominator), 'percent')}, PDF pp. ${row.source?.pages.join(', ')}.${row.note ? ` ${row.note}` : ''}`
+  );
+  return `Current Cast margin comparison. ${comparison.scope}. ${comparison.note} ${comparison.bankNote} ${figures.join(' ')}`;
+}
 
 export function prepareEngineTutorQuestion(input: z.infer<typeof engineTutorRequestSchema>): EngineTutorQuestion | null {
   const lesson = findEngineLesson(input.lessonId);
@@ -169,6 +201,7 @@ export function prepareEngineTutorQuestion(input: z.infer<typeof engineTutorRequ
       `Current Key idea: ${idea.title}`,
       `Authored explanation and notes: ${[...idea.explanation, ...(idea.notes ?? [])].join('\n')}`,
       `Current Widget: ${idea.widget.title}. ${idea.widget.setup} ${scenario}`,
+      ...(idea.widget.kind === 'ratio-builder' ? [describeMarginComparison(idea.widget.variant)] : []),
       `Kiran Bakes’ frozen books, amounts in rupees: ${frozenBakery}`,
       `Cast’s frozen consolidated statements, simplified to whole ₹ crore: ${frozenCast}`,
     ].join('\n'),

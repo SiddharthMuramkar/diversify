@@ -188,7 +188,7 @@ const content: readonly TopicContent[] = [
         id: 'profit-and-cash',
         slug: 'profit-and-cash',
         title: 'Why is profit not the same as cash?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Follow the difference between profit and cash from running the business',
@@ -206,7 +206,7 @@ const content: readonly TopicContent[] = [
         id: 'where-cash-goes',
         slug: 'where-cash-goes',
         title: "Where does a company's cash go?",
-        status: 'In progress',
+        status: 'Available',
         minutes: 25,
         goals: [
           'Find cash spent on assets that help the business in future years',
@@ -224,7 +224,7 @@ const content: readonly TopicContent[] = [
         id: 'margins',
         slug: 'margins',
         title: 'How do you compare a large company with a small one?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 25,
         goals: [
           'Put profits of different-sized companies on the same footing',

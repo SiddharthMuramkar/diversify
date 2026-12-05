@@ -1,0 +1,27 @@
+.controls {
+  display: grid;
+  gap: var(--space-12);
+}
+
+@container widget (width >= 470px) {
+  .controls { grid-template-columns: 1fr 1fr; }
+}
+
+.comparisonHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.resize {
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+
+.resize[aria-pressed="true"] { color: var(--widget-primary); }
+
+@container lesson (width < 768px) {
+  .resize { display: none; }
+}

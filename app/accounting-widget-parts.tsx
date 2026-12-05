@@ -1,5 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 
+export type ComparisonWidth = { id: string; expanded: boolean; onToggle: () => void };
+
 export function WidgetResult({ label, result, children, explanation, className = "" }: {
   className?: string; label: string; result: ReactNode; children: ReactNode; explanation: ReactNode;
 }) {

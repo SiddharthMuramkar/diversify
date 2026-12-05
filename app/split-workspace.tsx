@@ -27,6 +27,7 @@ export default function SplitWorkspace({
   onTutorScroll,
   wideToken = null,
   wideWidgetId,
+  workspaceResetKey,
 }: {
   children: ReactNode;
   heading: ReactNode;
@@ -36,6 +37,7 @@ export default function SplitWorkspace({
   onTutorScroll?: UIEventHandler<HTMLDivElement>;
   wideToken?: string | null;
   wideWidgetId?: string;
+  workspaceResetKey?: string;
 }) {
   const layout = useRef<HTMLDivElement>(null);
   const workspaceScroll = useRef<HTMLDivElement>(null);
@@ -94,6 +96,10 @@ export default function SplitWorkspace({
       pane.scrollTop += widgetBounds.top - paneBounds.top;
     }
   }, [wideToken, wideWidgetId]);
+
+  useEffect(() => {
+    if (workspaceResetKey !== undefined && workspaceScroll.current) workspaceScroll.current.scrollTop = 0;
+  }, [workspaceResetKey]);
 
   const paneWidth = layoutWidth - DIVIDER_WIDTH;
   const maxTutor = Math.max(MIN_TUTOR, paneWidth - MIN_WORKSPACE);

@@ -7,6 +7,8 @@ export interface CastSource {
 
 export interface CastFigure {
   readonly crore: number;
+  /** Report precision retained when deriving a rounded total from multiple lines. */
+  readonly exactCrore?: number;
   /** One-based PDF page. The company report is the default source. */
   readonly page: number;
   readonly additionalPages?: readonly number[];
@@ -84,6 +86,12 @@ interface CashFlow {
 }
 
 interface CastExtras {
+  /** Signed lines as grouped in the consolidated cash flow statement. */
+  readonly workingCapitalAdjustments?: {
+    readonly inventory: CastFigure;
+    readonly receivablesAndOtherCurrentAssets: CastFigure;
+    readonly payablesAndOtherCurrentLiabilities: CastFigure;
+  };
   readonly depreciation?: CastFigure;
   readonly shareBasedPay?: CastFigure;
   readonly equityRaised?: CastFigure;
@@ -91,10 +99,17 @@ interface CastExtras {
   readonly dividendsPaid?: CastFigure;
   readonly buybacks?: CastFigure;
   readonly capitalExpenditure?: CastFigure;
+  readonly longTermBorrowingProceeds?: CastFigure;
+  readonly longTermBorrowingRepayments?: CastFigure;
+  /** Signed net cash from short-term borrowings. */
+  readonly shortTermBorrowingNetCash?: CastFigure;
+  readonly leasePrincipalPaid?: CastFigure;
   readonly interestPaid?: {
     readonly figure: CastFigure;
     readonly activity: 'operating' | 'investing' | 'financing';
   };
+  /** Net profit on the same continuing scope as sales where operations were discontinued. */
+  readonly continuingNetProfit?: CastFigure;
   readonly adjustedProfit?: {
     readonly figure: CastFigure;
     readonly label: string;
