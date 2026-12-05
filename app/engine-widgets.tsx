@@ -11,14 +11,15 @@ import { kiranBakes } from "@/lib/kiran-bakes";
 import {
   accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost, statementEffects,
 } from "@/lib/accounting/widget-maths";
-import { balanceWidget, companyAssetsWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
-  type BalanceWidget, type CompanyAssetsWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
+import { balanceWidget, companyAssetsWidget, companyLiabilitiesWidget, costSpreaderWidget, eventWidget, periodBarsWidget, profitLadderWidget, saleWidget, statements, timelineWidget,
+  type BalanceWidget, type CompanyAssetsWidget, type CompanyLiabilitiesWidget, type CostSpreaderWidget, type EngineWidget, type EventWidget, type PeriodBarsWidget, type ProfitLadderWidget,
   type SaleWidget, type TimelineWidget, type WidgetInputs,
 } from "@/lib/lesson-engine";
 import { formatRupees } from "@/lib/lesson";
 import type { TopicLink } from "@/lib/site-nav";
 import { ExactRange, WidgetResult, WidgetSelect } from "./accounting-widget-parts";
 import CompanyAssets from "./company-assets-widget";
+import CompanyLiabilities from "./company-liabilities-widget";
 import Waterfall from "./waterfall";
 import WidgetShell, { WidgetTopic } from "./widget-shell";
 
@@ -40,6 +41,7 @@ function useControls() {
 const catalog = defineCatalog(schema, {
   components: {
     CompanyAssets: { props: companyAssetsWidget, description: "Explore the bakery’s assets and the corresponding balance sheet lines in the Cast." },
+    CompanyLiabilities: { props: companyLiabilitiesWidget, description: "Sort dues, adjust a loan term and explore changes in recorded equity with corresponding Cast figures." },
     AccountsTimeline: { props: timelineWidget, description: "View the bakery’s recorded events and totals on a date." },
     BalanceStack: { props: balanceWidget, description: "See how a loan and the owner’s contribution fund a fixed asset." },
     EventSorter: { props: eventWidget, description: "See the statements affected by a transaction." },
@@ -54,6 +56,7 @@ const catalog = defineCatalog(schema, {
 const { registry } = defineRegistry(catalog, {
   components: {
     CompanyAssets: ({ props }) => <CompanyAssetsFromControls widget={props} />,
+    CompanyLiabilities: ({ props }) => <CompanyLiabilitiesFromControls widget={props} />,
     AccountsTimeline: ({ props }) => <AccountsTimeline widget={props} />,
     BalanceStack: ({ props }) => <BalanceStack widget={props} />,
     EventSorter: ({ props }) => <EventSorter widget={props} />,
@@ -67,6 +70,7 @@ const { registry } = defineRegistry(catalog, {
 const widgetKind = {
   timeline: "AccountsTimeline",
   "company-assets": "CompanyAssets",
+  "company-liabilities": "CompanyLiabilities",
   "balance-stack": "BalanceStack",
   "event-sorter": "EventSorter",
   "statement-table": "CafeSale",
@@ -104,6 +108,11 @@ export default function EngineWidgetView({ widget, topicLink, children, ...contr
 function CompanyAssetsFromControls({ widget }: { widget: CompanyAssetsWidget }) {
   const controls = useControls();
   return <CompanyAssets widget={widget} {...controls} />;
+}
+
+function CompanyLiabilitiesFromControls({ widget }: { widget: CompanyLiabilitiesWidget }) {
+  const controls = useControls();
+  return <CompanyLiabilities widget={widget} {...controls} />;
 }
 
 function AccountsTimeline({ widget }: { widget: TimelineWidget }) {

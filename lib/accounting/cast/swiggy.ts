@@ -91,6 +91,7 @@ export const swiggy = {
     },
     depreciation: { crore: 1217, page: 118 },
     shareBasedPay: { crore: 966, page: 119 },
+    equityRaised: { crore: 10_000, page: 119 },
     capitalExpenditure: { crore: 919, page: 119 },
     interestPaid: {
       figure: { crore: 196, page: 119, calculation: "Interest on borrowings ₹9 crore + interest portion of lease payments ₹187 crore." },

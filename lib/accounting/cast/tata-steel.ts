@@ -95,5 +95,16 @@ export const tataSteel = {
     interestPaid: { figure: { crore: 8_066, page: 427 }, activity: 'financing' },
     adjustedProfit: { figure: { crore: 34_848, page: 42 }, label: 'Consolidated EBITDA' },
     marketValue: { crore: 239_210, page: 42 },
+    borrowingMaturities: {
+      periods: [
+        { label: 'Within one year or on demand', principal: { crore: 21_205, page: 488 } },
+        { label: 'One to two years', principal: { crore: 18_237, page: 488 } },
+        { label: 'Two to three years', principal: { crore: 4_064, page: 488 } },
+        { label: 'Three to four years', principal: { crore: 9_146, page: 488 } },
+        { label: 'Four to five years', principal: { crore: 7_571, page: 488 } },
+        { label: 'Over five years', principal: { crore: 24_809, page: 488 } },
+      ],
+      capitalisedTransactionCosts: { crore: 75, page: 488 },
+    },
   },
 } satisfies CastCompany;

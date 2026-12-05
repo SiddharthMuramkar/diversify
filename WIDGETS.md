@@ -302,6 +302,7 @@ Build the catalog in `@json-render/core` and register React components in `@json
 | `PeriodBars` | Takes a sale, flour purchase, or delivery contract with one editable amount. Compares recorded sales or costs with cash across fixed periods, with a labelled data table. |
 | `CostSpreader` | Takes a purchase price and useful-life range. Shows the day-one cash outflow and one equal charge for each full year of use, assuming zero value at the end. |
 | `ProfitLadder` | Takes a profit subtotal, its controls and the starting Cast company. Shows a signed waterfall for Kiran Bakes and sourced lines for the chosen Cast company. |
+| `CompanyLiabilities` | Takes a liability or equity question, its controls and the starting Cast company. Reuses stacked bars for sorting, the maturity schedule and book equity, and the waterfall for the change in equity. |
 
 Example comparison spec for 10% versus 20%:
 

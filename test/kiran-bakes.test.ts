@@ -13,8 +13,9 @@ test('Kiran Bakes balances what it owns against what it owes and the owners’ s
       balance.land + balance.deliveryVan + balance.shopRightOfUse);
     assert.equal(balance.currentLiabilities, balance.payables + balance.wagesDue + balance.taxDue +
       balance.currentBankLoan + balance.currentLeaseDebt);
-    assert.equal(balance.totalLiabilities, balance.payables + balance.wagesDue + balance.taxDue +
-      balance.bankLoan + balance.leaseDebt);
+    const longTermLoan = balance.bankLoan - balance.currentBankLoan;
+    const longTermLease = balance.leaseDebt - balance.currentLeaseDebt;
+    assert.equal(balance.totalLiabilities, balance.currentLiabilities + longTermLoan + longTermLease);
     assert.equal(balance.equity, balance.contributedCapital + balance.retainedProfit);
     assert.equal(balance.totalAssets, balance.totalLiabilities + balance.equity);
   }
@@ -109,8 +110,15 @@ test('stock, equipment, debts and equity roll forward using the amounts in the b
   assert.equal(cashFlow.paidInterest, income.interest);
   assert.equal(extras.debtPrincipalDue[0].bankLoan, closing.currentBankLoan);
   assert.equal(extras.debtPrincipalDue[0].leaseDebt, closing.currentLeaseDebt);
-  assert.equal(extras.debtPrincipalDue.reduce((sum, year) => sum + year.bankLoan, 0), closing.bankLoan);
-  assert.equal(extras.debtPrincipalDue.reduce((sum, year) => sum + year.leaseDebt, 0), closing.leaseDebt);
+  assert.equal(extras.debtPrincipalDue.reduce((sum, year) => sum + year.bankLoan, 0),
+    closing.bankLoan);
+  assert.equal(extras.debtPrincipalDue.reduce((sum, year) => sum + year.leaseDebt, 0),
+    closing.leaseDebt);
+  const laterPayments = extras.debtPrincipalDue.slice(1);
+  assert.equal(laterPayments.reduce((sum, year) => sum + year.bankLoan, 0),
+    closing.bankLoan - closing.currentBankLoan);
+  assert.equal(laterPayments.reduce((sum, year) => sum + year.leaseDebt, 0),
+    closing.leaseDebt - closing.currentLeaseDebt);
 
   assert.equal(extras.headBakerPay.cash + extras.headBakerPay.shares, 50_000);
   assert.equal(closing.contributedCapital, opening.contributedCapital + extras.headBakerPay.shares);

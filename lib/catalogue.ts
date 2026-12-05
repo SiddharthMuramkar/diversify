@@ -170,7 +170,7 @@ const content: readonly TopicContent[] = [
         id: 'what-a-company-owes',
         slug: 'what-a-company-owes',
         title: 'What does a company owe, and what is left for its owners?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Distinguish everyday bills from money a company raises by borrowing',

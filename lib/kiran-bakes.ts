@@ -27,6 +27,7 @@ export const kiranBakes = {
     tax: 20_000,
     netProfit: 80_000,
   },
+  /** Bank and lease debt totals include their separately disclosed current portions. */
   balance: {
     opening: {
       cash: 100_000,
@@ -112,6 +113,7 @@ export const kiranBakes = {
       { financialYear: '2024–25', spending: 20_000 },
       { financialYear: '2025–26', spending: 30_000 },
     ],
+    /** Principal only, with the current instalments in the first year. */
     debtPrincipalDue: [
       { financialYear: '2026–27', bankLoan: 30_000, leaseDebt: 20_000 },
       { financialYear: '2027–28', bankLoan: 40_000, leaseDebt: 20_000 },

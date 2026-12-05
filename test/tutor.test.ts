@@ -335,3 +335,27 @@ test('the assets Tutor uses the selected bakery figures and annual report figure
   assert.match(prepared.instructions, /₹80,000.*₹1,25,000.*Hindustan Unilever.*Goodwill ₹18,062 crore/);
   assert.equal(prepareEngineTutorQuestion({ ...request, widgetValues: { price: 75_000, company: 'hindustan-unilever' } }), null);
 });
+
+test('the liabilities Tutor uses the edited bakery scenario and selected Cast example for every Key idea', () => {
+  const scenarios = [
+    ['liability-sorter', {
+      liability: 'bankLoan', payables: 'dues', wagesDue: 'dues', taxDue: 'dues',
+      bankLoan: 'borrowing', leaseDebt: 'borrowing', company: 'hdfc-bank',
+    }, /₹1,20,000.*5 of 5.*₹2,70,000.*HDFC Bank.*₹30,99,638 crore/i],
+    ['debt-maturity', { term: 6, company: 'tata-steel' }, /₹20,000.*₹20,000.*₹1,20,000.*Tata Steel.*₹21,205 crore/i],
+    ['equity-history', {
+      year: 'following', profit: 70_000, payout: 40_000, nextProfit: -20_000, nextPayout: 10_000, company: 'swiggy',
+    }, /−₹20,000.*−₹30,000.*₹1,80,000.*₹2,10,000.*Swiggy.*₹10,000 crore/i],
+    ['book-vs-market', { loss: 250_000, company: 'hindustan-unilever' }, /−₹20,000.*Hindustan Unilever.*₹49,008 crore.*₹4,83,029 crore/i],
+  ] as const;
+
+  for (const [ideaId, widgetValues, context] of scenarios) {
+    const prepared = prepareEngineTutorQuestion({ ...engineQuestion, lessonId: 'what-a-company-owes', ideaId, widgetValues });
+    assert.ok(prepared, ideaId);
+    assert.match(prepared.fallback, context);
+    assert.match(prepared.instructions, context);
+  }
+
+  const request = { ...engineQuestion, lessonId: 'what-a-company-owes', ideaId: 'debt-maturity' };
+  assert.equal(prepareEngineTutorQuestion({ ...request, widgetValues: { term: 7, company: 'tata-steel' } }), null);
+});

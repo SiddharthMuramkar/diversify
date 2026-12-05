@@ -27,6 +27,21 @@ test('the Cast has a cited market value for each company at year-end', () => {
   }
 });
 
+test('Swiggy raised ₹10,000 crore from issuing equity shares', () => {
+  const swiggy = cast.find((company) => company.id === 'swiggy');
+  assert.equal(swiggy?.extras.equityRaised?.crore, 10_000);
+});
+
+test('Tata Steel reports when its borrowing principal is due', () => {
+  const tataSteel = cast.find((company) => company.id === 'tata-steel');
+  const maturities = tataSteel?.extras.borrowingMaturities;
+  assert.ok(tataSteel && maturities);
+  const principalDue = maturities.periods.map(({ principal }) => principal.crore);
+  assert.deepEqual(principalDue, [21_205, 18_237, 4_064, 9_146, 7_571, 24_809]);
+  reconciles(tataSteel.balance.closing.borrowings.crore,
+    [...principalDue, -maturities.capitalisedTransactionCosts.crore], 'Carrying amount of borrowings');
+});
+
 test('Sun Pharma provides five years of reported research spending', () => {
   const drugMaker = cast.find((company) => company.role === 'drug-maker');
   assert.deepEqual(drugMaker?.extras.researchHistory?.map(({ financialYear, figure }) => [
@@ -114,7 +129,7 @@ for (const company of cast) {
   });
 
   test(`${company.name} cites every figure to a dated source and page`, () => {
-    const { interestPaid, adjustedProfit, researchHistory, ...extras } = company.extras;
+    const { interestPaid, adjustedProfit, researchHistory, borrowingMaturities, ...extras } = company.extras;
     const figures: (CastFigure | undefined)[] = [
       ...Object.values(company.income),
       ...Object.values(company.balance.opening),
@@ -124,6 +139,8 @@ for (const company of cast) {
       interestPaid?.figure,
       adjustedProfit?.figure,
       ...(researchHistory?.map(({ figure }) => figure) ?? []),
+      ...(borrowingMaturities?.periods.map(({ principal }) => principal) ?? []),
+      borrowingMaturities?.capitalisedTransactionCosts,
     ];
 
     validSource(company.report);

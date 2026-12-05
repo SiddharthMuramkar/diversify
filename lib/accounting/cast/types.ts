@@ -86,6 +86,7 @@ interface CashFlow {
 interface CastExtras {
   readonly depreciation?: CastFigure;
   readonly shareBasedPay?: CastFigure;
+  readonly equityRaised?: CastFigure;
   readonly researchSpending?: CastFigure;
   readonly dividendsPaid?: CastFigure;
   readonly buybacks?: CastFigure;
@@ -99,6 +100,11 @@ interface CastExtras {
     readonly label: string;
   };
   readonly marketValue?: CastFigure;
+  /** Borrowings excluding lease liabilities and future interest. */
+  readonly borrowingMaturities?: {
+    readonly periods: readonly { readonly label: string; readonly principal: CastFigure }[];
+    readonly capitalisedTransactionCosts: CastFigure;
+  };
   readonly researchHistory?: readonly {
     readonly financialYear: FinancialYear;
     readonly figure: CastFigure;

@@ -1696,9 +1696,9 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   }
 }
 
-/* The profit ladder keeps the explanation directly below the full-width chart. */
-:is(.profit-ladder-result, .asset-widget-result).present-value-visual { grid-template-columns: minmax(0, 1fr); }
-:is(.profit-ladder-result, .asset-widget-result) .present-value-explanation {
+/* Keep the explanation directly below these full-width charts. */
+:is(.profit-ladder-result, .asset-widget-result, .liability-widget-result).present-value-visual { grid-template-columns: minmax(0, 1fr); }
+:is(.profit-ladder-result, .asset-widget-result, .liability-widget-result) .present-value-explanation {
   padding: var(--space-12) 0 0;
   border: 0;
   border-block-start: 1px solid var(--line);

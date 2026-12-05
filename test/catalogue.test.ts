@@ -159,12 +159,13 @@ test('the next Available Lesson skips previews and never points backwards', () =
   }
 });
 
-test('the first four accounting Lessons are Available and lead along the path', () => {
+test('the first five accounting Lessons are Available and lead along the path', () => {
   const accounts = findLesson('numbers-and-stats', 'company-accounts');
   const sale = findLesson('numbers-and-stats', 'when-a-sale-counts');
   const profit = findLesson('numbers-and-stats', 'reading-profit');
   const assets = findLesson('numbers-and-stats', 'what-a-company-owns');
-  assert.ok(accounts && sale && profit && assets);
+  const liabilities = findLesson('numbers-and-stats', 'what-a-company-owes');
+  assert.ok(accounts && sale && profit && assets && liabilities);
   assert.equal(accounts.status, 'Available');
   assert.equal(sale.status, 'Available');
   assert.equal(nextAvailableLesson(accounts)?.id, sale.id);
@@ -172,12 +173,15 @@ test('the first four accounting Lessons are Available and lead along the path', 
   assert.equal(nextAvailableLesson(sale)?.id, profit.id);
   assert.equal(assets.status, 'Available');
   assert.equal(nextAvailableLesson(profit)?.id, assets.id);
-  assert.equal(nextAvailableLesson(assets)?.id, 'present-value');
+  assert.equal(liabilities.status, 'Available');
+  assert.equal(previousAndNext(liabilities).previous?.id, assets.id);
+  assert.equal(nextAvailableLesson(assets)?.id, liabilities.id);
+  assert.equal(nextAvailableLesson(liabilities)?.id, 'present-value');
 });
 
 test('each Topic counts how many of its Lessons are Available', () => {
   assert.deepEqual(listTopics().map((entry) => [entry.title, availableLessonCount(entry)]), [
-    ['Numbers and stats', 4],
+    ['Numbers and stats', 5],
     ['Basics of finance', 1],
     ['Corporate finance and valuation', 0],
     ['Diversification', 0],
