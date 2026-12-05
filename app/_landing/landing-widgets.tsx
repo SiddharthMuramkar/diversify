@@ -20,8 +20,9 @@ const WIDGETS: Record<LandingWidgetId, ComponentType<{ topicLink: TopicLink }>> 
 //
 // Each slot is a list item that is its own size container (`landing-widget`),
 // and the Widget inside it is the shared Widget shell, a size container named
-// `widget` of the same width. The slot's Topic is read from the Topic catalogue
-// here, on the server, and handed to the client Widget as a plain prop.
+// `widget` of the same width: a landing Widget has no maximum of its own. The
+// slot's Topic is read from the Topic catalogue here, on the server, and
+// handed to the client Widget as a plain prop.
 export default function LandingWidgets() {
   return (
     <ul className="landing-widgets">

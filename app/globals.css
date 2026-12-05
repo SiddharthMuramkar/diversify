@@ -627,6 +627,13 @@ main:focus { outline: none; }
 /* On the hovered row's raised fill the resting outline drops under 3:1. */
 .about-roadmap-link:hover .about-roadmap-meter span:not([data-status="Available"]) { border-color: var(--muted); }
 
+/* Under a contrast theme every author fill is replaced by the page colour,
+   so a filled mark is redrawn in a system colour: the link's own, which the
+   marks' outlines already take there. */
+@media (forced-colors: active) {
+  .about-roadmap-meter [data-status="Available"] { background: LinkText; }
+}
+
 /* Wide: the title, the marks and the count each take a column that all five
    rows share (subgrid). The title column is as wide as the longest title, so
    no title wraps; the marks start level after it, so their lengths compare
@@ -705,6 +712,10 @@ main:focus { outline: none; }
    the landing page needs: the card fills its slot, so two Widgets in a row
    end level, and the marks of the three charts that only these Widgets draw. */
 .landing-widget > .widget { display: flex; flex-direction: column; block-size: 100%; }
+/* The slot sets the width. The shell's 760px maximum is a Lesson pane's rule:
+   here it would stop a card short of the edge the section's rule and the
+   Topic cards share, wherever one column is wider than that. */
+.widget-shell.landing-widget { max-inline-size: none; }
 .landing-widget .widget-header h3 { font-size: clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem); }
 .landing-widget .widget-header p { max-inline-size: var(--measure); }
 
@@ -720,11 +731,13 @@ main:focus { outline: none; }
 .landing-widget .value-readout:not(.value-readout-fixed) .value-secondary { flex-basis: 100%; }
 
 /* The panel takes the height the card has left, and its readout starts at
-   the panel's top. Two Widgets in a row then have their key numbers level,
-   and a key number stays where it is while a slider is dragged, however the
-   sentence under it, or the height of the row, changes. While the
-   explanation is under the chart, the spare height goes between the two, so
-   the explanations of a row line up at the foot.
+   the panel's top. Two Widgets in a row then have their key numbers level
+   wherever their headers are the same height (a title that wraps to a second
+   line sets its Widget one line lower), and a key number stays where it is
+   while a slider is dragged, however the sentence under it, or the height of
+   the row, changes. While the explanation is under the chart, the spare
+   height goes between the two, so the explanations of a row line up at the
+   foot.
 
    A stacked panel keeps its explanation under the chart at every width: two
    value tracks read across the whole panel, and with the explanation beside
@@ -817,6 +830,17 @@ main:focus { outline: none; }
   border-radius: 50%;
 }
 .mix-x { grid-column: 2; padding-block-start: var(--space-4); }
+
+/* Under a contrast theme every author fill is replaced by the page colour, so
+   a mark drawn by its fill alone would vanish. The filled marks are redrawn in
+   the text colour and the gap between two bands in the page colour. An SVG
+   stroke is not replaced, so the two lines are set too: solid against dashed
+   still tells them apart. */
+@media (forced-colors: active) {
+  .growth-bar > span, .bps-square[data-filled], .mix-gap, .mix-marker { background: CanvasText; }
+  .growth-bar > span + span { border-block-end-color: Canvas; }
+  .mix-line { stroke: CanvasText; }
+}
 
 /* ---- Topics index, Topic page, Lesson page (ticket #6, DESIGN.md §5.15) ---- */
 
@@ -1096,8 +1120,13 @@ main:focus { outline: none; }
 .landing-total { font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
 /* The Widget slots. Each slot is a size container, so the Widget in it lays
-   itself out by the slot's width, not the window's. */
-.landing-widgets { display: grid; gap: var(--space-16); }
+   itself out by the slot's width, not the window's. The grid counts its own
+   columns: two as soon as each slot can be 470px wide, the width at which a
+   Widget's two sliders sit side by side (the Widget shell's rule), and one
+   below that. So a Widget never goes back to stacked sliders as the window
+   widens, whatever a scrollbar takes from the window. Never three: a slot is
+   also at least 34% of the grid, however wide the page is drawn. */
+.landing-widgets { display: grid; gap: var(--space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, max(470px, 34%)), 1fr)); }
 .landing-widget-slot { display: grid; min-inline-size: 0; container: landing-widget / inline-size; }
 
 /* How a Lesson works: the Lesson guide frame, the closing lines, the button. */
@@ -1123,7 +1152,6 @@ main:focus { outline: none; }
 
 @media (min-width: 60em) {
   .landing-section-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
-  .landing-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Beside the head the Topic cards are narrower than on the Topics index,
      so each keeps its count under its description. */
   .landing .topic-card { grid-template-columns: minmax(0, 1fr); }
@@ -1580,6 +1608,15 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .widget-swatch { flex: none; inline-size: 10px; block-size: 10px; border-radius: 2px; background: var(--tone); }
 .widget-swatch[data-mark] { align-self: center; inline-size: 1.25rem; block-size: 0; border-radius: 0; background: none; border-block-start: 2px solid var(--tone); }
 .widget-swatch[data-mark="dash"] { border-block-start-style: dashed; }
+
+/* Under a contrast theme every author fill is replaced by the page colour.
+   A value track gets an edge and its fill the text colour, so its length
+   still reads; a square swatch is filled the same way. (A line swatch is a
+   border, which such a theme keeps.) */
+@media (forced-colors: active) {
+  .value-track { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .value-track span, .value-readout-fixed .value-track span, .widget-swatch:not([data-mark]) { background: CanvasText; }
+}
 
 /* The labels along a chart's axis: the first at the start, the last at the end. */
 .widget-axis { display: flex; justify-content: space-between; gap: var(--space-4) var(--space-16); color: var(--muted); font-size: var(--text-caption); line-height: 1.45; font-variant-numeric: tabular-nums; }

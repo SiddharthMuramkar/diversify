@@ -50,7 +50,7 @@ The Lesson's Widgets and the landing Widgets (§14) are built from the same clas
 
 | Property | Value |
 |---|---|
-| Width | 100% of the space it is given (the Widget pane in a Lesson, a slot on the landing page), `max-width: 760px` |
+| Width | 100% of the space it is given. In a Lesson's Widget pane, `max-width: 760px`. A slot on the landing page sets the width itself, so a landing Widget has no maximum (§14) |
 | Height | Auto (mockups are 760 × 720 for comparison only) |
 | Padding | `28px 32px` (20px 18px when the Widget is narrower than 600px) |
 | Background | `--surface` |
@@ -58,7 +58,7 @@ The Lesson's Widgets and the landing Widgets (§14) are built from the same clas
 | Layout | A column with `gap: 20px` between slots (16px when the Widget is narrower than 600px) |
 | Container | `container-type: inline-size` so blocks respond to the Widget's width, not the viewport |
 
-In code the shell is two elements, because a container cannot restyle itself. The outer `widget-shell` is the size container, named `widget`, and holds the 760px maximum. The inner `widget` carries the background, border and padding. Use the `WidgetShell` component (`app/widget-shell.tsx`) for both, in a Lesson or on any other page, and write the Widget's responsive rules as `@container widget (…)`. Units such as `cqi` then measure the Widget too.
+In code the shell is two elements, because a container cannot restyle itself. The outer `widget-shell` is the size container, named `widget`, and holds the 760px maximum (`.widget-shell.landing-widget` lifts it in a landing slot). The inner `widget` carries the background, border and padding. Use the `WidgetShell` component (`app/widget-shell.tsx`) for both, in a Lesson or on any other page, and write the Widget's responsive rules as `@container widget (…)`. Units such as `cqi` then measure the Widget too.
 
 **The visual panel** is the one inner panel of a Widget (`.widget-visual`; the Lesson's Widgets call the same rule `.present-value-visual`). Fill: `--bg` tinted with 5% of `--widget-primary`, or plain `--bg` where `color-mix()` is missing. 1px `--line`, radius 12px, padding 12 to 22px with the Widget's width (`clamp(0.75rem, 3cqi, 1.375rem)`), 16px between its parts. `.widget-visual-main` holds the readout and the chart, and `.widget-explanation` the formula, the sentence and the assumptions. The explanation sits under the chart below a 1px `--line` rule. From 620px of Widget width it sits beside the chart, in columns of 1.35 to 1, with the rule on its left; a chart that needs the panel's full width keeps the explanation under it. Never nest a panel inside a panel.
 
@@ -72,12 +72,12 @@ Each color has one job, the same in every Widget:
 
 | Color | Job |
 |---|---|
-| `--widget-primary` | What the learner moves: a slider's fill and its live value, the live series, the formula |
+| `--widget-primary` | What the learner moves: a slider's fill and its live value, the selected option of a toggle, the live series, the formula |
 | `--widget-reference` | What stays fixed, or the baseline the live value is compared with |
 | `--widget-gain`, `--widget-loss` | A signed movement up or down, always beside its sign |
 | `--widget-risk` | Risk or uncertainty |
 
-An element takes a color through `data-tone="primary"` (or `reference`, `gain`, `loss`, `risk`) and draws with `var(--tone)`.
+An element takes a color through `data-tone="primary"` (or `reference`, `gain`, `loss`, `risk`) and draws with `var(--tone)`. A segment with no job of its own takes `data-tone="neutral"` and is drawn in `--muted`.
 
 **Two palette colors never touch.** The five are close in lightness. To a reader with red-green color blindness, gain and loss are one color and primary and reference nearly so. To every reader, reference and gain, and loss and risk, are near neighbors. So hue is never the only thing that separates two marks. Where two meet, give them a 2px gap in the panel's color, a dash against a solid line, a place of their own (one track per row, a fixed stacking order) or a text label. A legend names every series.
 
@@ -119,7 +119,7 @@ Built so far: `controls`, `result`, `table`, `formula`, `explain`, `barChart`, `
 - Up to 3 sliders per row; a second row is allowed but avoid it (simpler is better).
 - **Slider:** label row (label left in `--muted`, live value right in `--widget-primary`) over a native `<input type="range">` in a 44px row, with `accent-color: var(--widget-primary)`. Use a real `<label for>`. The visible value is hidden from screen readers; the slider speaks it, with its unit, through `aria-valuetext`.
 - **Exact field:** where the exact number matters, a text input labelled with its unit sits beside the slider (`.rate-fields`). While an entry cannot be used, the last valid scenario stays on screen and a line under the controls says what to type (`.field-error`).
-- **Segmented toggle:** sits first in the row. Container: 1px `--line`, radius 8px, `overflow: hidden`. Buttons: min-height 44px, padding `0 14–18px`, Geist 14/500. Selected: `--accent` fill, `--on-accent` text. Unselected: transparent, `--text`. Divider: 1px `--line` left border. `aria-pressed` on each. 2–3 options only.
+- **Segmented toggle:** sits first in the row. Container: 1px `--line`, radius 8px, `overflow: hidden`. Buttons: min-height 44px, padding `0 14–18px`, Geist 14/500. Selected: `--widget-primary` fill, `--bg` text. Unselected: transparent, `--text`. Divider: 1px `--line` left border. `aria-pressed` on each. 2–3 options only.
 - Optional **reset**: a quiet button at the right of the eyebrow row, 13px in `--muted`, with a 44px target. The Lesson's present-value Widget names the value it returns to ("Reset to 10%"). A landing Widget says "Reset", with the accessible name "Reset to starting values".
 
 ### 5.2 `result`
@@ -310,6 +310,7 @@ Reference fixtures for future Widgets:
 - Give controls visible labels, minimum 44px targets, and clear focus. Keep the exact-value field available as a touch and keyboard alternative to dragging.
 - Show each chart’s values and units in text. Give any chart without adjacent equivalents an accessible description. Use labelled row and column headers in the comparison table, with both values visible at compact widths.
 - Follow the [Widget palette rules](#palette) in both themes. Pair gain and loss with a signed number and an explanation of what changed.
+- Under a contrast theme (`forced-colors: active`) the browser replaces every fill with the page color, so a mark drawn by its fill alone would vanish. Such a mark is redrawn in a system color inside `@media (forced-colors: active)`: `CanvasText` for a filled mark, a chart line and the fill of a value track (the track itself gets a `CanvasText` edge), `Canvas` for the gap between two bands, and `LinkText` for the Available marks of the About page's roadmap (`DESIGN.md` §5.14). The numbers stay in text beside every mark.
 - Keep motion optional and respect reduced motion. A slider should feel immediate at all widths.
 
 ---
@@ -395,8 +396,8 @@ Four compact Widgets on the landing page let a visitor move the numbers before o
 | Widget | Topic | Controls | Key number | Beside it | Visual | Formula |
 |---|---|---|---|---|---|---|
 | A higher rate makes future money worth less | Topic 2 · Basics of finance | Discount rate, 0 to 30% in 1% steps, starts at 10% | Worth today, `inr0` | The change against the 10% starting rate, in the gain or loss color: "−₹8,333 vs. the 10% starting rate" | Two value tracks (§5.2): today's value against the ₹1,10,000 payment in one year, which "Stays fixed" | `₹1,10,000 ÷ 1.20 ≈ ₹91,667` |
-| Growth earns growth, and it snowballs | Topic 2 · Basics of finance | Yearly growth, 0 to 15% in 1% steps, starts at 8%. Years, 1 to 30, starts at 10 | Value after N years of ₹1,00,000, `inr0` | The growth so far, in the gain color: "+₹1,15,892 growth" | Stacked `barChart`, one bar per year: what you put in (reference), growth on that sum (gain), growth on earlier growth (primary). The legend gives the three amounts, the two kinds of growth with their sign ("+₹80,000", "+₹35,892"); they add up to the key number | `₹1,00,000 × 1.08¹⁰ ≈ ₹2,15,892` |
 | A basis point is a hundredth of a percent | Topic 5 · Money in the real world | Rate change, 0 to 100 bps in 1 bp steps, starts at 25. An exact field for the same change in percent (0 to 1, two decimals) | The change in percent, `pct2` | A second readout: extra interest a year on a ₹50,00,000 loan, `inr0` | `squares`: 100 squares make 1%, one filled (primary) per basis point. No gain or loss color | `25 bps ÷ 100 = 0.25%` |
+| Growth earns growth, and it snowballs | Topic 2 · Basics of finance | Yearly growth, 0 to 15% in 1% steps, starts at 8%. Years, 1 to 30, starts at 10 | Value after N years of ₹1,00,000, `inr0` | The growth so far, in the gain color: "+₹1,15,892 growth" | Stacked `barChart`, one bar per year: what you put in (reference), growth on that sum (gain), growth on earlier growth (primary). The legend gives the three amounts, the two kinds of growth with their sign ("+₹80,000", "+₹35,892"); they add up to the key number | `₹1,00,000 × 1.08¹⁰ ≈ ₹2,15,892` |
 | Mixing assets that move differently lowers risk | Topic 4 · Diversification | Share in asset A, 0 to 100% in 5% steps, starts at 50%. Correlation, −1 to 1 in 0.1 steps, starts at 0.5 | Volatility of the mix, `pct1` | The risk the mix removes, in the risk color: "−1.8 points vs. 15.0% in step" | `lineChart`: volatility against the share in A at the chosen correlation (primary, solid) and in step, at correlation 1 (reference, dashed). A dot marks the current share, and a 4px bar in the risk color joins it to the in-step line above | `15.0% − 1.8 points = 13.2%` |
 
 - **Anatomy:** §2 as drawn. `<WidgetShell className="landing-widget">`, then `header.widget-header` (the eyebrow row with the reset, the title, the description), the controls, and one `figure.widget-visual` whose `figcaption.widget-explanation` holds the formula, the sentence and the assumptions. Only the rules under `.landing-widget` are the landing page's own.
@@ -416,4 +417,4 @@ Four compact Widgets on the landing page let a visitor move the numbers before o
 - **Labels:** a control's label keeps 4px clear of its control, so the focus ring (4px out from the control) never meets the tail of a "y", "g" or "p".
 - **Maths:** `lib/widget-maths.ts`, which imports nothing, so the Widgets do not bring zod or the Topic catalogue into the page. Results keep full precision and only the formats round, except that compound growth drops float noise below a millionth of a rupee: ₹1,00,000 at 15% for 3 years is ₹1,52,087.50 and prints as ₹1,52,088. The test checks, for every state, that the total printed is the exact amount rounded half up. Present value is the Lesson's own function, which `lib/lesson.ts` re-exports. Two-asset volatility is summed in whole units (weights in %, volatilities in bps, correlation in hundredths), so correlation −1 gives exactly 0, never `NaN`. Tested in `test/widget-maths.test.ts`, which also checks, for every state the sliders can reach, that the printed numbers add up.
 - **Code:** one client component per Widget in `app/_landing/`, sharing `widget-parts.tsx`. A Widget takes one prop, its Topic (a `TopicLink` from `lib/site-nav.ts`: number, title and address). `lib/landing.ts` finds each slot's Topic through a Lesson in the Topic catalogue, on the server, and `app/_landing/landing-widgets.tsx` hands it to the Widget and picks the Widget by slot id, so a slot without a Widget fails the type check.
-- **On the landing page:** the four sit in the slots of `DESIGN.md` §5.17, two by two from `60em`. A slot is 343px wide on a 375px phone, about 730px in the one-column grid at 768px, about 480px at 1024px and 688px at 1440px and wider. So the explanation sits beside the chart at 768px and from 1440px, and under it on a phone and at 1024px. The present value Widget is the exception: its explanation is under its tracks at every width.
+- **On the landing page:** the four sit in the slots of `DESIGN.md` §5.17, in the order of the table above: the two short Widgets, then the two chart Widgets, so that side by side a row holds two Widgets of about the same height and no short panel is stretched to match a tall one. The grid is one column while a slot would be narrower than 470px and two by two from there (a window of about 1000px), never three. It counts its columns from its own width, so two sliders never go back to stacked as the window widens. A landing Widget takes its slot's whole width: the shell's 760px maximum is lifted (`.widget-shell.landing-widget`), so in the one-column grid a card ends at the edge the section's rule shares. A slot is 343px wide on a 375px phone, about 730px at 768px, up to about 955px just before the grid splits, about 480px at 1024px and 688px at 1440px and wider. So the explanation sits beside the chart at 768px and from about 1300px (a 620px slot), and under it on a phone and from about 1000px to there. The present value Widget is the exception: its explanation is under its tracks at every width.

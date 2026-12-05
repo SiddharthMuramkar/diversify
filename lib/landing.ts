@@ -34,10 +34,14 @@ export function landingCalls(): LandingCalls {
 // The four Widgets on the landing page, in the order they are shown. Each
 // belongs to the Topic that teaches its idea; `lessonSlug` is the Lesson that
 // ties it there, so the Topic is looked up, not written twice.
+//
+// The two short Widgets come first and the two chart Widgets after them. Side
+// by side, a row then holds two Widgets of about the same height, and no short
+// panel is stretched to match a tall one.
 const slots = [
   { id: 'present-value', lessonSlug: 'present-value' },
-  { id: 'compound-growth', lessonSlug: 'compound-growth' },
   { id: 'basis-points', lessonSlug: 'basis-points' },
+  { id: 'compound-growth', lessonSlug: 'compound-growth' },
   { id: 'diversification', lessonSlug: 'two-investments' },
 ] as const;
 
