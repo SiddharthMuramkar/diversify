@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import type { ClassLink } from "@/lib/site-nav";
-import WidgetShell, { WidgetClass } from "../widget-shell";
+import type { TopicLink } from "@/lib/site-nav";
+import WidgetShell, { WidgetTopic } from "../widget-shell";
 
 // Pieces shared by the four landing Widgets (WIDGETS.md §2 to §5). They hold no
 // state and import no catalogue copy, so client Widgets can use them freely.
@@ -10,14 +10,14 @@ import WidgetShell, { WidgetClass } from "../widget-shell";
 // by the Widget's own width.
 export function LandingWidgetShell({
   titleId,
-  classLink,
+  topicLink,
   title,
   description,
   children,
   takeaway,
 }: {
   titleId: string;
-  classLink: ClassLink;
+  topicLink: TopicLink;
   title: string;
   description: ReactNode;
   children: ReactNode;
@@ -26,7 +26,7 @@ export function LandingWidgetShell({
   return (
     <WidgetShell className="landing-widget" aria-labelledby={titleId}>
       <header className="landing-widget-header">
-        <WidgetClass classLink={classLink} />
+        <WidgetTopic topicLink={topicLink} />
         <h3 id={titleId}>{title}</h3>
         <p className="landing-widget-description">{description}</p>
       </header>

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { listClasses } from '../lib/catalogue';
+import { listTopics } from '../lib/catalogue';
 import { hasLessonWorkspace, lessonWorkspaceIds } from '../lib/lesson-workspaces';
 
-const lessons = listClasses().flatMap((classEntry) => classEntry.lessons);
+const lessons = listTopics().flatMap((topicEntry) => topicEntry.lessons);
 
 test('every Available Lesson in the catalogue has a workspace to open', () => {
   const missing = lessons.filter((lesson) => lesson.status === 'Available' && !hasLessonWorkspace(lesson.id)).map((lesson) => lesson.id);
@@ -15,8 +15,8 @@ test('every registered workspace belongs to a Lesson in the catalogue', () => {
   assert.deepEqual(lessonWorkspaceIds.filter((id) => !ids.includes(id)), []);
 });
 
-test('the present-value Lesson has a workspace, and an unknown Lesson has none', () => {
+test('the present-value Lesson has a workspace, and unavailable and unknown Lessons have none', () => {
   assert.equal(hasLessonWorkspace('present-value'), true);
-  assert.equal(hasLessonWorkspace('percentages'), false);
+  assert.equal(hasLessonWorkspace('probability'), false);
   assert.equal(hasLessonWorkspace('toString'), false);
 });

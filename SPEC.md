@@ -1,5 +1,7 @@
 # `SPEC.md`: what this file is
 
+> Class has since been renamed Topic.
+
 This file holds one document, "Addendum 1 · Refinement and dark theme" (sections R1 to R11), kept as a record. It was written on 24 November 2026 to amend an earlier base spec (sections 1 to 14) that is not in this repository, and it describes a different visual system from the one that was built.
 
 **It is not the product spec and not the design rulebook.** What Diversify does is in spec #2 (GitHub issue #2 and its tickets #3 to #11). How it looks is in `DESIGN.md` and `WIDGETS.md`, and the code follows those. Spec #2 says that the sections of this addendum that conflict with it are superseded. Each such section is marked below with a "Superseded" note that names what replaces it. Nothing has been deleted.

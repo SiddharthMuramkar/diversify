@@ -3,24 +3,24 @@ import test from 'node:test';
 import { landingCalls, landingWidgetSlots } from '../lib/landing';
 import { BRAND_TAGLINE_SENTENCES } from '../lib/brand';
 
-test('the landing page starts a visitor at Class 1 and offers the Available Lesson', () => {
+test('the landing page starts a visitor at Topic 1 and offers its first Lesson', () => {
   assert.deepEqual(landingCalls(), {
-    firstClass: { number: 1, title: 'Numbers and stats', href: '/classes/numbers-and-stats' },
+    firstTopic: { number: 1, title: 'Numbers and stats', href: '/topics/numbers-and-stats' },
     availableLesson: {
-      position: 'Class 2 · Lesson 1',
-      title: 'What is future money worth today?',
-      href: '/classes/basics-of-finance/present-value',
+      position: 'Topic 1 · Lesson 1',
+      title: "What do a company's accounts tell you?",
+      href: '/topics/numbers-and-stats/company-accounts',
     },
-    total: '1 of 32 Lessons available across 5 Classes',
+    total: '12 of 40 Lessons available across 5 Topics',
   });
 });
 
-test('the landing page has four Widget slots, each tied to its Class', () => {
+test('the landing page has four Widget slots, each tied to its Topic', () => {
   assert.deepEqual(landingWidgetSlots(), [
-    { id: 'present-value', classLink: { number: 2, title: 'Basics of finance', href: '/classes/basics-of-finance' } },
-    { id: 'compound-growth', classLink: { number: 1, title: 'Numbers and stats', href: '/classes/numbers-and-stats' } },
-    { id: 'basis-points', classLink: { number: 5, title: 'Money in the real world', href: '/classes/money-in-the-real-world' } },
-    { id: 'diversification', classLink: { number: 4, title: 'Diversification', href: '/classes/diversification' } },
+    { id: 'present-value', topicLink: { number: 2, title: 'Basics of finance', href: '/topics/basics-of-finance' } },
+    { id: 'compound-growth', topicLink: { number: 2, title: 'Basics of finance', href: '/topics/basics-of-finance' } },
+    { id: 'basis-points', topicLink: { number: 5, title: 'Money in the real world', href: '/topics/money-in-the-real-world' } },
+    { id: 'diversification', topicLink: { number: 4, title: 'Diversification', href: '/topics/diversification' } },
   ]);
 });
 

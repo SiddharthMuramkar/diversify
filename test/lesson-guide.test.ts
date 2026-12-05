@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lessonSteps } from '../lib/lesson';
-import { lessonGuideParts, lessonGuideSteps, lessonGuideStepNames } from '../lib/lesson-guide';
+import { lessonSteps, presentValueStepLabels } from '../lib/lesson';
+import { lessonGuideIntro, lessonGuideParts, lessonGuideReview } from '../lib/lesson-guide';
 
-test('a Lesson is described as four steps, ending with the checkpoint', () => {
-  assert.deepEqual(lessonGuideSteps.map(({ name }) => name), ['Goal', 'Example', 'Experiment', 'Checkpoint']);
-  assert.equal(lessonGuideStepNames(), 'Goal, Example, Experiment and Checkpoint');
+test('the shared guide explains Key ideas, a required Checkpoint and the review', () => {
+  assert.match(lessonGuideIntro, /Key ideas one at a time/);
+  assert.match(lessonGuideReview, /Each Key idea ends with a Checkpoint\. Answer it correctly to move on\./);
+  assert.match(lessonGuideReview, /ends with a review/);
 });
 
-test('the described steps are the steps the Lesson workspace moves through, in order', () => {
-  assert.deepEqual(lessonGuideSteps.map(({ id }) => id), lessonSteps.filter((step) => step !== 'review'));
+test('the present-value workspace retains its four progress labels in order', () => {
+  assert.deepEqual(presentValueStepLabels.map(({ id }) => id), lessonSteps.filter((step) => step !== 'review'));
+  assert.deepEqual(presentValueStepLabels.map(({ name }) => name), ['Goal', 'Example', 'Experiment', 'Checkpoint']);
 });
 
 test('a Lesson has two parts: the Tutor, then the Widgets', () => {

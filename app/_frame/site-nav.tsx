@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { ClassMenuEntry } from "@/lib/class-menu";
-import ClassRow from "./class-row";
-import { ABOUT_HREF, CLASSES_HREF, navCurrent } from "@/lib/site-nav";
+import type { TopicMenuEntry } from "@/lib/topic-menu";
+import TopicRow from "./topic-row";
+import { ABOUT_HREF, TOPICS_HREF, navCurrent } from "@/lib/site-nav";
 
-const MENU_ID = "classes-menu";
+const MENU_ID = "topics-menu";
 
-// The links in the bar on wide screens: a Classes menu and About.
+// The links in the bar on wide screens: a Topics menu and About.
 //
-// The Classes menu is a disclosure: a button that shows and hides a list of
+// The Topics menu is a disclosure: a button that shows and hides a list of
 // links. Every link stays in the Tab order and there are no menu roles or
 // arrow keys, because this is site navigation, not an application menu.
-export default function SiteNav({ classes }: { classes: ClassMenuEntry[] }) {
+export default function SiteNav({ topics }: { topics: TopicMenuEntry[] }) {
   const pathname = usePathname();
   const item = useRef<HTMLLIElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -48,14 +48,14 @@ export default function SiteNav({ classes }: { classes: ClassMenuEntry[] }) {
   }, [open]);
 
   const close = () => setMenu(null);
-  const inClasses = navCurrent(CLASSES_HREF, pathname) !== undefined;
+  const inTopics = navCurrent(TOPICS_HREF, pathname) !== undefined;
 
   return (
     <nav className="site-nav" aria-label="Primary">
       <ul>
         <li
           ref={item}
-          className="nav-classes"
+          className="nav-topics"
           onPointerEnter={(event) => {
             if (event.pointerType === "touch" || !window.matchMedia("(hover: hover)").matches) return;
             setMenu((current) => current?.path === pathname ? current : { mode: "preview", path: pathname });
@@ -74,24 +74,24 @@ export default function SiteNav({ classes }: { classes: ClassMenuEntry[] }) {
             type="button"
             aria-expanded={open}
             aria-controls={MENU_ID}
-            aria-current={inClasses ? "true" : undefined}
+            aria-current={inTopics ? "true" : undefined}
             onClick={() => setMenu(mode === "pinned" ? null : { mode: "pinned", path: pathname })}
           >
-            Classes
+            Topics
             <svg className="nav-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
               <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <div className="classes-menu" id={MENU_ID} hidden={!open}>
+          <div className="topics-menu" id={MENU_ID} hidden={!open}>
             <ul>
-              {classes.map((entry) => (
+              {topics.map((entry) => (
                 <li key={entry.href}>
-                  <ClassRow entry={entry} current={navCurrent(entry.href, pathname)} onClick={close} />
+                  <TopicRow entry={entry} current={navCurrent(entry.href, pathname)} onClick={close} />
                 </li>
               ))}
             </ul>
-            <Link className="classes-menu-all" href={CLASSES_HREF} aria-current={pathname === CLASSES_HREF ? "page" : undefined} onClick={close}>
-              All Classes
+            <Link className="topics-menu-all" href={TOPICS_HREF} aria-current={pathname === TOPICS_HREF ? "page" : undefined} onClick={close}>
+              All Topics
             </Link>
           </div>
         </li>

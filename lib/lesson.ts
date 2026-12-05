@@ -12,6 +12,13 @@ export const checkpointResultRates = [1000, 2000] as const;
 export const lessonSteps = ['objective', 'worked-example', 'experiment', 'checkpoint', 'review'] as const;
 export type LessonStep = (typeof lessonSteps)[number];
 
+export const presentValueStepLabels = [
+  { id: 'objective', name: 'Goal' },
+  { id: 'worked-example', name: 'Example' },
+  { id: 'experiment', name: 'Experiment' },
+  { id: 'checkpoint', name: 'Checkpoint' },
+] as const;
+
 export const rateSchema = z.number().int().min(0).max(RATE_MAX_BPS).multipleOf(RATE_STEP_BPS);
 export const revisionSchema = z.number().int().min(0).max(2_147_483_646);
 

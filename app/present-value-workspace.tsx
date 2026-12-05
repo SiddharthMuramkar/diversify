@@ -15,12 +15,12 @@ import {
   formatRupees,
   lessonDefinition,
   lessonSteps,
+  presentValueStepLabels,
   presentValuePaise,
   type CheckpointDirection,
   type CheckpointReason,
   type LessonStep,
 } from "../lib/lesson";
-import { lessonGuideSteps } from "../lib/lesson-guide";
 import type { LessonWorkspaceProps } from "../lib/lesson-workspaces";
 import { reportProgressSaving } from "./_frame/progress-saving";
 import SplitWorkspace from "./split-workspace";
@@ -54,7 +54,7 @@ function measureAfterPaint(name: string, start: number) {
 // The present-value Lesson: its Tutor pane, its Widgets and its saved
 // progress. It is wired to this one Lesson. The Lesson page picks it by
 // Lesson id.
-export default function PresentValueWorkspace({ authenticated, authEnabled, signInPath, heading, classLink, nextLessonHref }: LessonWorkspaceProps) {
+export default function PresentValueWorkspace({ authenticated, authEnabled, signInPath, heading, topicLink, nextLessonHref }: LessonWorkspaceProps) {
   const lesson = useLessonProgress(authenticated);
   const { progress, status } = lesson;
   const [selectedComparison, setSelectedComparison] = useState<string | null>(null);
@@ -204,7 +204,7 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
         <>
           {heading}
           <ol className="phase-list" aria-label="Lesson steps">
-            {lessonGuideSteps.map(({ id: step, name }) => {
+            {presentValueStepLabels.map(({ id: step, name }) => {
               const index = lessonSteps.indexOf(step);
               const isCurrent = progress.step === step || (progress.completed && step === "checkpoint");
               return (
@@ -283,7 +283,7 @@ export default function PresentValueWorkspace({ authenticated, authEnabled, sign
       )}
     >
       <LessonWidgets
-        classLink={classLink}
+        topicLink={topicLink}
         rateBps={progress.rateBps}
         changeRate={(rateBps) => {
           if (rateBps === lesson.getProgress().rateBps) return;

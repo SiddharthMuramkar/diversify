@@ -1,4 +1,4 @@
-// The Class catalogue: the single source for every Class and Lesson.
+// The Topic catalogue: the single source for every Topic and Lesson.
 // To add a Lesson, add one entry to `content` below. Numbers come from position, so nothing else changes.
 
 export type LessonStatus = 'Available' | 'In progress';
@@ -10,42 +10,43 @@ export type LessonEntry = {
   readonly slug: string;
   readonly title: string;
   readonly status: LessonStatus;
+  readonly minutes?: number;
   /** Each goal completes the sentence "You'll be able to…". */
   readonly goals: readonly [string, string, string];
   readonly keyIdeas: readonly [string, ...string[]];
-  /** Position within its Class, starting at 1. */
+  /** Position within its Topic, starting at 1. */
   readonly number: number;
-  readonly classSlug: string;
-  readonly classNumber: number;
-  readonly classTitle: string;
+  readonly topicSlug: string;
+  readonly topicNumber: number;
+  readonly topicTitle: string;
 };
 
-export type ClassEntry = {
+export type TopicEntry = {
   /** Position in the catalogue, starting at 1. */
   readonly number: number;
   readonly slug: string;
   readonly title: string;
-  /** Two or three sentences on what the Class covers and why it matters. */
+  /** Two or three sentences on what the Topic covers and why it matters. */
   readonly description: string;
   /** Each outcome completes the sentence "You'll be able to…". */
   readonly outcomes: readonly [string, ...string[]];
   readonly lessons: readonly LessonEntry[];
 };
 
-/** Every Class in order, each with its number and its numbered Lessons. */
-export function listClasses(): readonly ClassEntry[] {
-  return classes;
+/** Every Topic in order, each with its number and its numbered Lessons. */
+export function listTopics(): readonly TopicEntry[] {
+  return topics;
 }
 
-export function findClass(classSlug: string): ClassEntry | undefined {
-  return classes.find(({ slug }) => slug === classSlug);
+export function findTopic(topicSlug: string): TopicEntry | undefined {
+  return topics.find(({ slug }) => slug === topicSlug);
 }
 
-export function findLesson(classSlug: string, lessonSlug: string): LessonEntry | undefined {
-  return findClass(classSlug)?.lessons.find(({ slug }) => slug === lessonSlug);
+export function findLesson(topicSlug: string, lessonSlug: string): LessonEntry | undefined {
+  return findTopic(topicSlug)?.lessons.find(({ slug }) => slug === lessonSlug);
 }
 
-/** The Lessons just before and just after this one on the whole path, crossing Class boundaries. */
+/** The Lessons just before and just after this one on the whole path, crossing Topic boundaries. */
 export function previousAndNext(lesson: LessonEntry): { previous: LessonEntry | undefined; next: LessonEntry | undefined } {
   const position = positionOf(lesson);
   return { previous: path[position - 1], next: path[position + 1] };
@@ -57,8 +58,8 @@ export function nextAvailableLesson(lesson: LessonEntry): LessonEntry | undefine
   return path.slice(position + 1).find(({ status }) => status === 'Available');
 }
 
-export function availableLessonCount(classEntry: ClassEntry): number {
-  return classEntry.lessons.filter(({ status }) => status === 'Available').length;
+export function availableLessonCount(topicEntry: TopicEntry): number {
+  return topicEntry.lessons.filter(({ status }) => status === 'Available').length;
 }
 
 /** The closest Available Lesson along the path. An Available Lesson is its own nearest; a tie goes to the earlier Lesson. */
@@ -73,55 +74,222 @@ export function nearestAvailableLesson(lesson: LessonEntry): LessonEntry | undef
 
 function positionOf(lesson: LessonEntry): number {
   const position = path.findIndex(({ id }) => id === lesson.id);
-  if (position < 0) throw new Error(`Lesson "${lesson.id}" is not in the Class catalogue.`);
+  if (position < 0) throw new Error(`Lesson "${lesson.id}" is not in the Topic catalogue.`);
   return position;
 }
 
-type LessonContent = Omit<LessonEntry, 'number' | 'classSlug' | 'classNumber' | 'classTitle'>;
-type ClassContent = Omit<ClassEntry, 'number' | 'lessons'> & { readonly lessons: readonly LessonContent[] };
+type LessonContent = Omit<LessonEntry, 'number' | 'topicSlug' | 'topicNumber' | 'topicTitle'>;
+type TopicContent = Omit<TopicEntry, 'number' | 'lessons'> & { readonly lessons: readonly LessonContent[] };
 
-const content: readonly ClassContent[] = [
+const content: readonly TopicContent[] = [
   {
     slug: 'numbers-and-stats',
     title: 'Numbers and stats',
     description:
-      'Finance runs on a handful of number ideas: percentages, growth that feeds on itself, chance, averages, and how things move together. This Class makes each one familiar, using everyday amounts in rupees. Every later Class leans on them.',
+      'Start by reading what a company owns, what it owes and how it earns and spends money. Then use chance, averages and spread to describe uncertain results and see how they move together.',
     outcomes: [
-      'Read a percentage, a growth rate or a chance and say what it means in rupees',
-      'Describe a set of results by its typical value and by how widely it spreads',
+      'Read a company’s accounts and explain how profit, cash and debt fit together',
+      'Use ratios to compare companies of different sizes',
+      'Describe how likely a result is, what is typical and how widely results spread',
       'Tell whether two things tend to move together, and how strongly',
     ],
     lessons: [
       {
-        id: 'percentages',
-        slug: 'percentages',
-        title: 'What does a percentage change really mean?',
-        status: 'In progress',
+        id: 'company-accounts',
+        slug: 'company-accounts',
+        title: "What do a company's accounts tell you?",
+        status: 'Available',
+        minutes: 25,
         goals: [
-          'Turn a percentage change into rupees, and a change in rupees into a percentage',
-          'Explain why a 50% fall needs a 100% rise to get back to where it started',
-          'Tell a change in percent apart from a change in percentage points',
+          'Explain what a company’s accounts can tell you about its past',
+          'Name the three main statements and say what each one answers',
+          'Trace one sale through all three statements',
         ],
         keyIdeas: [
-          'A percentage is always a share of something, so the first question to ask is: a percentage of what?',
-          'Rises and falls are not mirror images. Losing 50% of ₹1,000 leaves ₹500, and it takes a 100% gain on ₹500 to get back to ₹1,000.',
-          'When a rate moves from 6% to 7%, it has risen by one percentage point. That is a rise of about 17% in the rate itself.',
+          'Accounts record what has already happened. An oven Kiran Bakes bought for ₹20,000 tells you what it spent that day.',
+          'Accounts show what a business owns, what it owes and what it earned. Kiran Bakes could own ₹50,000 of equipment, owe ₹15,000 to its bank and earn ₹8,000 in profit for the month.',
+          'The balance sheet shows what the bakery has and owes on one date. The income statement might show ₹8,000 of profit for the month, while the cash flow statement explains why cash rose by ₹5,000.',
+          'One cash sale reaches all three statements. If a ₹500 order costs ₹300 to make and the ingredients are already paid for, the income statement shows ₹200 in profit, the balance sheet shows cash up ₹500 and stock down ₹300, and the cash flow statement shows ₹500 received.',
         ],
       },
       {
-        id: 'compound-growth',
-        slug: 'compound-growth',
-        title: 'How does money grow on itself?',
-        status: 'In progress',
+        id: 'when-a-sale-counts',
+        slug: 'when-a-sale-counts',
+        title: 'When does a sale count?',
+        status: 'Available',
+        minutes: 30,
         goals: [
-          'Work out what an amount becomes after several years of growth at a steady yearly rate',
-          'Explain why earning growth on past growth beats earning it on the starting amount alone',
-          'Estimate how long money takes to double at a given yearly rate',
+          'Tell when a sale counts, even if the customer pays on another day',
+          'Match the cost of filling an order to the sale',
+          'Explain how contracts and equipment can affect more than one period',
         ],
         keyIdeas: [
-          'Compounding means each year’s growth is added to the pile, so the next year’s growth is worked out on a bigger amount.',
-          '₹1,000 growing at 10% a year becomes ₹1,100 after one year and ₹1,210 after two. The second year also earns 10% on the first year’s ₹100.',
-          'A quick estimate: divide 72 by the yearly rate in percent to get the years needed to double. At 8% a year, that is about 9 years.',
+          'A sale normally counts when the goods or service are delivered. If Kiran Bakes delivers a ₹600 order on Monday and the café pays on Friday, Monday is the sale date.',
+          'The cost of making what you deliver counts alongside the sale. If ingredients bought last week cost ₹250 and go into today’s ₹600 order, today’s profit includes that ₹250 cost.',
+          'When a customer receives the service over time, the company can count revenue as the work is done. A ₹12,000 contract for twelve equal deliveries earns ₹1,000 per delivery.',
+          'The cost of equipment that lasts for years is spread over the time it helps the business. An oven bought for ₹24,000 and used for four years could count as ₹6,000 of depreciation each year.',
+        ],
+      },
+      {
+        id: 'reading-profit',
+        slug: 'reading-profit',
+        title: 'How do you read profit from top to bottom?',
+        status: 'Available',
+        minutes: 30,
+        goals: [
+          'Follow sales down through gross profit, operating profit and net profit',
+          'Say which costs each profit figure includes',
+          'Check what a company leaves out of adjusted profit',
+        ],
+        keyIdeas: [
+          'Gross profit is what remains after the cost of making the goods sold. If Kiran Bakes sells ₹1,000 of bread that cost ₹600 to make, gross profit is ₹400.',
+          'Operating profit also counts the other costs of running the business. Take ₹150 of shop costs from ₹400 of gross profit and ₹250 remains.',
+          'Net profit includes interest and tax. If the bakery earns ₹250 from operations and records ₹30 of interest and ₹40 of tax, net profit is ₹180.',
+          'Adjusted profit leaves out items the company selects. If a ₹50 repair is added back to ₹180 of profit, check whether similar repairs turn up regularly before treating ₹230 as typical.',
+        ],
+      },
+      {
+        id: 'what-a-company-owns',
+        slug: 'what-a-company-owns',
+        title: 'What does a company own?',
+        status: 'Available',
+        minutes: 30,
+        goals: [
+          'Read the balance sheet as a snapshot and check that both sides match',
+          'Tell short-lived assets apart from assets a company uses for years',
+          'Explain why the amount on the books can differ from today’s value',
+        ],
+        keyIdeas: [
+          'A balance sheet is dated and must always balance. If Kiran Bakes has ₹80,000 in assets and owes ₹30,000 on that day, the remaining ₹50,000 is the owners’ equity.',
+          'Some assets turn into cash or get used up soon, while others help the business for years. ₹2,000 of flour might be used this month, while a ₹24,000 oven can bake for years.',
+          'An asset’s recorded amount and its selling price can differ. An oven carried at ₹12,000 after depreciation might sell for ₹9,000 today.',
+          'Goodwill can arise when one business buys another. If the price is ₹50,000 and the identifiable assets are worth ₹40,000 after debts are deducted, the remaining ₹10,000 is goodwill in this simple purchase.',
+        ],
+      },
+      {
+        id: 'what-a-company-owes',
+        slug: 'what-a-company-owes',
+        title: 'What does a company owe, and what is left for its owners?',
+        status: 'Available',
+        minutes: 30,
+        goals: [
+          'Distinguish everyday bills from money a company raises by borrowing',
+          'Recognise loans, bonds and lease payments as financial commitments',
+          'Explain how equity builds up and why its recorded amount differs from market value',
+        ],
+        keyIdeas: [
+          'A supplier bill comes from running the business. Kiran Bakes might owe ₹3,000 for flour it already received and separately owe ₹20,000 on a loan it took to buy an oven.',
+          'Bank loans, bonds and leases can all create future payment commitments. A ₹20,000 bank loan or bond needs to be repaid, and a signed shop lease can commit the bakery to ₹4,000 a month.',
+          'Owners’ equity records the money owners put in and profits kept in the business, among other changes. If the owners put in ₹30,000 and the bakery keeps ₹5,000 of profit, equity reaches ₹35,000 with no other changes.',
+          'Equity on the books comes from recorded transactions, while a market price depends on what buyers expect. Buyers could offer ₹60,000 for the owners’ stake even though the books record equity of ₹35,000.',
+        ],
+      },
+      {
+        id: 'profit-and-cash',
+        slug: 'profit-and-cash',
+        title: 'Why is profit not the same as cash?',
+        status: 'Available',
+        minutes: 30,
+        goals: [
+          'Follow the difference between profit and cash from running the business',
+          'Explain how unpaid sales and stock tie up cash',
+          'Show what happens to cash when suppliers are paid later',
+        ],
+        keyIdeas: [
+          'The cash flow statement explains the change in cash over the period. If Kiran Bakes starts with ₹2,000, collects ₹700 and pays ₹400, it ends with ₹2,300.',
+          'Some costs lower profit without taking cash that day. If profit is ₹900 after ₹100 of depreciation, adding back the depreciation gets you to ₹1,000 before any other cash adjustments.',
+          'Unpaid sales and extra stock can both hold cash back. The bakery may record a ₹600 sale before collecting it and spend ₹200 on flour that it has yet to use.',
+          'A supplier who lets you pay later helps you keep cash for now. If the bakery owes ₹300 for flour and pays next week, its cash today is ₹300 higher than if it paid immediately.',
+        ],
+      },
+      {
+        id: 'where-cash-goes',
+        slug: 'where-cash-goes',
+        title: "Where does a company's cash go?",
+        status: 'Available',
+        minutes: 25,
+        goals: [
+          'Find cash spent on assets that help the business in future years',
+          'Read cash raised and repaid, and tell dividends apart from buybacks',
+          'Compare how young and mature businesses use cash',
+        ],
+        keyIdeas: [
+          'Cash spent on assets for future years appears under investing. If Kiran Bakes buys an oven for ₹24,000, that whole cash payment appears when it buys the oven.',
+          'Borrowing brings cash in and repaying the amount borrowed sends cash out. A new ₹10,000 loan and a ₹3,000 principal repayment leave ₹7,000 more cash.',
+          'Dividends pay cash to shareholders and buybacks pay shareholders who sell their shares back. Either way, a ₹2,000 payout takes ₹2,000 out of the company.',
+          'A young business often needs to raise cash to grow, while an established one may have cash to return. A new bakery might raise ₹30,000 to get started, while an older bakery pays out ₹5,000 it can spare.',
+        ],
+      },
+      {
+        id: 'margins',
+        slug: 'margins',
+        title: 'How do you compare a large company with a small one?',
+        status: 'Available',
+        minutes: 25,
+        goals: [
+          'Put profits of different-sized companies on the same footing',
+          'Work out gross, operating and net margins from sales and profit',
+          'Explain what each margin tells you about the costs a company faces',
+        ],
+        keyIdeas: [
+          'Dividing profit by sales lets you compare businesses of different sizes. A bakery earning ₹200 on ₹1,000 of sales keeps the same share as one earning ₹2,000 on ₹10,000.',
+          'Gross margin is gross profit as a share of sales. If Kiran Bakes has ₹400 left from ₹1,000 of sales after making the bread, the gross margin is 40%.',
+          'Operating margin shows the share of sales left after the costs of running the business. If operating profit is ₹250 on ₹1,000 of sales, the operating margin is 25%.',
+          'Net margin shows the share of sales left after expenses including interest and tax. Net profit of ₹180 on ₹1,000 of sales gives a net margin of 18%.',
+        ],
+      },
+      {
+        id: 'return-on-capital',
+        slug: 'return-on-capital',
+        title: 'Is the business earning enough on the money put in?',
+        status: 'Available',
+        minutes: 30,
+        goals: [
+          'Work out the return earned on owners’ equity and on all capital invested',
+          'Measure how many rupees of sales each rupee invested supports',
+          'Estimate how much a business might need to invest to grow sales',
+        ],
+        keyIdeas: [
+          'Return on equity compares net profit with the owners’ recorded equity. If Kiran Bakes earns ₹3,000 in a year on average equity of ₹30,000, the return is 10%.',
+          'Return on invested capital compares operating profit after tax with the capital invested in the business by owners and lenders. An after-tax operating profit of ₹4,000 on ₹50,000 of average invested capital is an 8% return.',
+          'Capital turnover measures sales per rupee invested. A business with ₹1,00,000 of yearly sales and ₹50,000 invested makes ₹2 of sales per rupee.',
+          'Growing sales often needs more money tied up in stock or equipment. At ₹2 of extra yearly sales per rupee invested, growing sales by ₹10,000 would take ₹5,000 more capital.',
+        ],
+      },
+      {
+        id: 'carrying-debt',
+        slug: 'carrying-debt',
+        title: 'Can the company carry its debt?',
+        status: 'Available',
+        minutes: 30,
+        goals: [
+          'Work out what share of a company’s funding comes from debt',
+          'Compare debt and interest bills with what the business earns',
+          'Check what a company has on hand to cover bills due soon',
+        ],
+        keyIdeas: [
+          'Debt as a share of capital tells you how much funding comes from borrowing. If Kiran Bakes has ₹20,000 of debt and ₹30,000 of equity, debt is 40% of the total.',
+          'Comparing debt with yearly earnings puts the size of the loan in context. Debt of ₹20,000 is four times yearly earnings of ₹5,000 before interest, tax, depreciation and amortisation.',
+          'Interest cover compares operating profit with the interest bill. ₹6,000 of operating profit covers ₹2,000 of interest three times.',
+          'Compare assets available soon with bills due soon to judge the short-term cushion. If the bakery has ₹5,000 in cash and customer payments due soon against ₹4,000 in near-term bills, it has ₹1,000 to spare if customers pay on time.',
+        ],
+      },
+      {
+        id: 'misleading-numbers',
+        slug: 'misleading-numbers',
+        title: 'Where do reported numbers mislead?',
+        status: 'Available',
+        minutes: 30,
+        goals: [
+          'Compare the tax rate shown by the accounts with the rate in law',
+          'Recognise pay in shares and leases as costs or commitments',
+          'Explain how treating research as an investment changes reported profit',
+        ],
+        keyIdeas: [
+          'The tax rate implied by the accounts can differ from the rate set in law. If the income statement reports ₹180 in tax on ₹1,000 of profit before tax, its effective rate is 18%.',
+          'Pay in shares is a real cost even when no cash leaves. If Kiran Bakes pays its head baker ₹500 in shares, it has given up ₹500 of value for the baker’s work.',
+          'A lease is a debt-like commitment because the payments are due regardless of sales. A lease promising ₹4,000 a month creates a bill the bakery must allow for even in a slow month.',
+          'Research can help a company earn money for years even when the entire cost appears this year. Counting ₹1,200 of recipe research over three years instead would put ₹400 a year against profit in this illustration.',
         ],
       },
       {
@@ -194,18 +362,35 @@ const content: readonly ClassContent[] = [
     slug: 'basics-of-finance',
     title: 'Basics of finance',
     description:
-      'Finance starts with one question: what is money that arrives later worth today? This Class answers it, then adds risk, bonds, and the statements companies use to show where their money went. By the end, the basic language of money will make sense.',
+      'See how money grows over time and work back from future payments to what they are worth today. Then look at what investors ask for in return for taking risk and how rates move bond prices.',
     outcomes: [
+      'Work out how much money grows at a steady rate over several years',
       'Work out what a future payment, or a whole series of them, is worth today',
-      'Explain why a riskier investment has to offer a higher expected return',
-      'Read the main lines of a company’s financial statements and tell profit from cash',
+      'Explain how risk affects expected returns and how interest rates affect bond prices',
     ],
     lessons: [
+      {
+        id: 'compound-growth',
+        slug: 'compound-growth',
+        title: 'How does money grow on itself?',
+        status: 'In progress',
+        goals: [
+          'Work out what an amount becomes after several years of growth at a steady yearly rate',
+          'Explain why earning growth on past growth beats earning it on the starting amount alone',
+          'Estimate how long money takes to double at a given yearly rate',
+        ],
+        keyIdeas: [
+          'Compounding means each year’s growth is added to the pile, so the next year’s growth is worked out on a bigger amount.',
+          '₹1,000 growing at 10% a year becomes ₹1,100 after one year and ₹1,210 after two. The second year also earns 10% on the first year’s ₹100.',
+          'A quick estimate: divide 72 by the yearly rate in percent to get the years needed to double. At 8% a year, that is about 9 years.',
+        ],
+      },
       {
         id: 'present-value',
         slug: 'present-value',
         title: 'What is future money worth today?',
         status: 'Available',
+        minutes: 10,
         goals: [
           'Work out what a payment due in one year is worth today',
           'Predict how a higher discount rate changes that value today',
@@ -265,45 +450,13 @@ const content: readonly ClassContent[] = [
           'Those payments are fixed. When interest rates rise, new bonds pay more, so an older bond is only worth buying at a lower price.',
         ],
       },
-      {
-        id: 'profit-and-cash',
-        slug: 'profit-and-cash',
-        title: 'Why is profit not the same as cash?',
-        status: 'In progress',
-        goals: [
-          'Explain how a company can report a profit and still run short of cash',
-          'Tell apart money a company has earned from money it has actually received',
-          'Describe why buying something long-lived, such as a machine, hits cash at once but profit slowly',
-        ],
-        keyIdeas: [
-          'Profit counts a sale when it is made. Cash counts it when the customer pays. A shop that sells ₹1,00,000 of goods on credit counts the sale today and gets the cash later.',
-          'A machine bought for ₹10,00,000 takes that much cash out today, but its cost is spread over the years it is used. Each year’s share is called depreciation.',
-          'Businesses fail when they run out of cash, not when they run out of profit. That is why finance follows the cash.',
-        ],
-      },
-      {
-        id: 'financial-statements',
-        slug: 'financial-statements',
-        title: 'What do a company’s three statements tell you?',
-        status: 'In progress',
-        goals: [
-          'Name the three main financial statements and the question each one answers',
-          'Read a balance sheet as what a company owns, what it owes, and what is left for its owners',
-          'Follow one sale through all three statements',
-        ],
-        keyIdeas: [
-          'The income statement shows what a company earned and spent over a period, and the profit left over.',
-          'The balance sheet is a snapshot of one day: what the company owns (assets), what it owes (liabilities), and the remainder that belongs to its owners (equity). Assets always equal liabilities plus equity.',
-          'The cash flow statement shows where cash actually came from and where it went: running the business, investing in it, and raising or repaying money.',
-        ],
-      },
     ],
   },
   {
     slug: 'corporate-finance-and-valuation',
     title: 'Corporate finance and valuation',
     description:
-      'Every business keeps making three choices: what to invest in, how to pay for it, and what to do with the cash it earns. This Class works through each choice, then uses them to answer a bigger question: what is the whole business worth? You will build a valuation from cash flows and check it against market prices.',
+      'Every business keeps making three choices: what to invest in, how to pay for it, and what to do with the cash it earns. This Topic works through each choice, then uses them to answer a bigger question: what is the whole business worth? You will build a valuation from cash flows and check it against market prices.',
     outcomes: [
       'Judge whether a project is worth more than it costs',
       'Explain how a company pays for its plans, and what that money costs it',
@@ -428,7 +581,7 @@ const content: readonly ClassContent[] = [
     slug: 'diversification',
     title: 'Diversification',
     description:
-      'Diversification means spreading money across investments that do not all rise and fall together. This Class shows, with numbers you can move yourself, why a mix can be steadier than any one of its parts. It is where the whole path has been heading.',
+      'Diversification means spreading money across investments that do not all rise and fall together. This Topic shows, with numbers you can move yourself, why a mix can be steadier than any one of its parts. It is where the whole path has been heading.',
     outcomes: [
       'Work out the return and the risk of a mix of investments',
       'Explain why spreading money across investments that move differently lowers risk',
@@ -553,7 +706,7 @@ const content: readonly ClassContent[] = [
     slug: 'money-in-the-real-world',
     title: 'Money in the real world',
     description:
-      'Finance does not stay on paper. This Class connects what you have learned to the world outside: how small changes in rates are counted, where money comes from, who sets interest rates, how politics reaches markets, and how companies are kept in check. It ends with reading financial news without getting lost.',
+      'Finance does not stay on paper. This Topic connects what you have learned to the world outside: how small changes in rates are counted, where money comes from, who sets interest rates, how politics reaches markets, and how companies are kept in check. It ends with reading financial news without getting lost.',
     outcomes: [
       'Follow a news story about interest rates, inflation or policy and say what it means for money',
       'Explain where money comes from and how a central bank influences it',
@@ -648,28 +801,28 @@ const content: readonly ClassContent[] = [
         goals: [
           'Separate what happened from someone’s opinion about what happens next',
           'Put a headline number in context by asking: compared with what, and over how long?',
-          'Connect a story about rates, profits or policy to the ideas from earlier Classes',
+          'Connect a story about rates, profits or policy to the ideas from earlier Topics',
         ],
         keyIdeas: [
           'A number means little without a comparison. A market index tracks a basket of shares in one number. “The index fell 500 points” sounds dramatic until you learn it started at 80,000, which makes it a fall of about 0.6%.',
           'News explains yesterday. Prices already reflect what is widely known, so a story that everyone has read rarely tells you what happens next.',
-          'Most headlines come back to a few questions from earlier Classes: did the expected cash change, did the risk change, or did interest rates change?',
+          'Most headlines come back to a few questions from earlier Topics: did the expected cash change, did the risk change, or did interest rates change?',
         ],
       },
     ],
   },
 ];
 
-const classes: readonly ClassEntry[] = content.map((entry, classIndex) => ({
+const topics: readonly TopicEntry[] = content.map((entry, topicIndex) => ({
   ...entry,
-  number: classIndex + 1,
+  number: topicIndex + 1,
   lessons: entry.lessons.map((lesson, lessonIndex) => ({
     ...lesson,
     number: lessonIndex + 1,
-    classSlug: entry.slug,
-    classNumber: classIndex + 1,
-    classTitle: entry.title,
+    topicSlug: entry.slug,
+    topicNumber: topicIndex + 1,
+    topicTitle: entry.title,
   })),
 }));
 
-const path: readonly LessonEntry[] = classes.flatMap(({ lessons }) => lessons);
+const path: readonly LessonEntry[] = topics.flatMap(({ lessons }) => lessons);

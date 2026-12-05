@@ -15,8 +15,8 @@ import {
   presentValuePaise,
   rateSchema,
 } from "../lib/lesson";
-import type { ClassLink } from "../lib/site-nav";
-import WidgetShell, { WidgetClass } from "./widget-shell";
+import type { TopicLink } from "../lib/site-nav";
+import WidgetShell, { WidgetTopic } from "./widget-shell";
 
 export const comparisonSchema = z.object({
   baselineRateBps: z.literal(BASELINE_RATE_BPS),
@@ -28,7 +28,7 @@ export type Comparison = z.infer<typeof comparisonSchema>;
 export const COMPARISON_WIDGET_ID = "comparison";
 
 type WorkspaceControls = {
-  classLink: ClassLink;
+  topicLink: TopicLink;
   rateBps: number;
   changeRate: (rateBps: number) => void;
   closeComparison: () => void;
@@ -92,7 +92,7 @@ export default function LessonWidgets({
 }
 
 function Experiment() {
-  const { classLink, rateBps, changeRate } = useWidgetControls();
+  const { topicLink, rateBps, changeRate } = useWidgetControls();
   const id = useId();
   const [rateDraft, setRateDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -125,7 +125,7 @@ function Experiment() {
     <WidgetShell aria-labelledby={`${id}-title`}>
       <header className="widget-header">
         <div className="widget-header-row">
-          <WidgetClass classLink={classLink} />
+          <WidgetTopic topicLink={topicLink} />
           <button type="button" className="button quiet" onClick={() => updateRate(BASELINE_RATE_BPS)}>Reset to {startingRate}</button>
         </div>
         <h3 id={`${id}-title`}>What is {payment} worth today?</h3>

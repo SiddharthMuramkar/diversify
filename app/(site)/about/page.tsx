@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND_NAME, NOT_ADVICE_NOTE } from "@/lib/brand";
-import { findClass, listClasses } from "@/lib/catalogue";
-import { catalogueAvailability, lessonAvailability } from "@/lib/class-menu";
-import { lessonPosition } from "@/lib/class-pages";
-import { lessonGuideParts, lessonGuideStepNames } from "@/lib/lesson-guide";
-import { CLASSES_HREF, classHref, lessonHref } from "@/lib/site-nav";
+import { findTopic, listTopics } from "@/lib/catalogue";
+import { catalogueAvailability, lessonAvailability } from "@/lib/topic-menu";
+import { lessonPosition } from "@/lib/topic-pages";
+import { lessonGuideIntro, lessonGuideParts, lessonGuideReview } from "@/lib/lesson-guide";
+import { TOPICS_HREF, topicHref, lessonHref } from "@/lib/site-nav";
 
 export const metadata: Metadata = {
   title: "About",
@@ -13,21 +13,21 @@ export const metadata: Metadata = {
 };
 
 // The About page. The copy is written here, apart from how a Lesson works,
-// which the landing page tells in the same words (`lib/lesson-guide.ts`); everything about the Classes
-// (their order, numbers, titles and Lesson statuses) is read from the Class
+// which the landing page tells in the same words (`lib/lesson-guide.ts`); everything about the Topics
+// (their order, numbers, titles and Lesson statuses) is read from the Topic
 // catalogue, so the roadmap changes when a Lesson's status does.
 export default function AboutPage() {
-  const classes = listClasses();
-  const firstAvailable = classes.flatMap((classEntry) => classEntry.lessons).find((lesson) => lesson.status === "Available");
-  const diversification = findClass("diversification");
-  const lastClass = classes[classes.length - 1];
+  const topics = listTopics();
+  const firstAvailable = topics.flatMap((topicEntry) => topicEntry.lessons).find((lesson) => lesson.status === "Available");
+  const diversification = findTopic("diversification");
+  const lastTopic = topics[topics.length - 1];
 
   return (
     <article className="page-shell page-content about">
       <header className="about-header">
         <h1>About {BRAND_NAME}</h1>
         <p className="prose">
-          {BRAND_NAME} teaches finance one step at a time, from what a percentage means to how a spread of
+          {BRAND_NAME} teaches finance one step at a time, from reading a company’s accounts to seeing how a spread of
           investments lowers risk. You learn by moving the numbers yourself.
         </p>
       </header>
@@ -46,9 +46,8 @@ export default function AboutPage() {
               already know the words. Tips tell you what to do and skip the reason.
             </p>
             <p>
-              {BRAND_NAME} sits between the two. It starts with the numbers everyone needs, such as percentages and
-              averages, and adds one idea at a time. It assumes nothing, and it shows the reason behind every
-              result.
+              {BRAND_NAME} sits between the two. It starts with what a company owns, what it owes and what it earns.
+              It adds one idea at a time and shows the reason behind every result.
             </p>
           </div>
 
@@ -70,12 +69,12 @@ export default function AboutPage() {
             </p>
             {diversification ? (
               <p>
-                So the Classes come in that order. The earlier ones build the pieces. Class {diversification.number},{" "}
-                <Link href={classHref(diversification)}>{diversification.title}</Link>, puts them together: you
+                So the Topics come in that order. The earlier ones build the pieces. Topic {diversification.number},{" "}
+                <Link href={topicHref(diversification)}>{diversification.title}</Link>, puts them together: you
                 watch the risk of a mix come out lower than the risk of its parts, and you work out the number
                 yourself.
-                {lastClass && lastClass.number > diversification.number ? (
-                  <> The last Class, {lastClass.title}, then connects what you have learned to interest rates, central banks and the news.</>
+                {lastTopic && lastTopic.number > diversification.number ? (
+                  <> The last Topic, {lastTopic.title}, then connects what you have learned to interest rates, central banks and the news.</>
                 ) : null}
               </p>
             ) : null}
@@ -87,10 +86,7 @@ export default function AboutPage() {
         <h2 id="about-lesson">How a Lesson works</h2>
         <div className="about-body">
           <div className="prose about-prose">
-            <p>
-              A Lesson teaches one idea. It has two parts that sit side by side on a wide screen and stack on a
-              phone.
-            </p>
+            <p>{lessonGuideIntro}</p>
           </div>
           <ul className="about-cards">
             {lessonGuideParts.map((part) => (
@@ -101,11 +97,7 @@ export default function AboutPage() {
             ))}
           </ul>
           <div className="prose about-prose">
-            <p>
-              Each Lesson moves through the same steps, in order: {lessonGuideStepNames()}.
-              You are not told that a higher rate makes future money worth less today. You move the rate and
-              watch the number fall, then a fresh case checks that the idea has landed.
-            </p>
+            <p>{lessonGuideReview}</p>
           </div>
           {firstAvailable ? (
             <p>
@@ -159,27 +151,27 @@ export default function AboutPage() {
           </div>
           <p className="about-roadmap-total">{catalogueAvailability()}</p>
           <ol className="about-roadmap">
-            {classes.map((classEntry) => (
-              <li key={classEntry.slug}>
-                <Link className="about-roadmap-link" href={classHref(classEntry)}>
+            {topics.map((topicEntry) => (
+              <li key={topicEntry.slug}>
+                <Link className="about-roadmap-link" href={topicHref(topicEntry)}>
                   <span className="about-roadmap-name">
-                    <span className="about-roadmap-number">Class {classEntry.number}</span>
-                    <span className="about-roadmap-title">{classEntry.title}</span>
+                    <span className="about-roadmap-number">Topic {topicEntry.number}</span>
+                    <span className="about-roadmap-title">{topicEntry.title}</span>
                   </span>
                   <span className="about-roadmap-status">
                     <span className="about-roadmap-meter" aria-hidden="true">
-                      {classEntry.lessons.map((lesson) => (
+                      {topicEntry.lessons.map((lesson) => (
                         <span key={lesson.slug} data-status={lesson.status} />
                       ))}
                     </span>
-                    <span className="about-roadmap-count">{lessonAvailability(classEntry)}</span>
+                    <span className="about-roadmap-count">{lessonAvailability(topicEntry)}</span>
                   </span>
                 </Link>
               </li>
             ))}
           </ol>
           <p>
-            <Link className="button primary" href={CLASSES_HREF}>Browse the Classes</Link>
+            <Link className="button primary" href={TOPICS_HREF}>Browse the Topics</Link>
           </p>
         </div>
       </section>

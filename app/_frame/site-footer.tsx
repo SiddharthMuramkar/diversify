@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BRAND_NAME, BRAND_TAGLINE, NOT_ADVICE_NOTE } from "@/lib/brand";
-import { classMenuEntries } from "@/lib/class-menu";
-import { ABOUT_HREF, CLASSES_HREF, HOME_HREF } from "@/lib/site-nav";
+import { topicMenuEntries } from "@/lib/topic-menu";
+import { ABOUT_HREF, TOPICS_HREF, HOME_HREF } from "@/lib/site-nav";
 import BrandLink from "./brand-link";
 import ThemeToggle from "./theme-toggle";
 
@@ -16,12 +16,12 @@ export default function SiteFooter() {
         </div>
         <nav className="site-footer-nav" aria-label="Footer">
           <div>
-            <h2>Classes</h2>
-            <ul className="site-footer-classes">
-              {classMenuEntries().map((entry) => (
+            <h2>Topics</h2>
+            <ul className="site-footer-topics">
+              {topicMenuEntries().map((entry) => (
                 <li key={entry.href}><Link href={entry.href}>{entry.title}</Link></li>
               ))}
-              <li><Link href={CLASSES_HREF}>All Classes</Link></li>
+              <li><Link href={TOPICS_HREF}>All Topics</Link></li>
             </ul>
           </div>
           <div>

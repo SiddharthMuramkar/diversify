@@ -3,10 +3,10 @@ import test from 'node:test';
 import { safeReturnPath, signInHref, signUpHref } from '../lib/return-path';
 
 test('a plain same-site path is kept as the place to return to after signing in', () => {
-  assert.equal(safeReturnPath('/classes/basics-of-finance/present-value'), '/classes/basics-of-finance/present-value');
+  assert.equal(safeReturnPath('/topics/basics-of-finance/present-value'), '/topics/basics-of-finance/present-value');
   assert.equal(safeReturnPath('/about'), '/about');
   assert.equal(safeReturnPath('/'), '/');
-  assert.equal(safeReturnPath('/classes?from=menu#lessons'), '/classes?from=menu#lessons');
+  assert.equal(safeReturnPath('/topics?from=menu#lessons'), '/topics?from=menu#lessons');
 });
 
 test('a missing or empty return path falls back to the home page', () => {
@@ -20,21 +20,21 @@ test('anything that could leave the site falls back to the home page', () => {
     'https://evil.example/',
     'http://evil.example',
     '//evil.example',
-    '//evil.example/classes',
+    '//evil.example/topics',
     '///evil.example',
     '/\\evil.example',
     '\\\\evil.example',
     '/\\/evil.example',
-    '/classes\\..\\evil',
-    '/classes//evil.example',
+    '/topics\\..\\evil',
+    '/topics//evil.example',
     'javascript:alert(1)',
     'data:text/html,hello',
     'evil.example',
-    'classes/basics-of-finance',
-    ' /classes',
-    '/classes\n//evil.example',
+    'topics/basics-of-finance',
+    ' /topics',
+    '/topics\n//evil.example',
     '/\t/evil.example',
-    '/classes\u0000',
+    '/topics\u0000',
     '/redirect?to=https://evil.example',
     '/%2F%2Fevil.example',
     '/%5Cevil.example',
@@ -56,8 +56,8 @@ test('a very long return path falls back to the home page', () => {
 
 test('the sign in and sign up links carry the page the visitor is on', () => {
   assert.equal(
-    signInHref('/classes/basics-of-finance/present-value'),
-    '/auth/sign-in?returnTo=%2Fclasses%2Fbasics-of-finance%2Fpresent-value',
+    signInHref('/topics/basics-of-finance/present-value'),
+    '/auth/sign-in?returnTo=%2Ftopics%2Fbasics-of-finance%2Fpresent-value',
   );
   assert.equal(signUpHref('/about'), '/auth/sign-in?mode=signup&returnTo=%2Fabout');
 });
@@ -69,7 +69,7 @@ test('the sign in and sign up links carry nothing from the home page or from an 
 });
 
 test('a return path read back from a sign-in link is the path it was built from', () => {
-  const href = signInHref('/classes/basics-of-finance/present-value');
+  const href = signInHref('/topics/basics-of-finance/present-value');
   const returnTo = new URL(href, 'https://diversify.example').searchParams.get('returnTo');
-  assert.equal(safeReturnPath(returnTo), '/classes/basics-of-finance/present-value');
+  assert.equal(safeReturnPath(returnTo), '/topics/basics-of-finance/present-value');
 });

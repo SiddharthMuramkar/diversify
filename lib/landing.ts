@@ -1,39 +1,39 @@
-import { listClasses, nearestAvailableLesson } from './catalogue';
-import { catalogueAvailability } from './class-menu';
-import { lessonPosition } from './class-pages';
-import { classLink, lessonClassLink, lessonHref, type ClassLink } from './site-nav';
+import { listTopics, nearestAvailableLesson } from './catalogue';
+import { catalogueAvailability } from './topic-menu';
+import { lessonPosition } from './topic-pages';
+import { topicLink, lessonTopicLink, lessonHref, type TopicLink } from './site-nav';
 
-// What the landing page reads from the Class catalogue. Nothing here names a
-// Class by its slug for a link: the first Class is the first in the
+// What the landing page reads from the Topic catalogue. Nothing here names a
+// Topic by its slug for a link: the first Topic is the first in the
 // catalogue, and the Lesson to try is whichever one is Available. Reads the
 // catalogue, so call it on the server.
 
 export type LandingCalls = {
-  /** Where "start learning" leads: the first Class on the path. */
-  firstClass: ClassLink;
+  /** Where "start learning" leads: the first Topic on the path. */
+  firstTopic: TopicLink;
   /** The Available Lesson nearest the start of the path, if there is one. */
   availableLesson: { position: string; title: string; href: string } | undefined;
-  /** "1 of 32 Lessons available across 5 Classes". */
+  /** The catalogue-wide availability sentence. */
   total: string;
 };
 
 export function landingCalls(): LandingCalls {
-  const classes = listClasses();
-  const lessons = classes.flatMap((classEntry) => classEntry.lessons);
-  const [firstClass] = classes;
+  const topics = listTopics();
+  const lessons = topics.flatMap((topicEntry) => topicEntry.lessons);
+  const [firstTopic] = topics;
   const [firstLesson] = lessons;
-  if (!firstClass || !firstLesson) throw new Error('The Class catalogue is empty.');
+  if (!firstTopic || !firstLesson) throw new Error('The Topic catalogue is empty.');
   const available = nearestAvailableLesson(firstLesson);
   return {
-    firstClass: classLink(firstClass),
+    firstTopic: topicLink(firstTopic),
     availableLesson: available && { position: lessonPosition(available), title: available.title, href: lessonHref(available) },
     total: catalogueAvailability(),
   };
 }
 
 // The four Widgets on the landing page, in the order they are shown. Each
-// belongs to the Class that teaches its idea; `lessonSlug` is the Lesson that
-// ties it there, so the Class is looked up, not written twice.
+// belongs to the Topic that teaches its idea; `lessonSlug` is the Lesson that
+// ties it there, so the Topic is looked up, not written twice.
 const slots = [
   { id: 'present-value', lessonSlug: 'present-value' },
   { id: 'compound-growth', lessonSlug: 'compound-growth' },
@@ -45,15 +45,15 @@ export type LandingWidgetId = (typeof slots)[number]['id'];
 
 export type LandingWidgetSlot = {
   id: LandingWidgetId;
-  /** The Class that teaches the Widget's idea. */
-  classLink: ClassLink;
+  /** The Topic that teaches the Widget's idea. */
+  topicLink: TopicLink;
 };
 
 export function landingWidgetSlots(): LandingWidgetSlot[] {
-  const lessons = listClasses().flatMap((classEntry) => classEntry.lessons);
+  const lessons = listTopics().flatMap((topicEntry) => topicEntry.lessons);
   return slots.map(({ id, lessonSlug }) => {
     const lesson = lessons.find(({ slug }) => slug === lessonSlug);
-    if (!lesson) throw new Error(`The landing Widget "${id}" points at a Lesson that is not in the Class catalogue: "${lessonSlug}".`);
-    return { id, classLink: lessonClassLink(lesson) };
+    if (!lesson) throw new Error(`The landing Widget "${id}" points at a Lesson that is not in the Topic catalogue: "${lessonSlug}".`);
+    return { id, topicLink: lessonTopicLink(lesson) };
   });
 }
