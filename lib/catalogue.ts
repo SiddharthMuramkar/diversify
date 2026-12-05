@@ -224,7 +224,7 @@ const content: readonly TopicContent[] = [
         id: 'margins',
         slug: 'margins',
         title: 'How do you compare a large company with a small one?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 25,
         goals: [
           'Put profits of different-sized companies on the same footing',
