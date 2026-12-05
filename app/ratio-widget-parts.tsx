@@ -3,6 +3,7 @@ import {
   formatRatio, ratioValue,
   type RatioComparisonRow, type RatioFormat, type RatioLabels, type RatioOperands, type RatioSource,
 } from "@/lib/accounting/ratios";
+import type { ComparisonWidth } from "./accounting-widget-parts";
 import styles from "./ratio-widget-parts.module.css";
 
 export function RatioFormula({ operands, labels, formatAmount, format, reference, explanation }: {
@@ -56,6 +57,22 @@ export function ReportPages({ name, source }: { name: string; source: RatioSourc
         </li>
       ))}
     </ul>
+  );
+}
+
+export function ComparisonHeading({ id, title, comparisonWidth }: {
+  id: string;
+  title: string;
+  comparisonWidth?: ComparisonWidth;
+}) {
+  return (
+    <div className={styles.comparisonHeader}>
+      <h4 id={id}>{title}</h4>
+      {comparisonWidth && (
+        <button type="button" className={`button quiet ${styles.resize}`}
+          onClick={comparisonWidth.onToggle} aria-pressed={comparisonWidth.expanded}>Widen Workspace</button>
+      )}
+    </div>
   );
 }
 

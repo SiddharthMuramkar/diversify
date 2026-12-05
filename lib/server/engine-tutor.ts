@@ -11,13 +11,18 @@ import { getKiranLiabilities } from '../accounting/liability-scenario';
 import { marginCast } from '../accounting/margin-cast';
 import { getKiranMargin, moneyInCrore } from '../accounting/margin-scenario';
 import { formatRatio, ratioValue } from '../accounting/ratios';
+import { castCompanyReturns } from '../accounting/return-cast';
+import {
+  afterTaxOperatingProfit, allCapitalReturn, capitalForAdditionalSales, capitalTurnover, illustrativeOperatingTaxRate, returnOnEquity,
+} from '../accounting/return-maths';
+import { kiranEquityYear, recordedKiranCapital, refinanceKiranBakes } from '../accounting/return-scenario';
 import { getCastProfit } from '../accounting/profit-cast';
 import { kiranProfitLadder } from '../accounting/profit-ladder';
 import { accountsAt, contractByPeriod, financedOven, flourByPeriod, recordCafeSale, saleByPeriod, spreadOvenCost } from '../accounting/widget-maths';
 import { findEngineLesson } from '../engine-lessons';
 import { kiranBakes } from '../kiran-bakes';
 import { formatRupees } from '../lesson';
-import { findKeyIdea, parseWidgetInputs, type EngineWidget, type WidgetInputs } from '../lesson-engine';
+import { findKeyIdea, parseWidgetInputs, type CapitalReturnWidget, type EngineWidget, type WidgetInputs } from '../lesson-engine';
 import { MAX_TUTOR_QUESTION_LENGTH } from '../tutor-protocol';
 
 export const engineTutorRequestSchema = z.strictObject({
@@ -97,6 +102,7 @@ function describeWidget(widget: EngineWidget, inputs: WidgetInputs): string | nu
       const castFigures = lines.length ? ` ${lines.join(', ')}.` : '';
       return `${bakery.explanation} The selected Cast example is ${company.name} on 31 March 2026, from simplified consolidated figures.${castFigures} ${example.explanation}`;
     }
+    case 'capital-return': return describeKiranReturn(widget.variant, inputs);
     case 'ratio-builder': {
       const { numerator, denominator, labels, financialYear, display, explanation, reference } = getKiranMargin(widget.variant, inputs);
       const margin = formatRatio(ratioValue(numerator, denominator), 'percent');
@@ -178,6 +184,53 @@ function describeMarginComparison(variant: Parameters<typeof marginCast>[0]) {
   return `Current Cast margin comparison. ${comparison.scope}. ${comparison.note} ${comparison.bankNote} ${figures.join(' ')}`;
 }
 
+function describeKiranReturn(variant: CapitalReturnWidget['variant'], inputs: WidgetInputs) {
+  const recordedSales = kiranBakes.income.sales;
+  const tax = illustrativeOperatingTaxRate;
+  switch (variant) {
+    case 'equity': {
+      const { financialYear, netProfit, equity } = kiranEquityYear(String(inputs.year));
+      return `In FY ${financialYear}, Kiran Bakes recorded ${rupees(netProfit)} of net profit on closing book equity of ${rupees(equity)}. Return on equity is ${formatRatio(returnOnEquity(netProfit, equity), 'percent')}.`;
+    }
+    case 'funding': {
+      const loan = Number(inputs.loan);
+      const { bankInterest, equity, leaseDebt, netProfit, operatingProfit, capital } = refinanceKiranBakes(loan);
+      return `In this what-if, a ${rupees(loan)} bank loan with ${rupees(bankInterest)} in bank interest leaves Kiran Bakes with ${rupees(netProfit)} of net profit and closing book equity of ${rupees(equity)}. Return on equity is ${formatRatio(returnOnEquity(netProfit, equity), 'percent')}. Lease debt stays at ${rupees(leaseDebt)} and gross invested capital stays at ${rupees(capital)}. Operations still earn ${rupees(operatingProfit)} before the illustrative ${formatRatio(tax, 'percent')} tax, so all-capital return holds at ${formatRatio(allCapitalReturn(operatingProfit, capital, tax), 'percent')}.`;
+    }
+    case 'turnover': {
+      const sales = Number(inputs.sales);
+      return `At ${rupees(sales)} of annual sales and the recorded ${rupees(recordedKiranCapital)} of closing gross invested capital, Kiran Bakes’ turnover is ${formatRatio(capitalTurnover(sales, recordedKiranCapital), 'multiple')}. This divides the selected annual sales by the unchanged capital.`;
+    }
+    case 'growth': {
+      const target = Number(inputs.target);
+      const turnover = capitalTurnover(recordedSales, recordedKiranCapital);
+      const additional = capitalForAdditionalSales(target - recordedSales, turnover);
+      return `The ${rupees(target)} sales target is ${rupees(target - recordedSales)} above Kiran Bakes’ recorded sales. At the recorded ${formatRatio(turnover, 'multiple')} turnover, the additional capital needed is ${additional === null ? 'unavailable' : rupees(additional)}. This is a what-if assuming the exact recorded turnover holds for the additional sales.`;
+    }
+  }
+}
+
+function describeReturnComparison(variant: CapitalReturnWidget['variant']) {
+  const tax = illustrativeOperatingTaxRate;
+  const rows = castCompanyReturns.flatMap((company) => {
+    const { name, netProfit, equity } = company;
+    if (variant === 'equity') {
+      return [`${name}: ${moneyInCrore(netProfit)} net profit over ${moneyInCrore(equity)} closing book equity gives ${formatRatio(returnOnEquity(netProfit, equity), 'percent')}. PDF pp. ${company.equitySource.pages.join(', ')}.`];
+    }
+    if (company.kind === 'bank') return [];
+    const { operatingProfit, capital, sales, capitalSource, turnoverSource } = company;
+    if (variant === 'funding') {
+      return [`${name}: ${moneyInCrore(afterTaxOperatingProfit(operatingProfit, tax))} illustrative after-tax operating profit over ${moneyInCrore(capital)} closing gross capital gives ${formatRatio(allCapitalReturn(operatingProfit, capital, tax), 'percent')}. PDF pp. ${capitalSource.pages.join(', ')}.`];
+    }
+    const turnover = capitalTurnover(sales, capital);
+    const amount = capitalForAdditionalSales(100, turnover);
+    const estimate = variant === 'growth' && amount !== null ? ` At fixed efficiency, an extra ₹100 in sales would use ${rupees(amount)} of capital.` : '';
+    return [`${name}: ${moneyInCrore(sales)} of annual sales over ${moneyInCrore(capital)} closing gross capital gives ${formatRatio(turnover, 'multiple')} turnover.${estimate} PDF pp. ${turnoverSource.pages.join(', ')}.`];
+  });
+  const scope = 'The Cast figures are FY 2025–26, consolidated and simplified. HDFC Bank appears only in return on equity. Its numerator and denominator include minority interests.';
+  return `${scope} ${rows.join(' ')}`;
+}
+
 export function prepareEngineTutorQuestion(input: z.infer<typeof engineTutorRequestSchema>): EngineTutorQuestion | null {
   const lesson = findEngineLesson(input.lessonId);
   if (!lesson || lesson.version !== input.version) return null;
@@ -202,6 +255,7 @@ export function prepareEngineTutorQuestion(input: z.infer<typeof engineTutorRequ
       `Authored explanation and notes: ${[...idea.explanation, ...(idea.notes ?? [])].join('\n')}`,
       `Current Widget: ${idea.widget.title}. ${idea.widget.setup} ${scenario}`,
       ...(idea.widget.kind === 'ratio-builder' ? [describeMarginComparison(idea.widget.variant)] : []),
+      ...(idea.widget.kind === 'capital-return' ? [describeReturnComparison(idea.widget.variant)] : []),
       `Kiran Bakes’ frozen books, amounts in rupees: ${frozenBakery}`,
       `Cast’s frozen consolidated statements, simplified to whole ₹ crore: ${frozenCast}`,
     ].join('\n'),

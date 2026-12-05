@@ -5,7 +5,7 @@ import type { RatioComparisonRow, RatioLabels } from "@/lib/accounting/ratios";
 import { kiranBakes } from "@/lib/kiran-bakes";
 import type { RatioBuilderWidget, WidgetInputs } from "@/lib/lesson-engine";
 import { ExactRange, WidgetResult, WidgetSelect, type ComparisonWidth } from "./accounting-widget-parts";
-import { CompanyComparer, RatioFormula, ReportPages } from "./ratio-widget-parts";
+import { CompanyComparer, ComparisonHeading, RatioFormula, ReportPages } from "./ratio-widget-parts";
 import styles from "./ratio-builder-widget.module.css";
 
 const periodChoices = [
@@ -79,13 +79,8 @@ export default function RatioBuilder({ widget, inputs, onChange, disabled, compa
           format="percent" reference={bakery.reference} explanation={<p>{bakery.explanation}</p>} />
       )}
       <section className="accounting-cast" aria-labelledby={id} id={comparisonWidth?.id}>
-        <div className={styles.comparisonHeader}>
-          <h4 id={id}>The Cast · {bakery.display === "amount" ? bakery.labels.numerator : bakery.labels.result}</h4>
-          {comparisonWidth && (
-            <button type="button" className={`button quiet ${styles.resize}`}
-              onClick={comparisonWidth.onToggle} aria-pressed={comparisonWidth.expanded}>Widen Workspace</button>
-          )}
-        </div>
+        <ComparisonHeading id={id} title={`The Cast · ${bakery.display === "amount" ? bakery.labels.numerator : bakery.labels.result}`}
+          comparisonWidth={comparisonWidth} />
         <CompanyComparer rows={[bakeryRow, ...comparison.companies]} featuredName={bakeryName}
           caption={`Cast · ${comparison.scope}`}
           labels={bakery.labels} formatAmount={moneyInCrore} format="percent" display={bakery.display} />

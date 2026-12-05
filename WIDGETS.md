@@ -303,6 +303,7 @@ Build the catalog in `@json-render/core` and register React components in `@json
 | `CostSpreader` | Takes a purchase price and useful-life range. Shows the day-one cash outflow and one equal charge for each full year of use, assuming zero value at the end. |
 | `ProfitLadder` | Takes a profit subtotal, its controls and the starting Cast company. Shows a signed waterfall for Kiran Bakes and sourced lines for the chosen Cast company. |
 | `RatioBuilder` | Takes a margin variant with a range or comparison selectors. Shows the bakery’s live profit and sales as a formula, then compares them with the sourced Cast on a matching basis. |
+| `CapitalReturn` | Takes an equity, funding, turnover or sales-target question and its controls. Shows Kiran Bakes with a formula or result and uses sourced comparisons for the Cast. |
 | `CashUses` | Takes spending, borrowing and payout scenarios. Reuses the signed waterfall for Kiran Bakes, followed by sourced Cast lines and a seven-company cash flow comparison. |
 | `CashBridge` | Takes a cash reconciliation and its controls. Traces changes in cash or the path from profit to operating cash with a signed waterfall for Kiran Bakes, followed by sourced Cast figures. |
 | `CompanyLiabilities` | Takes a liability or equity question, its controls and the starting Cast company. Reuses stacked bars for sorting, the maturity schedule and book equity, and the waterfall for the change in equity. |
