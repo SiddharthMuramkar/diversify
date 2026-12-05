@@ -91,7 +91,7 @@ Check colors in both themes, including focused controls and changing states. Sma
 |---|---|
 | Eyebrow | Geist 13/21, `--muted`, sentence case: the Widget's Topic, "Topic N · Title", as a link (§8) |
 | Title | Newsreader 30/36, weight 500 (about 26px when the Widget is narrower than 600px). The claim, not the topic. ≤ 50 characters so it fits one line at full width |
-| Description | Geist 15/24, `--muted`, `max-width: 62ch`, 1–2 sentences, ≤ 200 characters. Sets up the example |
+| Description | Geist 15/24, `--muted`, 1–2 sentences, ≤ 200 characters. Sets up the example. A landing Widget keeps it within `62ch` |
 | Input label | Geist 13/19, `--muted` (`.field-label`) |
 | Input value | Geist 13/19, weight 600, `--widget-primary`, tabular, with unit (`8%`, `25 bps`, `10`) |
 | Result label | Geist 13/19, `--muted` (`.field-label`) |
@@ -112,7 +112,7 @@ All numbers anywhere in a Widget use `font-variant-numeric: tabular-nums`.
 
 Start with these shared blocks and `squares` from §14. When a concept needs a different visual to explain it clearly, add a reviewed teaching block through the catalog (§11).
 
-Built so far: `controls`, `result`, `table`, `formula`, `explain`, `barChart`, `lineChart`, `stackedBar`, `squares` and `footnote`. The other blocks are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
+Built so far: `controls`, `result`, `table`, `formula`, `explain`, `barChart`, `lineChart`, `waterfall`, `stackedBar`, `squares`, `explanation` and `footnote`. The other blocks (`statRow`, `blocks`, `distribution`) are specified here and no Widget draws them yet; the first Widget that needs one builds it to these rules.
 
 ### 5.1 `controls`
 - One control per row. From 470px of Widget width, sliders that have no exact field sit side by side in equal columns, 20px apart (`.widget-controls`).

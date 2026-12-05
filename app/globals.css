@@ -178,7 +178,6 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   white-space: nowrap;
 }
 
-.split-controls,
 .form-row {
   display: flex;
   flex-wrap: wrap;
@@ -1220,6 +1219,10 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 
 .lesson-layout {
   --split-track: 8px;
+  /* The side padding of every band in both panes: the two headers, the
+     Tutor's content and conversation, the composer and the Widget pane. One
+     value, so everything in a pane starts on one edge. */
+  --pane-pad: clamp(14px, 1.5vw, 22px);
   display: grid;
   grid-template-columns: clamp(320px, var(--tutor-width, calc((100% - var(--split-track)) / 2)), calc(100% - var(--split-track) - 440px)) var(--split-track) minmax(0, 1fr);
   min-block-size: 0;
@@ -1241,9 +1244,10 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 
 .lesson-panel-header,
 .lesson-content,
+.chat-log,
 .composer,
 .workspace-header,
-.workspace-scroll { padding-inline: clamp(14px, 1.5vw, 22px); }
+.workspace-scroll { padding-inline: var(--pane-pad); }
 
 .lesson-panel-header {
   padding-block: 12px;
@@ -1256,12 +1260,11 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   letter-spacing: 0;
 }
 
-.eyebrow, .field-label, .save-status, .source-link, .phase-item {
+.eyebrow, .field-label, .save-status, .phase-item {
+  color: var(--muted);
   font-size: var(--text-caption);
   line-height: 1.45;
 }
-
-.eyebrow, .field-label, .save-status, .source-link, .phase-item { color: var(--muted); }
 
 .phase-list {
   display: grid;
@@ -1330,13 +1333,12 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .text-input::placeholder { color: var(--muted); opacity: 1; }
 
 .composer .text-input { flex: 1 1 auto; inline-size: 100%; }
-.chat-log { display: grid; gap: 15px; padding-inline: clamp(16px, 2.1vw, 24px); padding-block: 10px 18px; }
+.chat-log { display: grid; gap: 15px; padding-block: 10px 18px; }
 .chat-log:empty { display: none; }
 .chat-turn { display: grid; gap: 10px; }
 .chat-user { justify-self: end; padding: 9px 12px; max-inline-size: 90%; border-radius: 12px 12px 4px 12px; background: var(--user); color: var(--user-text); font-size: var(--text-chat); line-height: 1.47; }
 .chat-tutor > .eyebrow { margin-bottom: 4px; }
 .chat-tutor .button { margin-top: 5px; }
-.source-link { display: inline-flex; align-items: center; min-block-size: 44px; text-underline-offset: 3px; }
 .tutor-notice { color: var(--muted); font-size: var(--text-small); margin-block-start: 7px; }
 
 /* The visible seam is narrow. The separator has a 44px hit area over it. */

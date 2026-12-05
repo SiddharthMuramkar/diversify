@@ -25,8 +25,8 @@ Site colors are CSS custom properties. The site frame and Lesson panes use the s
 
 | Token | Dark (default) | Light | Used for |
 |---|---|---|---|
-| `--bg` | `#05101C` | `#FFFFFF` | Page background, the fill of an input, the browser's theme colour (§9.3) |
-| `--surface` | `#0F1C29` | `#F4F7FB` | Lesson panes, cards, default Widget shell |
+| `--bg` | `#05101C` | `#FFFFFF` | Page background, the Widget pane of a Lesson (§5.16), the fill of an input, the base of a Widget's tinted visual panel (`WIDGETS.md` §3), the browser's theme colour (§9.3) |
+| `--surface` | `#0F1C29` | `#F4F7FB` | The Tutor pane, cards, the Widget shell |
 | `--raised` | `#1C2B3B` | `#DEE5ED` | Hover and selected fills |
 | `--line` | `#243444` | `#D2DAE4` | Containers and dividers: the 1px border of a card, pane or Widget, a rule, a chart baseline |
 | `--line-strong` | `#5B6E83` | `#718295` | The edge of anything operable (an input, a secondary button, a floating menu, a hovered card or link, the pane divider) and the outline of an empty mark |
@@ -110,11 +110,11 @@ Every number uses `font-variant-numeric: tabular-nums` so columns and changing v
 | `wordmark` | Newsreader | 26px | 600 | "Diversify" in the top bar, the footer and the landing hero |
 | `body` | Geist | 16 / 26px (1.6) | 400 | Default UI text, descriptions |
 | `small` | Geist | 14 / 22px | 400 / 600 | A Widget's explanation, tables, Checkpoint options, breadcrumbs and meta lines; pane and footer headings (600) |
-| `caption` | Geist | 13 / 20px | 400 / 600 | "Tutor" name tag, field labels, slider labels and values (600), legends, chart axis |
+| `caption` | Geist | 13 / 19px (1.45) | 400 / 600 | "Tutor" name tag, field labels, slider labels and values (600), legends, chart axis |
 | `chat` | Geist | 15 / 22px | 400 | Nav links, the learner's own messages |
 | `key-number` | Geist | 36 to 44px, line-height 1.13, tracking −0.035em, tabular | 600 | The main result in a Widget |
 
-The sizes above are what a 1440px-wide window shows. §3.3 says how each one scales. The key number is the exception: it has no token and does not follow the window. It scales with its Widget's width, from 36px in a narrow Widget to 44px from 550px of Widget width. One class draws it in a Lesson's Widget and in a landing Widget, `.key-number` in `app/globals.css` (`WIDGETS.md` §4 and §14).
+The sizes above are what a 1440px-wide window shows. §3.3 says how each one scales. The key number is the exception: it has no token and does not follow the window. It scales with its Widget's width (`clamp(2.25rem, 8cqi, 2.75rem)`): 36px in a Widget 450px wide or narrower, 44px from 550px of Widget width. One class draws it in a Lesson's Widget and in a landing Widget, `.key-number` in `app/globals.css` (`WIDGETS.md` §4 and §14).
 
 Rules:
 - Sentence case everywhere. No all-caps labels, no letter-spaced eyebrows.
@@ -190,10 +190,11 @@ The divider supports pointer and keyboard resizing (§5.16). Save the learner's 
 ### 4.3 Spacing, radius, edges
 
 - Spacing scale (8px grid): `4, 8, 12, 16, 24, 32, 48, 56`.
-  - Card padding 24px · gap between cards 16px · gap between stacked panes 24px.
-  - `WIDGETS.md` §3 adds 20px (a Widget's gap and its inner panels) and 28px (a wide Widget's padding). They are for Widgets only.
-  - Known exception: the inside of the Tutor pane and of the Lesson's own Widget was built before the scale and keeps a few values off it (such as 15, 18 and 21px). New work uses the scale; those move when that pane is next reworked.
-- Radius: **8px** buttons, inputs · **12px** cards, panes, Widgets · **4px** small swatches, bar segments, the Lesson status tag and the divider's grip · **2 to 3px** a bar's top corners and marks under 10px tall (the roadmap marks, the basis-point squares), where 4px would make a pill · **50%** a dot only (a chart marker, a slider thumb).
+  - Card padding 24px · gap between cards 16px · gap between stacked panes 16px.
+  - `WIDGETS.md` §3 adds a Widget's own steps: 18, 20 and 28px in its padding and gap, and 12 to 22px inside its visual panel. They are for Widgets only.
+  - The side padding of every band in a Lesson pane (the two headers, the Tutor's content and conversation, the composer, the Widget pane) is one value, `--pane-pad`, 14 to 22px with the window. Everything in a pane starts on one edge.
+  - Known exception: the inside of the Tutor pane and of the Lesson's own Widget was built before the scale and keeps a few values off it (such as 5, 7, 9, 10, 15 and 18px). New work uses the scale; those move when that pane is next reworked.
+- Radius: **8px** buttons, inputs · **12px** cards, panes, Widgets · **4px** value tracks, bar segments, the Lesson status tag and the divider's grip · **2 to 3px** a bar's top corners and the small marks that are counted or matched (a legend swatch, the roadmap marks, the basis-point squares), where 4px would round them into pills · **50%** a dot only (a chart marker, a slider thumb).
 - Edges: 1px `--line` borders. **No shadows**, no glows, no gradients.
 - Touch targets: every button, link in a menu, input and slider hit area at least **44px** tall (`--target`).
 
@@ -233,7 +234,7 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
   - The breakpoint is in `em`, so a reader with large text gets the menu sooner instead of a crowded bar.
 
 ### 5.2 Tutor pane
-- The Tutor pane shares the Lesson frame with Workspace. Its header and composer frame a scrollable body when the panes sit side by side.
+- The Tutor pane shares the Lesson frame with Workspace. Its fill is `--surface`. Its header and composer frame a scrollable body when the panes sit side by side. Header, content, conversation and composer share one side padding, `--pane-pad` (§4.3).
 - The header shows the position line "Topic N · Lesson M" with the Lesson status tag (§5.15), then the Lesson title as the page's `h1`. The progress row sits below and wraps on narrow screens. A 2px rule uses `--accent` and weight 600 for the current position, `--chart-2` for a finished one and `--line` for one to come. An engine Lesson shows the Key idea labels from its definition and Review. The present-value Lesson reads its four labels from `lib/lesson.ts` (Goal, Example, Experiment, Checkpoint).
 - Authored content has a heading, the Tutor’s text and a caption saying where progress is kept. An engine Key idea ends with a two-part Checkpoint. The learner submits an answer and a reason. A correct pair opens the next Key idea and resets the Tutor scroll to the top. The final Checkpoint opens Review.
 - Tutor messages appear below the authored content and Checkpoint. Each has a "Tutor" tag (`caption`, `--muted`, Geist) above serif `prose`, with 10px between paragraphs. The authored fallback uses "From the Lesson" as the tag. The pane follows the answer as it streams while the learner is at the bottom. Engine replies use text. Present-value replies can also show a comparison.
@@ -242,15 +243,16 @@ Spacing tokens are named after their size at 1440px. The four small steps are fi
 
 ### 5.3 Widget pane header
 - "Workspace" is an `h2` in small, semibold UI type, with the compact Reset split button on the right in the side-by-side layout. The Lesson title is the page's main heading.
+- The header is at least 52px tall with a 1px `--line` rule under it, and the pane's fill is `--bg`, so a Widget's `--surface` card stands out on it. The Lesson guide frame (§5.14) and the roadmap card set their headers the same way.
 
 ### 5.4 Card
-- `--surface`, 1px `--line`, radius 12px, padding 24px, internal gap 16–18px.
+- `--surface`, 1px `--line`, radius 12px, padding 24px, internal gap 4 to 16px from the spacing scale.
 - Card heading in `h3` (serif). Sub-line in `small`, `--muted`.
 
 ### 5.5 Key number block
-- Label above (`small`, `--muted`), e.g. "Value of the business today".
+- Label above (`caption`, `--muted`), e.g. "Present value today".
 - Number in `key-number`, `--text`. Currency through `Intl.NumberFormat('en-IN')`: `₹91.67`, `₹1,00,000`.
-- Change line below in `caption` shows a signed amount and its reference point, for example `−₹8.33 from the 10% starting rate`. Use the Widget's gain or loss color for direction and a neutral color for zero change.
+- Change line below in `caption` shows a signed amount and its reference point, for example `−₹8.33 vs. the 10% starting rate`. The amount takes the Widget's gain or loss color; no change is said in words, in `--muted`: "No change vs. the 10% starting rate".
 
 ### 5.6 Split bar
 A chart of what a total is made of (`WIDGETS.md` §5.10). When several bars share a chart, use one scale.
@@ -354,7 +356,7 @@ All three are reading-width pages (`page-shell page-content`) and read every Top
 - **Available Lesson:** opens the Lesson workspace (§5.16), with breadcrumbs and the position line. The Tutor introduces and teaches the Lesson.
 
 ### 5.16 Lesson workspace page and pane divider
-The page of an Available Lesson (`/topics/<topic>/<lesson>`) contains the top bar, breadcrumbs back to the Topic, and one shared Lesson frame. The frame spans the available width up to `--workspace-max` (§4.2). The position line and Lesson title sit in the Tutor pane's header. The completion step may offer a compact "Next Lesson" link to the next Available Lesson in catalogue order. Leave the footer and Previous/Next cards to browsing pages.
+The page of an Available Lesson (`/topics/<topic>/<lesson>`) contains the top bar, breadcrumbs back to the Topic, and one shared Lesson frame. The frame spans the available width up to `--workspace-max` (§4.2). It is one shape: a 1px `--line` outline with 12px corners around the Tutor pane (`--surface`), the 8px divider column (`--line`) and the Widget pane (`--bg`). When the panes stack, each is its own 12px-cornered box with a 1px `--line` border, 16px apart, and the divider is gone. The position line and Lesson title sit in the Tutor pane's header. The completion step may offer a compact "Next Lesson" link to the next Available Lesson in catalogue order. Leave the footer and Previous/Next cards to browsing pages.
 
 The route picks the workspace by Lesson id (`lib/lesson-workspaces.ts`). `SplitWorkspace` (`app/split-workspace.tsx`) owns the frame, divider, reset and narrow-screen layout. The shared Lesson engine takes the Tutor text, Widgets and Checkpoints from a definition. The same frame also hosts the present-value workspace. A registered In progress workspace opens for review in local development and Vercel Preview.
 
@@ -498,7 +500,7 @@ The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` 
 - No emoji in UI. Icons are 1.5–1.6px stroke SVGs.
 - No all-caps labels, no letter-spaced eyebrows, no "01 / 02 / 03" numbering unless the content is a real sequence.
 - No color-only meaning: gains/losses always carry a sign or arrow.
-- No raw hex in components; tokens only.
+- No raw hex in a component or its styles. A colour is a site token (§2.1) or a Widget palette colour (`--widget-*`, `WIDGETS.md` §3), and both sets are defined once, in `app/globals.css` (§9.2). Three files restate fixed values because they cannot read CSS: the brand mark's two colours (`lib/brand-mark.ts`), the dark values for generated images (`app/brand-image.tsx`) and the two page colours for the browser's chrome (`lib/theme.ts`). `test/tokens.test.ts` fails when the last two drift from the tokens.
 
 ---
 
@@ -506,7 +508,8 @@ The type, spacing and page tokens (§3.3, §4.1, §4.4) sit in a second `:root` 
 
 A screen is done when:
 
-- [ ] Site chrome uses the tokens in §2.1. Widgets may use their own accessible palettes. Check both themes.
+- [ ] Site chrome uses the tokens in §2.1. A Widget draws its controls, data and formula from the Widget palette, one job per colour (§5.9). Checked in both themes at 375, 768 and 1440px.
+- [ ] The edge of anything operable is `--line-strong`. `--line` only separates, and no border rests in `--muted` (§2.1).
 - [ ] Site accent covers roughly 10% of the chrome or less.
 - [ ] Tutor text is Newsreader `prose`; all UI and numbers are Geist; numbers are tabular.
 - [ ] Sits in the site frame, in a `page-shell` (reading width, up to 1440px) or `page-shell full-width` container. Sizes and gaps come from the §3.3 and §4.4 tokens.
@@ -516,7 +519,7 @@ A screen is done when:
 - [ ] Lesson panes stack cleanly at 375px. The Workspace jump works and content fits without horizontal overflow.
 - [ ] The active Lesson shows the Topic breadcrumb and keeps progression inside the Tutor's completion step.
 - [ ] All interactive elements ≥44px, real `<button>`/`<a>`/`<label>`, visible focus ring.
-- [ ] Text contrast ≥4.5:1, chart marks ≥3:1.
+- [ ] Text contrast ≥4.5:1; chart marks and the edges of controls ≥3:1 (§2.3).
 - [ ] Every chart has direct labels or a legend and a text equivalent.
 - [ ] Topic, Lesson, Widget and Tutor are capitalised in every string a learner reads (§8).
 - [ ] No item from §10.
