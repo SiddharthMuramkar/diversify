@@ -242,7 +242,7 @@ const content: readonly TopicContent[] = [
         id: 'return-on-capital',
         slug: 'return-on-capital',
         title: 'Is the business earning enough on the money put in?',
-        status: 'In progress',
+        status: 'Available',
         minutes: 30,
         goals: [
           'Work out the return earned on owners’ equity and on all capital invested',
