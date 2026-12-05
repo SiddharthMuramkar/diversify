@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { BRAND_MARK } from '@/lib/brand-mark';
 
 // Generated images cannot read CSS custom properties or the bundled woff2 fonts.
-// These restate the dark-theme tokens from globals.css, and assets/fonts holds
-// static Newsreader cuts made from the bundled variable font.
-export const ink = { bg: '#000212', text: '#ffffff', muted: '#b3bcd6' };
+// These restate the dark-theme tokens from globals.css (test/tokens.test.ts
+// fails when they drift), and assets/fonts holds static Newsreader cuts made
+// from the bundled variable font.
+export const ink = { bg: '#05101c', text: '#edf1f6', muted: '#9cabbc' };
 
 // The image routes are prerendered at build time, so each cut is read then.
 async function serifCut(file: string, weight: 400 | 600) {

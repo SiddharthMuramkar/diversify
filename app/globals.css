@@ -1,38 +1,50 @@
-/* Colour tokens. Dark is the default theme; light mirrors it. */
+/* Colour tokens (DESIGN.md §2.1). Dark is the default theme and light mirrors
+   it: one low-chroma ramp, the same hue in both.
+
+   --line draws containers and dividers. --line-strong draws the edge of
+   anything a visitor can operate (an input, a secondary button, a floating
+   menu, a hovered card or link, the pane divider) and the outline of an
+   empty mark; it holds 3:1 on --bg and on --surface. --raised is the hover
+   and selected fill. --muted is for text, never a resting border.
+
+   lib/theme.ts and app/brand-image.tsx restate a few of these values.
+   test/tokens.test.ts fails when they drift or a contrast floor is broken. */
 :root,
 [data-theme="dark"] {
   --font-sans: "Geist Variable";
   --font-serif: "Newsreader Variable";
-  --bg: #000212;
-  --surface: #070d24;
-  --raised: #22396f;
-  --line: #1b2b55;
-  --text: #ffffff;
-  --muted: #b3bcd6;
+  --bg: #05101c;
+  --surface: #0f1c29;
+  --raised: #1c2b3b;
+  --line: #243444;
+  --line-strong: #5b6e83;
+  --text: #edf1f6;
+  --muted: #9cabbc;
   --accent: #ffffff;
-  --on-accent: #000212;
+  --on-accent: #05101c;
   --chart-2: #6e86c2;
   --user: #22396f;
   --user-text: #ffffff;
-  --gain: #6fd49b;
-  --loss: #f4a08f;
+  --gain: #70d8ac;
+  --loss: #ff9bad;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
   --bg: #ffffff;
-  --surface: #f5f7fc;
-  --raised: #e6ebf5;
-  --line: #dce2f0;
-  --text: #000212;
-  --muted: #4b5378;
-  --accent: #000212;
+  --surface: #f4f7fb;
+  --raised: #dee5ed;
+  --line: #d2dae4;
+  --line-strong: #718295;
+  --text: #05101c;
+  --muted: #445466;
+  --accent: #05101c;
   --on-accent: #ffffff;
   --chart-2: #6e86c2;
   --user: #22396f;
   --user-text: #ffffff;
-  --gain: #1b6e45;
-  --loss: #a8352a;
+  --gain: #137253;
+  --loss: #b2374b;
   color-scheme: light;
 }
 
@@ -166,7 +178,6 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   white-space: nowrap;
 }
 
-.split-controls,
 .form-row {
   display: flex;
   flex-wrap: wrap;
@@ -184,7 +195,7 @@ body:has(main .page-shell.full-width) :is(.site-header, .site-footer) > .page-sh
   padding: var(--space-8) var(--space-16);
   color: var(--text);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   cursor: pointer;
   font-size: var(--text-small);
@@ -316,7 +327,7 @@ main:focus { outline: none; }
   max-inline-size: min(24rem, calc(100vw - 2 * var(--gutter)));
   padding: var(--space-8);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-card);
 }
 
@@ -360,6 +371,8 @@ main:focus { outline: none; }
   text-underline-offset: 3px;
 }
 
+.topics-menu-all { text-decoration-thickness: 1px; }
+.topics-menu-all:hover { text-decoration-thickness: 2px; }
 .topics-menu-all[aria-current] { font-weight: 600; }
 
 /* The small-screen menu: a modal dialog that fills the screen. */
@@ -486,9 +499,10 @@ main:focus { outline: none; }
 }
 
 .not-found { display: grid; gap: var(--space-48); }
-.not-found h1 { margin-block: var(--space-4) var(--space-16); }
-.not-found-lede { max-inline-size: var(--measure); color: var(--muted); }
-.not-found-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-24); }
+/* The page opens as every page does: a line, the title, one muted sentence. */
+.not-found-intro { display: grid; gap: var(--space-16); justify-items: start; }
+.not-found-intro .prose { color: var(--muted); }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-8); }
 .not-found-topics h2 { margin-block-end: var(--space-12); font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
 
 .not-found-topics ul {
@@ -509,7 +523,9 @@ main:focus { outline: none; }
 .about-header .prose { color: var(--muted); }
 
 /* One row per section: its heading, then its content. From 60em they sit
-   side by side, so a wide page is not one thin column. */
+   side by side, so a wide page is not one thin column. Running text keeps
+   to the measure; a figure (the Lesson guide frame, the roadmap, the note)
+   takes the whole column. */
 .about-section {
   display: grid;
   gap: var(--space-24);
@@ -520,31 +536,24 @@ main:focus { outline: none; }
 .about-section:last-child { padding-block-end: var(--space-24); }
 .about-body { display: grid; gap: var(--space-24); min-inline-size: 0; justify-items: start; }
 .about-body > * { min-inline-size: 0; }
-.about-body > :is(ul, ol, .about-note) { justify-self: stretch; }
+.about-body > :is(ul, ol, .about-note, .about-roadmap, .lesson-guide) { justify-self: stretch; }
 .about-body > h3 { margin-block-start: var(--space-16); }
 .about-prose { display: grid; gap: var(--space-16); }
 .about-prose a { color: var(--text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .about-prose a:hover { text-decoration-thickness: 2px; }
-.about :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.about :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
 
-.about-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-16); }
-
-.about-card {
-  display: grid;
-  align-content: start;
-  gap: var(--space-8);
-  padding: var(--space-24);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.about-card p { color: var(--muted); }
-
-.about-principles { display: grid; }
+/* The principles: a rule between them. Each is its name over its paragraph,
+   and from 42rem of list its name beside its paragraph, so the paragraph
+   ends where the figures on this page end. */
+.about-principles { container: principles / inline-size; display: grid; }
 .about-principles li { display: grid; gap: var(--space-8); padding-block: var(--space-24); border-block-start: 1px solid var(--line); }
 .about-principles li:first-child { padding-block-start: 0; border-block-start: 0; }
 .about-principles li:last-child { padding-block-end: 0; }
+
+@container principles (min-width: 42rem) {
+  .about-principles li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--space-24); align-items: baseline; }
+}
 
 .about-note {
   padding: var(--space-24);
@@ -555,26 +564,38 @@ main:focus { outline: none; }
   text-wrap: pretty;
 }
 
-.about-roadmap-total { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
-
-/* The card is a size container: below 38rem of card every row puts its marks
-   under its title, and from 38rem every row keeps them on the right. One rule
-   for all five rows, so a long title never wraps a row on its own. */
+/* The roadmap: one card. Its header gives the total, set as a pane header
+   is (.workspace-header); under it, one row per Topic. The card is a size
+   container, so every row takes the same shape at a given width. */
 .about-roadmap {
   container: roadmap / inline-size;
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-8);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 
-.about-roadmap-link {
+/* The header's text lines up with the rows' text: 8px of list padding plus
+   16px of row padding. */
+.about-roadmap-total {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-8) var(--space-24);
+  align-items: center;
+  min-block-size: calc(var(--target) + .5rem);
+  padding: var(--space-8) calc(var(--space-8) + var(--space-16));
+  border-block-end: 1px solid var(--line);
+  font: 600 var(--text-small) / 1.25 var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-roadmap-list { display: grid; gap: var(--space-4) var(--space-24); padding: var(--space-8); }
+
+/* A row is one link. Narrow: "Topic N" and the count on one line, the title
+   under them, the marks under the title. */
+.about-roadmap-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "number count" "title title" "meter meter";
+  column-gap: var(--space-12);
+  row-gap: 2px;
   min-block-size: var(--target);
   padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-control);
@@ -583,46 +604,168 @@ main:focus { outline: none; }
 }
 
 .about-roadmap-link:hover { background: var(--raised); }
-.about-roadmap-name { display: grid; gap: 2px; }
-.about-roadmap-number, .about-roadmap-count { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.about-roadmap-number, .about-roadmap-count { color: var(--muted); font-size: var(--text-caption); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.about-roadmap-number { grid-area: number; }
+.about-roadmap-count { grid-area: count; text-align: end; }
 .about-roadmap-link:hover :is(.about-roadmap-number, .about-roadmap-count) { color: var(--text); }
-.about-roadmap-title { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
-.about-roadmap-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+.about-roadmap-title { grid-area: title; font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
 
-/* One mark per Lesson, filled when the Lesson is Available. The count beside
-   it says the same thing in words, so the marks are hidden from readers. */
-.about-roadmap-meter { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--muted); border-radius: 2px; }
+/* One mark per Lesson, filled when the Lesson is Available. A mark is 16px
+   wide where the longest Topic's marks fit on one line at that width, and
+   narrower where they would not: --roadmap-marks is that Topic's number of
+   Lessons (set on the list). Every row uses the same width, so the lengths
+   of two rows can be compared, and no row of marks ever wraps. */
+.about-roadmap-meter { grid-area: meter; display: flex; gap: var(--space-4); min-inline-size: 0; margin-block-start: var(--space-8); }
+.about-roadmap-meter span {
+  flex: none;
+  inline-size: min(1rem, (100% - (var(--roadmap-marks, 15) - 1) * var(--space-4)) / var(--roadmap-marks, 15));
+  block-size: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+}
 .about-roadmap-meter [data-status="Available"] { background: var(--accent); border-color: var(--accent); }
+/* On the hovered row's raised fill the resting outline drops under 3:1. */
+.about-roadmap-link:hover .about-roadmap-meter span:not([data-status="Available"]) { border-color: var(--muted); }
 
-@container roadmap (min-width: 38rem) {
-  .about-roadmap-link { flex-direction: row; align-items: center; justify-content: space-between; }
-  .about-roadmap-name { flex: 1 1 0; min-inline-size: 0; }
-  .about-roadmap-status { flex: none; flex-wrap: nowrap; }
+/* Under a contrast theme every author fill is replaced by the page colour,
+   so a filled mark is redrawn in a system colour: the link's own, which the
+   marks' outlines already take there. */
+@media (forced-colors: active) {
+  .about-roadmap-meter [data-status="Available"] { background: LinkText; }
+}
+
+/* Wide: the title, the marks and the count each take a column that all five
+   rows share (subgrid). The title column is as wide as the longest title, so
+   no title wraps; the marks start level after it, so their lengths compare
+   the Topics; the counts end level at the card's edge. At 48rem a mark is
+   still about 11.5px wide, a bar. Below that the marks in such a row would
+   be nearly square, so the rows stay stacked. */
+@container roadmap (min-width: 48rem) {
+  .about-roadmap-list { grid-template-columns: fit-content(55%) minmax(0, 1fr) auto; }
+  .about-roadmap-list > li, .about-roadmap-link { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .about-roadmap-link { grid-template-areas: "number meter count" "title meter count"; column-gap: var(--space-24); }
+  .about-roadmap-meter, .about-roadmap-count { align-self: center; }
+  .about-roadmap-meter { margin-block-start: 0; }
 }
 
 @media (min-width: 60em) {
   .about-section { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-48); }
+  /* The heading stays in view, under the bar, while its section is read. */
+  .about-section > h2 { position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); align-self: start; }
+}
+
+/* On a very short window the bar is not pinned, and the heading should not be. */
+@media (max-height: 26em) {
+  .about-section > h2 { position: static; }
+}
+
+/* ---- The Lesson guide frame (DESIGN.md §5.14 and §5.17) ----
+
+   "How a Lesson works", drawn as the Lesson workspace in miniature
+   (app/_topics/lesson-guide-frame.tsx). One frame holds two panes: the Tutor
+   pane on --surface and the Workspace pane on --bg, as in a Lesson. The seam
+   between them is the frame's own --line fill showing through an 8px gap, the
+   width of the real divider's column. A pane's title is its header, set as
+   the Workspace header is. The panes stack below 30rem of their own width:
+   the frame is never narrower than that beside the landing page's head, so
+   it does not stack again once a window is wide enough for two columns. */
+.lesson-guide { container: lesson-guide / inline-size; min-inline-size: 0; }
+
+.lesson-guide-frame {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: clip;
+}
+
+.lesson-guide-pane { display: grid; grid-template-rows: auto 1fr; min-inline-size: 0; background: var(--bg); }
+.lesson-guide-pane[data-pane="tutor"] { background: var(--surface); }
+
+.lesson-guide-pane-title {
+  display: flex;
+  align-items: center;
+  min-block-size: calc(var(--target) + .5rem);
+  padding: var(--space-8) var(--space-24);
+  border-block-end: 1px solid var(--line);
+  font: 600 var(--text-small) / 1.25 var(--font-sans), system-ui, sans-serif;
+}
+
+.lesson-guide-pane p { max-inline-size: var(--measure); padding: var(--space-16) var(--space-24) var(--space-24); color: var(--muted); text-wrap: pretty; }
+.lesson-guide-pane[data-pane="tutor"] p { font: 400 var(--text-prose) / 1.65 var(--font-serif), Georgia, serif; }
+
+/* Side by side the frame keeps a window's proportions, each pane with room
+   under its text as a real pane has. */
+@container lesson-guide (min-width: 30rem) {
+  .lesson-guide-frame { grid-template-columns: repeat(2, minmax(0, 1fr)); min-block-size: 12rem; }
 }
 
 /* ---- Landing Widgets (ticket #10, WIDGETS.md §2 to §5 and §14) ----
 
-   A landing Widget sits in the shared Widget shell (app/widget-shell.tsx):
-   .widget-shell is the size container `widget`, and .widget draws the card and
-   its padding. These rules only add the landing Widget's parts, and let the card
-   fill its slot so takeaways line up when Widgets share a row. */
+   A landing Widget is built from the parts a Lesson's Widget is built from:
+   the shell, header, controls, visual panel and explanation are the shared
+   rules under "The Widget shell" further down. This section adds only what
+   the landing page needs: the card fills its slot, so two Widgets in a row
+   end level, and the marks of the three charts that only these Widgets draw. */
 .landing-widget > .widget { display: flex; flex-direction: column; block-size: 100%; }
+/* The slot sets the width. The shell's 760px maximum is a Lesson pane's rule:
+   here it would stop a card short of the edge the section's rule and the
+   Topic cards share, wherever one column is wider than that. */
+.widget-shell.landing-widget { max-inline-size: none; }
+.landing-widget .widget-header h3 { font-size: clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem); }
+.landing-widget .widget-header p { max-inline-size: var(--measure); }
+
+/* The reset's label, not its hit area, lines up with the card's right edge. */
+.landing-widget .widget-header-row .button { margin-inline-end: calc(-1 * var(--space-8)); }
+
+/* The signed change always takes the line under the key number, and the note
+   of a second readout the line under its value. Left to wrap on their own
+   they would jump beside the number and back as its digits change while a
+   slider is dragged, and move the chart with them. A fixed value never
+   changes, so its note may sit beside it. */
+.landing-widget .key-number,
+.landing-widget .value-readout:not(.value-readout-fixed) .value-secondary { flex-basis: 100%; }
+
+/* The panel takes the height the card has left, and its readout starts at
+   the panel's top. Two Widgets in a row then have their key numbers level
+   wherever their headers are the same height (a title that wraps to a second
+   line sets its Widget one line lower), and a key number stays where it is
+   while a slider is dragged, however the sentence under it, or the height of
+   the row, changes. While the explanation is under the chart, the spare
+   height goes between the two, so the explanations of a row line up at the
+   foot.
+
+   A stacked panel keeps its explanation under the chart at every width: two
+   value tracks read across the whole panel, and with the explanation beside
+   them the panel would stand half empty and the formula break in two. */
+.landing-widget .widget-visual { flex: 1; grid-template-rows: 1fr auto; }
+
+@container widget (min-width: 620px) {
+  .landing-widget .widget-visual { grid-template-rows: none; }
+  .landing-widget .widget-visual-stacked { grid-template-columns: none; grid-template-rows: 1fr auto; }
+  .landing-widget .widget-visual-stacked .widget-explanation { border-inline-start: 0; padding-inline-start: 0; border-block-start: 1px solid var(--line); padding-block-start: var(--space-12); }
+}
+
+/* A field holding something it cannot use. The message under it says what
+   to type; red stays for a signed loss (WIDGETS.md §3). */
+.landing-widget .text-input[aria-invalid="true"] { border-color: var(--text); }
+
+/* A label keeps 4px clear of its control, so the focus ring around the
+   control (4px out) never meets the tail of a "y", "g" or "p" in the label. */
+.landing-widget :is(.range-field, .rate-fields > div) > .field-label { margin-block-end: var(--space-4); }
 
 /* The eyebrow of every Widget, on the landing page and in a Lesson: its Topic,
-   as a link. The link is 44px tall; the negative margins take the extra height
-   back, so the eyebrow sits where a line of caption text would. */
-.landing-widget-header { display: grid; justify-items: start; gap: var(--space-4); }
+   as a link, 44px tall. It shares the header's first row with the reset
+   (.widget-header-row, under "The Widget shell"). */
 .widget-topic {
   display: flex;
   inline-size: fit-content;
   align-items: center;
   min-block-size: var(--target);
-  margin-block: calc(-1 * var(--space-12)) calc(-1 * var(--space-4));
   color: var(--muted);
   font-size: var(--text-caption);
   text-decoration: underline;
@@ -630,112 +773,73 @@ main:focus { outline: none; }
   text-underline-offset: 3px;
 }
 .widget-topic:hover { color: var(--text); text-decoration-color: currentColor; }
-.landing-widget-header h3 { font: 500 clamp(1.375rem, 1.1rem + 1.6cqi, 1.875rem) / 1.2 var(--font-serif), Georgia, serif; }
-.landing-widget-description { max-inline-size: 62ch; color: var(--muted); font-size: var(--text-chat); line-height: 1.6; }
 
-.landing-widget-controls { display: grid; gap: var(--space-8) 20px; }
-.landing-widget-field { display: grid; align-content: end; gap: 2px; min-inline-size: 0; }
-.landing-widget-label { display: flex; justify-content: space-between; gap: var(--space-8); font-size: var(--text-small); line-height: 1.57; }
-.landing-widget-value { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.landing-widget-field input[type="range"] { display: block; inline-size: 100%; min-block-size: var(--target); margin: 0; accent-color: var(--accent); cursor: pointer; }
-.landing-widget-input {
-  inline-size: 100%;
-  min-block-size: var(--target);
-  padding: var(--space-8) var(--space-12);
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  font-variant-numeric: tabular-nums;
+/* Compound growth: one bar per year, spread along the years and never wider
+   than 24px. Each bar is a stack, from the baseline up: what was put in,
+   growth on that sum, growth on earlier growth.
+
+   A bar is always as tall as its value, and each band takes its exact share
+   of it, so no band has a minimum size and none grows into another's room.
+   The two bands above give up 2px at the foot (a clear border), so that two
+   palette colours never touch. A band needs 2% of the chart's height, about
+   3px, for that gap and 1px of colour: `growthBands` (lib/widget-maths.ts)
+   draws a thinner one as part of the band under it. Only the bar's top is
+   rounded. */
+.growth-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; block-size: 9rem; border-block-end: 1px solid var(--line); }
+.growth-bar { display: flex; flex: 1 1 0; flex-direction: column-reverse; min-inline-size: 2px; max-inline-size: 1.5rem; }
+.growth-bar > span { flex: none; background: var(--tone); }
+.growth-bar > span + span { border-block-end: 2px solid transparent; background-clip: padding-box; }
+.growth-bar > span:last-child { border-radius: 2px 2px 0 0; }
+
+/* Basis points: 100 squares make 1%. An empty square is outlined in
+   --line-strong, so all 100 can be counted in both themes. The readouts sit
+   over the squares, and beside them from 470px of Widget width until the
+   explanation moves beside the panel at 620px and takes that room. */
+.bps-layout { display: grid; gap: var(--space-16); }
+
+@container widget (470px <= width < 620px) {
+  .bps-layout { grid-template-columns: minmax(0, 1fr) auto; }
 }
-.landing-widget-input[aria-invalid] { border-color: var(--muted); }
-.landing-widget-error { grid-column: 1 / -1; color: var(--muted); font-size: var(--text-caption); }
 
-@supports not (accent-color: white) {
-  .landing-widget-field input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
-  .landing-widget-field input[type="range"]::-webkit-slider-runnable-track { block-size: 6px; background: var(--chart-2); border-radius: 4px; }
-  .landing-widget-field input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; block-size: 20px; inline-size: 20px; margin-block-start: -7px; border-radius: 50%; background: var(--accent); }
-}
-
-.landing-widget-result {
-  display: grid;
-  gap: var(--space-16);
-  padding: 16px 20px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.landing-widget-primary, .landing-widget-secondary { display: grid; align-content: end; gap: 2px; min-inline-size: 0; }
-.landing-widget-secondary { padding-block-start: var(--space-16); border-block-start: 1px solid var(--line); }
-.landing-widget-result-label, .landing-widget-note { color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
-.landing-widget-key {
-  display: block;
-  color: var(--accent);
-  font: 600 clamp(2.25rem, 1.9rem + 2cqi, 2.75rem) / 1.15 var(--font-sans), system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.landing-widget-secondary-value { font: 600 1.5rem / 1.2 var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-
-.landing-widget-figure { display: grid; gap: var(--space-8); min-inline-size: 0; }
-.landing-widget-chart-head, .landing-widget-axis, .landing-widget-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-16);
-  color: var(--muted);
-  font-size: var(--text-caption);
-  line-height: 1.54;
-  font-variant-numeric: tabular-nums;
-}
-.landing-widget-caption { color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
-.landing-widget-takeaway { margin-block-start: auto; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; }
-
-/* Present value: today against the payment, as two bars on a zero baseline,
-   the same height as the compound-growth chart so a row of Widgets balances. */
-.pv-plot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
-.pv-cell { display: flex; align-items: flex-end; justify-content: center; block-size: 9rem; padding-inline: var(--space-8); border-block-end: 1px solid var(--line); }
-.pv-bar { display: block; inline-size: min(100%, 8rem); background: var(--chart-2); border-radius: 3px 3px 0 0; }
-.pv-bar[data-series="main"] { background: var(--accent); }
-.pv-label { display: grid; justify-items: center; color: var(--muted); font-size: var(--text-caption); line-height: 1.54; font-variant-numeric: tabular-nums; }
-.pv-label strong { color: var(--text); font-weight: 600; }
-
-/* Compound growth: one bar per year, the last in the accent. */
-.growth-bars { display: flex; align-items: flex-end; gap: 3px; block-size: 9rem; border-block-end: 1px solid var(--line); }
-.growth-bar { flex: 1 1 0; min-inline-size: 2px; background: var(--chart-2); border-radius: 2px 2px 0 0; }
-.growth-bar[data-series="main"] { background: var(--accent); }
-
-/* Basis points: 100 squares make 1%. An empty square is outlined in --muted,
-   so all 100 can be counted in both themes. */
-.bps-figure { justify-items: start; }
 .bps-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; inline-size: 13.5rem; max-inline-size: 100%; aspect-ratio: 1; }
-.bps-square { border: 1px solid var(--muted); border-radius: 2px; }
-.bps-square[data-filled] { background: var(--accent); border-color: var(--accent); }
+.bps-square { border: 1px solid var(--line-strong); border-radius: 2px; }
+.bps-square[data-filled] { background: var(--widget-primary); border-color: var(--widget-primary); }
 
 /* Diversification: volatility of the mix against the share in asset A. The SVG
-   stretches to the plot; the marker and labels are HTML so they never scale. */
-.landing-widget-legend { justify-content: flex-start; }
-.landing-widget-legend > span { display: inline-flex; align-items: center; gap: var(--space-8); }
-.mix-swatch { display: inline-block; inline-size: 1.25rem; border-block-start: 2px solid var(--accent); }
-.mix-swatch[data-series="compare"] { border-block-start: 2px dashed var(--muted); }
+   stretches to the plot; the marker, the gap and the labels are HTML, so they
+   never scale. The mix is the solid line, moving in step the dashed one, and
+   the risk the mix removes is the short bar that joins them. */
 .mix-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 9rem auto; column-gap: var(--space-8); }
 .mix-y { position: relative; min-inline-size: 2.25rem; color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
 .mix-y span { position: absolute; inset-inline-end: 0; translate: 0 -50%; line-height: 1; }
 .mix-plot { position: relative; border-block-end: 1px solid var(--line); }
 .mix-plot svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
-.mix-line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mix-line[data-series="main"] { stroke: var(--accent); }
-.mix-line[data-series="compare"] { stroke: var(--muted); stroke-dasharray: 5 4; }
+.mix-line { fill: none; stroke: var(--tone); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mix-line[data-tone="reference"] { stroke-dasharray: 5 4; }
 .mix-guide { position: absolute; inset-block: 0; border-inline-start: 1px solid var(--line); }
-.mix-marker { position: absolute; inline-size: 10px; block-size: 10px; translate: -50% -50%; background: var(--accent); border-radius: 50%; }
+.mix-gap { position: absolute; inline-size: 4px; translate: -50% 0; background: var(--widget-risk); }
+/* The dot wears a ring of the panel's own colour, so the lines stop short of it. */
+.mix-marker {
+  position: absolute;
+  inline-size: 14px;
+  block-size: 14px;
+  translate: -50% -50%;
+  background: var(--widget-primary);
+  border: 2px solid var(--bg);
+  border-color: color-mix(in srgb, var(--widget-primary) 5%, var(--bg));
+  border-radius: 50%;
+}
 .mix-x { grid-column: 2; padding-block-start: var(--space-4); }
 
-@container widget (min-width: 600px) {
-  .landing-widget-controls { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .landing-widget-controls.bps-controls { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) 11rem; }
-  .landing-widget-result:has(.landing-widget-secondary) { grid-template-columns: minmax(0, 1fr) 13rem; align-items: end; }
-  .landing-widget-secondary { padding-block-start: 0; padding-inline-start: 20px; border-block-start: 0; border-inline-start: 1px solid var(--line); }
-  .bps-figure { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--space-24); }
+/* Under a contrast theme every author fill is replaced by the page colour, so
+   a mark drawn by its fill alone would vanish. The filled marks are redrawn in
+   the text colour and the gap between two bands in the page colour. An SVG
+   stroke is not replaced, so the two lines are set too: solid against dashed
+   still tells them apart. */
+@media (forced-colors: active) {
+  .growth-bar > span, .bps-square[data-filled], .mix-gap, .mix-marker { background: CanvasText; }
+  .growth-bar > span + span { border-block-end-color: Canvas; }
+  .mix-line { stroke: CanvasText; }
 }
 
 /* ---- Topics index, Topic page, Lesson page (ticket #6, DESIGN.md §5.15) ---- */
@@ -775,7 +879,7 @@ main:focus { outline: none; }
   white-space: nowrap;
 }
 
-.status-tag[data-status="Available"] { border-color: var(--muted); color: var(--text); font-weight: 600; }
+.status-tag[data-status="Available"] { border-color: var(--line-strong); color: var(--text); font-weight: 600; }
 
 .lesson-position {
   display: flex;
@@ -803,7 +907,7 @@ main:focus { outline: none; }
   text-decoration: none;
 }
 
-.previous-next-link:hover { background: var(--raised); }
+.previous-next-link:hover { background: var(--raised); border-color: var(--line-strong); }
 .previous-next-label { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
 .previous-next-link:hover .previous-next-label { color: var(--text); }
 .previous-next-title { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; text-wrap: balance; }
@@ -832,7 +936,7 @@ main:focus { outline: none; }
 .topic-card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
 .topic-card-link:focus-visible { outline: none; }
 .topic-card:has(.topic-card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.topic-card:has(.topic-card-link:hover) { border-color: var(--muted); }
+.topic-card:has(.topic-card-link:hover) { border-color: var(--line-strong); }
 .topic-card:has(.topic-card-link:hover) .topic-card-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .topic-card-description { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
 .topic-card-meta { margin-block-start: var(--space-4); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
@@ -840,7 +944,9 @@ main:focus { outline: none; }
 @media (min-width: 60em) {
   .topic-card { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-48); }
   .topic-card > * { grid-column: 1; }
-  .topic-card-meta { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 0; color: var(--muted); }
+  /* The count shares the first line with "Topic N", on its baseline. */
+  .topic-card :is(.eyebrow, .topic-card-meta) { align-self: baseline; }
+  .topic-card-meta { grid-column: 2; grid-row: 1; margin: 0; color: var(--muted); }
 }
 
 /* The pages. */
@@ -907,6 +1013,8 @@ main:focus { outline: none; }
 }
 
 .lesson-row:has(.lesson-row-link:hover) :is(.lesson-row-number, .lesson-minutes, .status-tag) { color: var(--text); }
+/* On the hovered row's raised fill a --line border disappears. */
+.lesson-row:has(.lesson-row-link:hover) .status-tag { border-color: var(--line-strong); }
 .lesson-row-link { color: var(--text); text-decoration: none; }
 .lesson-row-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-control); }
 .lesson-row-link:focus-visible { outline: none; }
@@ -916,7 +1024,9 @@ main:focus { outline: none; }
 }
 
 .key-ideas ul { display: grid; margin: 0; padding: 0; list-style: none; }
-.key-ideas li { padding-block: var(--space-16); border-block-start: 1px solid var(--line); }
+/* The rule between two Key ideas spans the column, as the card under them
+   does; the padding at the end keeps the text itself to the measure. */
+.key-ideas li { max-inline-size: none; padding-block: var(--space-16); padding-inline-end: max(0px, 100% - var(--measure)); border-block-start: 1px solid var(--line); }
 .key-ideas li:first-child { padding-block-start: 0; border-block-start: 0; }
 .key-ideas li:last-child { padding-block-end: 0; }
 
@@ -935,9 +1045,26 @@ main:focus { outline: none; }
 .nearest-lesson-title { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; text-wrap: balance; }
 .nearest-lesson .button { margin-block-start: var(--space-12); }
 
+/* From 40em the button sits beside the three lines, at the card's far edge. */
+@media (min-width: 40em) {
+  .nearest-lesson { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-24); align-items: center; }
+  .nearest-lesson > * { grid-column: 1; }
+  .nearest-lesson .button { grid-column: 2; grid-row: 1 / span 3; margin-block-start: 0; }
+}
+
 @media (min-width: 60em) {
   .topic-page-body, .lesson-page-body { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
   .nearest-lesson { grid-column: 2; }
+  /* The left part stays in view, under the bar, while the longer right part
+     is read, as the section headings of the About page do. */
+  :is(.topic-page-body, .lesson-page-body) > .outcomes { position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); }
+  /* It runs beside both parts on the right, so it stays for both. */
+  .lesson-page-body:has(> .nearest-lesson) > .outcomes { grid-row: span 2; }
+}
+
+/* On a very short window the bar is not pinned, and this should not be. */
+@media (max-height: 26em) {
+  :is(.topic-page-body, .lesson-page-body) > .outcomes { position: static; }
 }
 
 /* ---- Landing page (ticket #9, DESIGN.md §5.17) ---- */
@@ -993,16 +1120,18 @@ main:focus { outline: none; }
 .landing-total { font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
 /* The Widget slots. Each slot is a size container, so the Widget in it lays
-   itself out by the slot's width, not the window's. */
-.landing-widgets { display: grid; gap: var(--space-16); }
+   itself out by the slot's width, not the window's. The grid counts its own
+   columns: two as soon as each slot can be 470px wide, the width at which a
+   Widget's two sliders sit side by side (the Widget shell's rule), and one
+   below that. So a Widget never goes back to stacked sliders as the window
+   widens, whatever a scrollbar takes from the window. Never three: a slot is
+   also at least 34% of the grid, however wide the page is drawn. */
+.landing-widgets { display: grid; gap: var(--space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, max(470px, 34%)), 1fr)); }
 .landing-widget-slot { display: grid; min-inline-size: 0; container: landing-widget / inline-size; }
 
-/* The guide card mirrors the two panes of the Lesson workspace. */
-.landing-lesson { display: grid; gap: var(--space-32); justify-items: start; }
-.landing-pair { display: grid; justify-self: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
-.landing-pair li { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-24); }
-.landing-pair li + li { border-block-start: 1px solid var(--line); }
-.landing-pair p { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
+/* How a Lesson works: the Lesson guide frame, the closing lines, the button. */
+.landing-lesson { display: grid; gap: var(--space-24); justify-items: start; }
+.landing-lesson > .lesson-guide { justify-self: stretch; }
 
 .landing-closing {
   display: grid;
@@ -1018,21 +1147,18 @@ main:focus { outline: none; }
 .landing-closing .landing-actions { margin-block-start: var(--space-8); }
 
 @media (min-width: 40em) {
-  .landing-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .landing-pair li + li { border-block-start: 0; border-inline-start: 1px solid var(--line); }
   .landing-closing { padding-inline: var(--space-48); }
 }
 
 @media (min-width: 60em) {
   .landing-section-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
-  .landing-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Beside the head the Topic cards are narrower than on the Topics index,
      so each keeps its count under its description. */
   .landing .topic-card { grid-template-columns: minmax(0, 1fr); }
   .landing .topic-card-meta { grid-column: 1; grid-row: auto; margin-block-start: var(--space-4); color: var(--text); }
 
-  /* The Topics: the head stays in the left column, in view, while the five
-     cards run down the right. */
+  /* The Topics and How a Lesson works: the head stays in the left column, in
+     view, while the content runs down the right. */
   .landing-section.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
   .landing-section.split .landing-section-head { grid-template-columns: minmax(0, 1fr); position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); }
 }
@@ -1057,6 +1183,9 @@ main:focus { outline: none; }
    to page instant. Scrolling that follows keyboard focus does not glide.
 
    Blocks rise 12px and fade in as they cross the bottom edge of the window.
+   A section head only fades: it holds the heading an in-page link scrolls
+   to, and a translate held while the head is off-screen would move that
+   target, so the link would stop 12px short of its place under the bar.
    The animation is tied to the scroll position, not to a clock or a script,
    and the hidden state lives only in the keyframes. So a browser without
    scroll-driven animations, a visitor without JavaScript and a visitor who
@@ -1069,23 +1198,27 @@ main:focus { outline: none; }
      window does not animate the page on every press. */
   html:has(:focus-visible) { scroll-behavior: auto; }
 
-  /* A live value may ease to its new size (DESIGN.md §7). */
-  .pv-bar { transition: block-size 150ms ease-out; }
-
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes landing-reveal {
       from { opacity: 0; translate: 0 0.75rem; }
     }
 
+    @keyframes landing-fade {
+      from { opacity: 0; }
+    }
+
     .landing-section-head,
     .landing-widget-slot,
     .landing .topic-list > li,
-    .landing-pair,
+    .landing .lesson-guide,
     .landing-closing {
       animation: landing-reveal linear backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 9rem;
     }
+
+    /* After the rule above, which it overrides at the same specificity. */
+    .landing-section-head { animation-name: landing-fade; }
   }
 }
 
@@ -1129,6 +1262,10 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 
 .lesson-layout {
   --split-track: 8px;
+  /* The side padding of every band in both panes: the two headers, the
+     Tutor's content and conversation, the composer and the Widget pane. One
+     value, so everything in a pane starts on one edge. */
+  --pane-pad: clamp(14px, 1.5vw, 22px);
   display: grid;
   grid-template-columns: clamp(320px, var(--tutor-width, calc((100% - var(--split-track)) / 2)), calc(100% - var(--split-track) - 440px)) var(--split-track) minmax(0, 1fr);
   min-block-size: 0;
@@ -1150,9 +1287,10 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 
 .lesson-panel-header,
 .lesson-content,
+.chat-log,
 .composer,
 .workspace-header,
-.workspace-scroll { padding-inline: clamp(14px, 1.5vw, 22px); }
+.workspace-scroll { padding-inline: var(--pane-pad); }
 
 .lesson-panel-header {
   padding-block: 12px;
@@ -1165,12 +1303,11 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   letter-spacing: 0;
 }
 
-.eyebrow, .field-label, .save-status, .source-link, .phase-item {
+.eyebrow, .field-label, .save-status, .phase-item {
+  color: var(--muted);
   font-size: var(--text-caption);
   line-height: 1.45;
 }
-
-.eyebrow, .field-label, .save-status, .source-link, .phase-item { color: var(--muted); }
 
 .phase-list {
   display: grid;
@@ -1228,20 +1365,23 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   min-inline-size: 44px;
   max-inline-size: 100%;
   padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   color: var(--text);
   background: var(--bg);
 }
 
+/* A hint is text, so it takes the muted token and not the browser's grey,
+   which falls under 4.5:1 on the dark page. Firefox would dim it further. */
+.text-input::placeholder { color: var(--muted); opacity: 1; }
+
 .composer .text-input { flex: 1 1 auto; inline-size: 100%; }
-.chat-log { display: grid; gap: 15px; padding-inline: clamp(16px, 2.1vw, 24px); padding-block: 10px 18px; }
+.chat-log { display: grid; gap: 15px; padding-block: 10px 18px; }
 .chat-log:empty { display: none; }
 .chat-turn { display: grid; gap: 10px; }
 .chat-user { justify-self: end; padding: 9px 12px; max-inline-size: 90%; border-radius: 12px 12px 4px 12px; background: var(--user); color: var(--user-text); font-size: var(--text-chat); line-height: 1.47; }
 .chat-tutor > .eyebrow { margin-bottom: 4px; }
 .chat-tutor .button { margin-top: 5px; }
-.source-link { display: inline-flex; align-items: center; min-block-size: 44px; text-underline-offset: 3px; }
 .tutor-notice { color: var(--muted); font-size: var(--text-small); margin-block-start: 7px; }
 
 /* The visible seam is narrow. The separator has a 44px hit area over it. */
@@ -1266,7 +1406,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   inset-block: 0;
   inset-inline-start: calc(50% - .5px);
   inline-size: 1px;
-  background: var(--muted);
+  background: var(--line-strong);
 }
 
 .splitter-grip {
@@ -1274,7 +1414,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   inline-size: 10px;
   block-size: 34px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
 }
 
@@ -1283,7 +1423,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   content: "";
   position: absolute;
   inset: 8px 2px;
-  border-inline: 1px solid var(--muted);
+  border-inline: 1px solid var(--line-strong);
 }
 
 .splitter:hover::before { background: var(--muted); }
@@ -1371,6 +1511,24 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .widget-header-row .widget-topic { min-inline-size: 0; margin-block: 0; }
 .widget-header-row .button { flex-shrink: 0; padding-inline: var(--space-8); color: var(--muted); font-size: var(--text-caption); }
 
+/* One name for each palette colour, set as an attribute where a mark, a
+   swatch or a signed number needs it: data-tone="primary" for what the learner
+   moves, "reference" for what stays fixed, "gain" and "loss" for a signed
+   change, "risk" for risk. A rule then draws with var(--tone). */
+.widget [data-tone="primary"] { --tone: var(--widget-primary); }
+.widget [data-tone="reference"] { --tone: var(--widget-reference); }
+.widget [data-tone="gain"] { --tone: var(--widget-gain); }
+.widget [data-tone="loss"] { --tone: var(--widget-loss); }
+.widget [data-tone="risk"] { --tone: var(--widget-risk); }
+
+/* A slider anywhere in a Widget: the Widget's own colour, a 44px hit area, the
+   full width of its field. */
+.widget input[type="range"] { display: block; inline-size: 100%; min-block-size: 44px; margin: 0; accent-color: var(--widget-primary); }
+
+/* Sliders with no exact field beside them: one to a row, and side by side
+   once the Widget is 470px wide (set below). */
+.widget-controls { display: grid; gap: var(--space-8) 20px; }
+
 .rate-fields { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) minmax(6em, 18%); gap: 2px var(--space-12); }
 .range-field { min-inline-size: 0; }
 .rate-fields .field-label { display: block; }
@@ -1378,13 +1536,21 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .rate-fields .text-input { inline-size: 100%; font-variant-numeric: tabular-nums; }
 .field-error { grid-column: 1 / -1; font-size: var(--text-caption); color: var(--muted); }
 
+/* A slider's label with its live value at the far end of the same line. */
+.field-label.field-label-row { display: flex; justify-content: space-between; gap: var(--space-8); }
+.field-value { color: var(--widget-primary); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 @supports not (accent-color: white) {
-  .rate-fields input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
-  .rate-fields input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--line); border-radius: 4px; }
-  .rate-fields input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; height: 20px; width: 20px; margin-top: -7px; border-radius: 50%; background: var(--widget-primary); }
+  .widget input[type="range"], .rate-fields input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+  .widget input[type="range"]::-webkit-slider-runnable-track, .rate-fields input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--line); border-radius: 4px; }
+  .widget input[type="range"]::-webkit-slider-thumb, .rate-fields input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; height: 20px; width: 20px; margin-top: -7px; border-radius: 50%; background: var(--widget-primary); }
 }
 
-.present-value-visual {
+/* The visual panel: the answer and its chart on a tint of the Widget's own
+   colour, with the explanation under them, or beside them from 620px. The
+   .present-value-* names came first; .widget-* are the same rules for any
+   Widget. */
+.present-value-visual, .widget-visual {
   display: grid;
   gap: var(--space-16);
   padding: clamp(0.75rem, 3cqi, 1.375rem);
@@ -1394,7 +1560,8 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   border-radius: var(--radius-card);
 }
 
-.present-value-chart { display: grid; align-content: start; gap: var(--space-16); }
+.present-value-chart, .widget-visual-main { display: grid; align-content: start; gap: var(--space-16); }
+.widget-visual > * { min-inline-size: 0; }
 .value-readout-detail { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-4) var(--space-12); }
 .key-number { font-size: clamp(2.25rem, 8cqi, 2.75rem); letter-spacing: -.035em; font-weight: 600; line-height: 1.13; font-variant-numeric: tabular-nums; }
 .value-secondary { font-size: 1.45rem; letter-spacing: -.02em; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
@@ -1402,11 +1569,12 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 .widget :is(.value-readout, .delta)[data-direction="gain"] { --value-direction: var(--widget-gain); }
 .widget :is(.value-readout, .delta)[data-direction="loss"] { --value-direction: var(--widget-loss); }
 .delta strong { color: var(--value-direction, var(--muted)); font-weight: 600; }
+.delta[data-tone] strong { color: var(--tone); }
 .value-track { block-size: 10px; margin-block-start: var(--space-8); background: var(--line); border-radius: 4px; }
 .value-track span { display: block; block-size: 100%; border-radius: inherit; background: var(--value-direction, var(--widget-primary)); }
 .value-readout-fixed .value-track span { background: var(--widget-reference); }
 
-.present-value-explanation {
+.present-value-explanation, .widget-explanation {
   display: grid;
   align-content: center;
   gap: var(--space-4);
@@ -1417,7 +1585,41 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
   line-height: 1.5;
 }
 
-.present-value-explanation .present-value-formula { color: var(--widget-primary); font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+:is(.present-value-explanation, .widget-explanation) :is(.present-value-formula, .widget-formula) { color: var(--widget-primary); font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The formula's two parts, the calculation and "= result", stay whole: a
+   formula too long for one line breaks between them, before the equals sign.
+   A part wider than the panel still wraps inside itself, into even lines. */
+.widget-formula { display: flex; flex-wrap: wrap; column-gap: 0.3em; text-wrap: balance; }
+/* An exponent stays at the smallest text size, not below it. */
+.widget-formula sup { font-size: max(var(--text-caption), 0.8em); line-height: 0; }
+.widget-assumptions { font-size: var(--text-caption); }
+
+/* A key number with a second readout under it. */
+.widget-readouts { display: grid; align-content: start; gap: var(--space-16); }
+
+/* A chart with its axis labels directly under it. */
+.widget-chart { display: grid; gap: var(--space-4); min-inline-size: 0; }
+
+/* A chart's key: one row per series, with the mark as the chart draws it, its
+   name and, where the chart does not print it, its value. */
+.widget-legend { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--text-caption); line-height: 1.45; }
+.widget-legend li { display: flex; align-items: baseline; gap: var(--space-8); }
+.widget-legend-value { margin-inline-start: auto; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.widget-swatch { flex: none; inline-size: 10px; block-size: 10px; border-radius: 2px; background: var(--tone); }
+.widget-swatch[data-mark] { align-self: center; inline-size: 1.25rem; block-size: 0; border-radius: 0; background: none; border-block-start: 2px solid var(--tone); }
+.widget-swatch[data-mark="dash"] { border-block-start-style: dashed; }
+
+/* Under a contrast theme every author fill is replaced by the page colour.
+   A value track gets an edge and its fill the text colour, so its length
+   still reads; a square swatch is filled the same way. (A line swatch is a
+   border, which such a theme keeps.) */
+@media (forced-colors: active) {
+  .value-track { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .value-track span, .value-readout-fixed .value-track span, .widget-swatch:not([data-mark]) { background: CanvasText; }
+}
+
+/* The labels along a chart's axis: the first at the start, the last at the end. */
+.widget-axis { display: flex; justify-content: space-between; gap: var(--space-4) var(--space-16); color: var(--muted); font-size: var(--text-caption); line-height: 1.45; font-variant-numeric: tabular-nums; }
 
 .comparison-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; background: var(--bg); font-size: var(--text-small); line-height: 1.3; }
 .comparison-table :is(th, td) { border-block-end: 1px solid var(--line); text-align: start; padding: 9px 7px; vertical-align: middle; }
@@ -1433,6 +1635,7 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 @container widget (min-width: 470px) {
   .comparison-table :is(th, td) { padding: 11px 13px; }
   .comparison-result td { font-size: 1.3rem; }
+  .widget-controls { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 }
 
 @container widget (min-width: 600px) {
@@ -1441,8 +1644,8 @@ body:has(main .lesson-workspace-page) .site-header > .page-shell {
 }
 
 @container widget (min-width: 620px) {
-  .present-value-visual { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .present-value-explanation { border-block-start: 0; padding-block-start: 0; border-inline-start: 1px solid var(--line); padding-inline-start: var(--space-16); }
+  .present-value-visual, .widget-visual { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .present-value-explanation, .widget-explanation { border-block-start: 0; padding-block-start: 0; border-inline-start: 1px solid var(--line); padding-inline-start: var(--space-16); }
 }
 
 @container widget (max-width: 245px) {

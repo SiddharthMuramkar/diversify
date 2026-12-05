@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND_NAME, BRAND_TAGLINE, BRAND_TAGLINE_SENTENCES } from "@/lib/brand";
 import { landingCalls } from "@/lib/landing";
-import { lessonGuideIntro, lessonGuideParts, lessonGuideReview } from "@/lib/lesson-guide";
+import { lessonGuideIntro, lessonGuideReview } from "@/lib/lesson-guide";
 import { ABOUT_HREF } from "@/lib/site-nav";
+import LessonGuideFrame from "../_topics/lesson-guide-frame";
 import TopicList from "../_topics/topic-list";
 import LandingWidgets from "../_landing/landing-widgets";
 
@@ -75,20 +76,13 @@ export default function LandingPage() {
         <TopicList headingLevel={3} />
       </section>
 
-      <section className="landing-section" aria-labelledby="how-a-lesson-works">
+      <section className="landing-section split" aria-labelledby="how-a-lesson-works">
         <div className="landing-section-head">
           <h2 id="how-a-lesson-works">How a Lesson works</h2>
           <p className="prose">{lessonGuideIntro}</p>
         </div>
         <div className="landing-lesson">
-          <ul className="landing-pair">
-            {lessonGuideParts.map((part) => (
-              <li key={part.title}>
-                <h3>{part.title}</h3>
-                <p>{part.text}</p>
-              </li>
-            ))}
-          </ul>
+          <LessonGuideFrame />
           <p className="prose">{lessonGuideReview}</p>
           {availableLesson ? (
             <p>

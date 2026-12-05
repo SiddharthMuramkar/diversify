@@ -80,7 +80,7 @@ export default function MobileMenu({ topics, children }: { topics: TopicMenuEntr
           </ul>
         </nav>
         <div className="page-shell site-menu-actions">
-          <ThemeToggle className="button" />
+          <ThemeToggle />
           {children}
         </div>
       </dialog>

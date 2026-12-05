@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import type { TopicLink } from "@/lib/site-nav";
 import { bpsToPercent, formatPercent, formatRupees0, interestForBps, percentToBps } from "@/lib/widget-maths";
-import { KeyResult, LandingWidgetShell, RangeField, ResultPanel, SecondaryResult } from "./widget-parts";
+import { KeyReadout, LandingWidget, RangeField, SecondaryReadout, WidgetVisual } from "./widget-parts";
 
 const LOAN_RUPEES = 50_00_000;
 const START_BPS = 25;
@@ -21,6 +21,7 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
   const loan = formatRupees0(LOAN_RUPEES);
   const interest = formatRupees0(interestForBps(LOAN_RUPEES, bps));
   const bpsText = `${bps} ${bps === 1 ? "basis point" : "basis points"}`;
+  const unit = bps === 1 ? "bp" : "bps";
 
   function slide(next: number) {
     setPercentDraft(null);
@@ -30,26 +31,33 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
 
   function typePercent(text: string) {
     setPercentDraft(text);
-    const wellFormed = /^(?:\d+|\d*\.\d{1,2})$/.test(text.trim());
-    const next = wellFormed ? percentToBps(Number(text)) : NaN;
+    const typed = text.trim();
+    // An empty field, or one that ends at the decimal point, is a number still
+    // being typed, not an error. Leaving the field puts the current value back.
+    if (typed === "" || /^\d*\.$/.test(typed)) {
+      setInvalid(false);
+      return;
+    }
+    const wellFormed = /^(?:\d+|\d*\.\d{1,2})$/.test(typed);
+    const next = wellFormed ? percentToBps(Number(typed)) : NaN;
     const valid = Number.isInteger(next) && next >= 0 && next <= MAX_BPS;
     setInvalid(!valid);
     if (valid) setBps(next);
   }
 
   return (
-    <LandingWidgetShell
+    <LandingWidget
       titleId={`${id}-title`}
       topicLink={topicLink}
       title="A basis point is a hundredth of a percent"
       description={<>Rate changes are quoted in basis points, or bps. Move the change, or type it in percent, and see what it costs on a loan.</>}
-      takeaway={<>{bpsText} is {percent} of the loan each year: {interest} on {loan}. Example home loan, one year of interest on the full amount, before any repayment.</>}
+      onReset={() => slide(START_BPS)}
     >
-      <div className="landing-widget-controls bps-controls">
+      <div className="rate-fields">
         <RangeField
           id={`${id}-bps`}
           label="Rate change"
-          valueText={`${bps} bps`}
+          valueText={`${bps} ${unit}`}
           spokenText={bpsText}
           min={0}
           max={MAX_BPS}
@@ -57,10 +65,10 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
           value={bps}
           onChange={(event) => slide(event.currentTarget.valueAsNumber)}
         />
-        <div className="landing-widget-field">
-          <label className="landing-widget-label" htmlFor={`${id}-percent`}>The same in percent</label>
+        <div>
+          <label className="field-label" htmlFor={`${id}-percent`}>In percent</label>
           <input
-            className="landing-widget-input"
+            className="text-input"
             id={`${id}-percent`}
             inputMode="decimal"
             autoComplete="off"
@@ -71,20 +79,30 @@ export default function BasisPointsWidget({ topicLink }: { topicLink: TopicLink 
             aria-describedby={invalid ? `${id}-error` : undefined}
           />
         </div>
-        {invalid && <p id={`${id}-error`} className="landing-widget-error" role="status">Enter 0 to 1, with up to two decimals.</p>}
+        {/* Always in the page, so that a screen reader hears the message when its text arrives. */}
+        <p id={`${id}-error`} className={invalid ? "field-error" : "visually-hidden"} role="status">
+          {invalid && <>Enter 0 to 1, with up to two decimals. Showing {bps} {unit} for now.</>}
+        </p>
       </div>
 
-      <ResultPanel>
-        <KeyResult label={`${bps} bps is`} value={percent} note="Divide basis points by 100 to get percent" forIds={`${id}-bps ${id}-percent`} />
-        <SecondaryResult label={`On a ${loan} loan`} value={interest} note="Extra interest in the first year" />
-      </ResultPanel>
-
-      <figure className="landing-widget-figure bps-figure">
-        <div className="bps-grid" role="img" aria-label={`${bps} of 100 squares filled. Each square is 1 basis point.`}>
-          {SQUARES.map((square) => <span key={square} className="bps-square" data-filled={square < bps || undefined} />)}
+      <WidgetVisual
+        calculation={<>{bps} {unit} ÷ 100</>}
+        result={<>= {percent}</>}
+        explanation={bps === 0
+          ? <>Each square is 1 basis point, and all 100 make 1%. With no change in the rate, the interest on the loan stays as it was.</>
+          : <>Each square is 1 basis point, and all 100 make 1%. {percent} of {loan} is {interest} more interest a year.</>}
+        assumptions="Example home loan, one year of interest on the full amount, before any repayment."
+      >
+        <div className="bps-layout">
+          <div className="widget-readouts">
+            <KeyReadout label={`${bps} ${unit} is`} value={percent} forIds={`${id}-bps ${id}-percent`} />
+            <SecondaryReadout label="Extra interest a year" value={interest} note={<>on a {loan} loan</>} />
+          </div>
+          <div className="bps-grid" role="img" aria-label={`${bps} of 100 squares filled. Each square is 1 basis point.`}>
+            {SQUARES.map((square) => <span key={square} className="bps-square" data-filled={square < bps || undefined} />)}
+          </div>
         </div>
-        <figcaption className="landing-widget-caption">Each square is 1 basis point. All 100 make 1%.</figcaption>
-      </figure>
-    </LandingWidgetShell>
+      </WidgetVisual>
+    </LandingWidget>
   );
 }
