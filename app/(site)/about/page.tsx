@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { BRAND_NAME, NOT_ADVICE_NOTE } from "@/lib/brand";
 import { findTopic, listTopics } from "@/lib/catalogue";
 import { catalogueAvailability, lessonAvailability } from "@/lib/topic-menu";
 import { lessonPosition } from "@/lib/topic-pages";
-import { lessonGuideIntro, lessonGuideParts, lessonGuideReview } from "@/lib/lesson-guide";
+import { lessonGuideIntro, lessonGuideReview } from "@/lib/lesson-guide";
 import { TOPICS_HREF, topicHref, lessonHref } from "@/lib/site-nav";
+import LessonGuideFrame from "../../_topics/lesson-guide-frame";
 
 export const metadata: Metadata = {
   title: "About",
@@ -21,6 +23,8 @@ export default function AboutPage() {
   const firstAvailable = topics.flatMap((topicEntry) => topicEntry.lessons).find((lesson) => lesson.status === "Available");
   const diversification = findTopic("diversification");
   const lastTopic = topics[topics.length - 1];
+  // Every roadmap row draws its marks at one width, set by the longest Topic.
+  const mostLessons = Math.max(...topics.map((topicEntry) => topicEntry.lessons.length));
 
   return (
     <article className="page-shell page-content about">
@@ -88,14 +92,7 @@ export default function AboutPage() {
           <div className="prose about-prose">
             <p>{lessonGuideIntro}</p>
           </div>
-          <ul className="about-cards">
-            {lessonGuideParts.map((part) => (
-              <li key={part.title} className="about-card">
-                <h3>{part.title}</h3>
-                <p>{part.text}</p>
-              </li>
-            ))}
-          </ul>
+          <LessonGuideFrame />
           <div className="prose about-prose">
             <p>{lessonGuideReview}</p>
           </div>
@@ -149,27 +146,28 @@ export default function AboutPage() {
               which means it is announced and being built.
             </p>
           </div>
-          <p className="about-roadmap-total">{catalogueAvailability()}</p>
-          <ol className="about-roadmap">
-            {topics.map((topicEntry) => (
-              <li key={topicEntry.slug}>
-                <Link className="about-roadmap-link" href={topicHref(topicEntry)}>
-                  <span className="about-roadmap-name">
-                    <span className="about-roadmap-number">Topic {topicEntry.number}</span>
-                    <span className="about-roadmap-title">{topicEntry.title}</span>
-                  </span>
-                  <span className="about-roadmap-status">
+          {/* One card: the total as its header, then a row per Topic. A row
+              reads number, title, count; its marks say the same as its count,
+              so they are hidden from screen readers. */}
+          <div className="about-roadmap">
+            <p className="about-roadmap-total">{catalogueAvailability()}</p>
+            <ol className="about-roadmap-list" style={{ "--roadmap-marks": mostLessons } as CSSProperties}>
+              {topics.map((topicEntry) => (
+                <li key={topicEntry.slug}>
+                  <Link className="about-roadmap-link" href={topicHref(topicEntry)}>
+                    <span className="about-roadmap-number">Topic {topicEntry.number}</span>{" "}
+                    <span className="about-roadmap-title">{topicEntry.title}</span>{" "}
                     <span className="about-roadmap-meter" aria-hidden="true">
                       {topicEntry.lessons.map((lesson) => (
                         <span key={lesson.slug} data-status={lesson.status} />
                       ))}
                     </span>
                     <span className="about-roadmap-count">{lessonAvailability(topicEntry)}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
           <p>
             <Link className="button primary" href={TOPICS_HREF}>Browse the Topics</Link>
           </p>

@@ -372,6 +372,8 @@ main:focus { outline: none; }
   text-underline-offset: 3px;
 }
 
+.topics-menu-all { text-decoration-thickness: 1px; }
+.topics-menu-all:hover { text-decoration-thickness: 2px; }
 .topics-menu-all[aria-current] { font-weight: 600; }
 
 /* The small-screen menu: a modal dialog that fills the screen. */
@@ -498,9 +500,10 @@ main:focus { outline: none; }
 }
 
 .not-found { display: grid; gap: var(--space-48); }
-.not-found h1 { margin-block: var(--space-4) var(--space-16); }
-.not-found-lede { max-inline-size: var(--measure); color: var(--muted); }
-.not-found-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-24); }
+/* The page opens as every page does: a line, the title, one muted sentence. */
+.not-found-intro { display: grid; gap: var(--space-16); justify-items: start; }
+.not-found-intro .prose { color: var(--muted); }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-8); }
 .not-found-topics h2 { margin-block-end: var(--space-12); font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
 
 .not-found-topics ul {
@@ -521,7 +524,9 @@ main:focus { outline: none; }
 .about-header .prose { color: var(--muted); }
 
 /* One row per section: its heading, then its content. From 60em they sit
-   side by side, so a wide page is not one thin column. */
+   side by side, so a wide page is not one thin column. Running text keeps
+   to the measure; a figure (the Lesson guide frame, the roadmap, the note)
+   takes the whole column. */
 .about-section {
   display: grid;
   gap: var(--space-24);
@@ -532,31 +537,24 @@ main:focus { outline: none; }
 .about-section:last-child { padding-block-end: var(--space-24); }
 .about-body { display: grid; gap: var(--space-24); min-inline-size: 0; justify-items: start; }
 .about-body > * { min-inline-size: 0; }
-.about-body > :is(ul, ol, .about-note) { justify-self: stretch; }
+.about-body > :is(ul, ol, .about-note, .about-roadmap, .lesson-guide) { justify-self: stretch; }
 .about-body > h3 { margin-block-start: var(--space-16); }
 .about-prose { display: grid; gap: var(--space-16); }
 .about-prose a { color: var(--text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .about-prose a:hover { text-decoration-thickness: 2px; }
-.about :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.about :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
 
-.about-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-16); }
-
-.about-card {
-  display: grid;
-  align-content: start;
-  gap: var(--space-8);
-  padding: var(--space-24);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.about-card p { color: var(--muted); }
-
-.about-principles { display: grid; }
+/* The principles: a rule between them. Each is its name over its paragraph,
+   and from 42rem of list its name beside its paragraph, so the paragraph
+   ends where the figures on this page end. */
+.about-principles { container: principles / inline-size; display: grid; }
 .about-principles li { display: grid; gap: var(--space-8); padding-block: var(--space-24); border-block-start: 1px solid var(--line); }
 .about-principles li:first-child { padding-block-start: 0; border-block-start: 0; }
 .about-principles li:last-child { padding-block-end: 0; }
+
+@container principles (min-width: 42rem) {
+  .about-principles li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--space-24); align-items: baseline; }
+}
 
 .about-note {
   padding: var(--space-24);
@@ -567,26 +565,38 @@ main:focus { outline: none; }
   text-wrap: pretty;
 }
 
-.about-roadmap-total { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
-
-/* The card is a size container: below 38rem of card every row puts its marks
-   under its title, and from 38rem every row keeps them on the right. One rule
-   for all five rows, so a long title never wraps a row on its own. */
+/* The roadmap: one card. Its header gives the total, set as a pane header
+   is (.workspace-header); under it, one row per Topic. The card is a size
+   container, so every row takes the same shape at a given width. */
 .about-roadmap {
   container: roadmap / inline-size;
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-8);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 
-.about-roadmap-link {
+/* The header's text lines up with the rows' text: 8px of list padding plus
+   16px of row padding. */
+.about-roadmap-total {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-8) var(--space-24);
+  align-items: center;
+  min-block-size: calc(var(--target) + .5rem);
+  padding: var(--space-8) calc(var(--space-8) + var(--space-16));
+  border-block-end: 1px solid var(--line);
+  font: 600 var(--text-small) / 1.25 var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-roadmap-list { display: grid; gap: var(--space-4) var(--space-24); padding: var(--space-8); }
+
+/* A row is one link. Narrow: "Topic N" and the count on one line, the title
+   under them, the marks under the title. */
+.about-roadmap-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "number count" "title title" "meter meter";
+  column-gap: var(--space-12);
+  row-gap: 2px;
   min-block-size: var(--target);
   padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-control);
@@ -595,28 +605,94 @@ main:focus { outline: none; }
 }
 
 .about-roadmap-link:hover { background: var(--raised); }
-.about-roadmap-name { display: grid; gap: 2px; }
-.about-roadmap-number, .about-roadmap-count { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.about-roadmap-number, .about-roadmap-count { color: var(--muted); font-size: var(--text-caption); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.about-roadmap-number { grid-area: number; }
+.about-roadmap-count { grid-area: count; text-align: end; }
 .about-roadmap-link:hover :is(.about-roadmap-number, .about-roadmap-count) { color: var(--text); }
-.about-roadmap-title { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
-.about-roadmap-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); }
+.about-roadmap-title { grid-area: title; font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; }
 
-/* One mark per Lesson, filled when the Lesson is Available. The count beside
-   it says the same thing in words, so the marks are hidden from readers. */
-.about-roadmap-meter { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.about-roadmap-meter span { inline-size: 1rem; block-size: 0.5rem; border: 1px solid var(--line-strong); border-radius: 2px; }
+/* One mark per Lesson, filled when the Lesson is Available. A mark is 16px
+   wide where the longest Topic's marks fit on one line at that width, and
+   narrower where they would not: --roadmap-marks is that Topic's number of
+   Lessons (set on the list). Every row uses the same width, so the lengths
+   of two rows can be compared, and no row of marks ever wraps. */
+.about-roadmap-meter { grid-area: meter; display: flex; gap: var(--space-4); min-inline-size: 0; margin-block-start: var(--space-8); }
+.about-roadmap-meter span {
+  flex: none;
+  inline-size: min(1rem, (100% - (var(--roadmap-marks, 15) - 1) * var(--space-4)) / var(--roadmap-marks, 15));
+  block-size: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+}
 .about-roadmap-meter [data-status="Available"] { background: var(--accent); border-color: var(--accent); }
 /* On the hovered row's raised fill the resting outline drops under 3:1. */
 .about-roadmap-link:hover .about-roadmap-meter span:not([data-status="Available"]) { border-color: var(--muted); }
 
-@container roadmap (min-width: 38rem) {
-  .about-roadmap-link { flex-direction: row; align-items: center; justify-content: space-between; }
-  .about-roadmap-name { flex: 1 1 0; min-inline-size: 0; }
-  .about-roadmap-status { flex: none; flex-wrap: nowrap; }
+/* Wide: the title, the marks and the count each take a column that all five
+   rows share (subgrid). The title column is as wide as the longest title, so
+   no title wraps; the marks start level after it, so their lengths compare
+   the Topics; the counts end level at the card's edge. Below 50rem the
+   marks in such a row would be nearly square, so the rows stay stacked. */
+@container roadmap (min-width: 50rem) {
+  .about-roadmap-list { grid-template-columns: fit-content(55%) minmax(0, 1fr) auto; }
+  .about-roadmap-list > li, .about-roadmap-link { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .about-roadmap-link { grid-template-areas: "number meter count" "title meter count"; column-gap: var(--space-24); }
+  .about-roadmap-meter, .about-roadmap-count { align-self: center; }
+  .about-roadmap-meter { margin-block-start: 0; }
 }
 
 @media (min-width: 60em) {
   .about-section { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--space-48); }
+  /* The heading stays in view, under the bar, while its section is read. */
+  .about-section > h2 { position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); align-self: start; }
+}
+
+/* On a very short window the bar is not pinned, and the heading should not be. */
+@media (max-height: 26em) {
+  .about-section > h2 { position: static; }
+}
+
+/* ---- The Lesson guide frame (DESIGN.md §5.14 and §5.17) ----
+
+   "How a Lesson works", drawn as the Lesson workspace in miniature
+   (app/_topics/lesson-guide-frame.tsx). One frame holds two panes: the Tutor
+   pane on --surface and the Workspace pane on --bg, as in a Lesson. The seam
+   between them is the frame's own --line fill showing through an 8px gap, the
+   width of the real divider's column. A pane's title is its header, set as
+   the Workspace header is. The panes stack below 36rem of their own width. */
+.lesson-guide { container: lesson-guide / inline-size; min-inline-size: 0; }
+
+.lesson-guide-frame {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: clip;
+}
+
+.lesson-guide-pane { display: grid; grid-template-rows: auto 1fr; min-inline-size: 0; background: var(--bg); }
+.lesson-guide-pane[data-pane="tutor"] { background: var(--surface); }
+
+.lesson-guide-pane-title {
+  display: flex;
+  align-items: center;
+  min-block-size: calc(var(--target) + .5rem);
+  padding: var(--space-8) var(--space-24);
+  border-block-end: 1px solid var(--line);
+  font: 600 var(--text-small) / 1.25 var(--font-sans), system-ui, sans-serif;
+}
+
+.lesson-guide-pane p { max-inline-size: var(--measure); padding: var(--space-16) var(--space-24) var(--space-24); color: var(--muted); text-wrap: pretty; }
+.lesson-guide-pane[data-pane="tutor"] p { font: 400 var(--text-prose) / 1.65 var(--font-serif), Georgia, serif; }
+
+/* Side by side the frame keeps a window's proportions, each pane with room
+   under its text as a real pane has. */
+@container lesson-guide (min-width: 36rem) {
+  .lesson-guide-frame { grid-template-columns: repeat(2, minmax(0, 1fr)); min-block-size: 12rem; }
 }
 
 /* ---- Landing Widgets (ticket #10, WIDGETS.md §2 to §5 and §14) ----
@@ -842,7 +918,9 @@ main:focus { outline: none; }
 @media (min-width: 60em) {
   .topic-card { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-48); }
   .topic-card > * { grid-column: 1; }
-  .topic-card-meta { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 0; color: var(--muted); }
+  /* The count shares the first line with "Topic N", on its baseline. */
+  .topic-card :is(.eyebrow, .topic-card-meta) { align-self: baseline; }
+  .topic-card-meta { grid-column: 2; grid-row: 1; margin: 0; color: var(--muted); }
 }
 
 /* The pages. */
@@ -918,7 +996,9 @@ main:focus { outline: none; }
 }
 
 .key-ideas ul { display: grid; margin: 0; padding: 0; list-style: none; }
-.key-ideas li { padding-block: var(--space-16); border-block-start: 1px solid var(--line); }
+/* The rule between two Key ideas spans the column, as the card under them
+   does; the padding at the end keeps the text itself to the measure. */
+.key-ideas li { max-inline-size: none; padding-block: var(--space-16); padding-inline-end: max(0px, 100% - var(--measure)); border-block-start: 1px solid var(--line); }
 .key-ideas li:first-child { padding-block-start: 0; border-block-start: 0; }
 .key-ideas li:last-child { padding-block-end: 0; }
 
@@ -937,9 +1017,26 @@ main:focus { outline: none; }
 .nearest-lesson-title { font: 500 var(--text-h3) / 1.32 var(--font-serif), Georgia, serif; text-wrap: balance; }
 .nearest-lesson .button { margin-block-start: var(--space-12); }
 
+/* From 40em the button sits beside the three lines, at the card's far edge. */
+@media (min-width: 40em) {
+  .nearest-lesson { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-24); align-items: center; }
+  .nearest-lesson > * { grid-column: 1; }
+  .nearest-lesson .button { grid-column: 2; grid-row: 1 / span 3; margin-block-start: 0; }
+}
+
 @media (min-width: 60em) {
   .topic-page-body, .lesson-page-body { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
   .nearest-lesson { grid-column: 2; }
+  /* The left part stays in view, under the bar, while the longer right part
+     is read, as the section headings of the About page do. */
+  :is(.topic-page-body, .lesson-page-body) > .outcomes { position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); }
+  /* It runs beside both parts on the right, so it stays for both. */
+  .lesson-page-body:has(> .nearest-lesson) > .outcomes { grid-row: span 2; }
+}
+
+/* On a very short window the bar is not pinned, and this should not be. */
+@media (max-height: 26em) {
+  :is(.topic-page-body, .lesson-page-body) > .outcomes { position: static; }
 }
 
 /* ---- Landing page (ticket #9, DESIGN.md §5.17) ---- */
@@ -999,12 +1096,9 @@ main:focus { outline: none; }
 .landing-widgets { display: grid; gap: var(--space-16); }
 .landing-widget-slot { display: grid; min-inline-size: 0; container: landing-widget / inline-size; }
 
-/* The guide card mirrors the two panes of the Lesson workspace. */
-.landing-lesson { display: grid; gap: var(--space-32); justify-items: start; }
-.landing-pair { display: grid; justify-self: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
-.landing-pair li { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-24); }
-.landing-pair li + li { border-block-start: 1px solid var(--line); }
-.landing-pair p { max-inline-size: var(--measure); color: var(--muted); text-wrap: pretty; }
+/* How a Lesson works: the Lesson guide frame, the closing lines, the button. */
+.landing-lesson { display: grid; gap: var(--space-24); justify-items: start; }
+.landing-lesson > .lesson-guide { justify-self: stretch; }
 
 .landing-closing {
   display: grid;
@@ -1020,8 +1114,6 @@ main:focus { outline: none; }
 .landing-closing .landing-actions { margin-block-start: var(--space-8); }
 
 @media (min-width: 40em) {
-  .landing-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .landing-pair li + li { border-block-start: 0; border-inline-start: 1px solid var(--line); }
   .landing-closing { padding-inline: var(--space-48); }
 }
 
@@ -1033,8 +1125,8 @@ main:focus { outline: none; }
   .landing .topic-card { grid-template-columns: minmax(0, 1fr); }
   .landing .topic-card-meta { grid-column: 1; grid-row: auto; margin-block-start: var(--space-4); color: var(--text); }
 
-  /* The Topics: the head stays in the left column, in view, while the five
-     cards run down the right. */
+  /* The Topics and How a Lesson works: the head stays in the left column, in
+     view, while the content runs down the right. */
   .landing-section.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-48); align-items: start; }
   .landing-section.split .landing-section-head { grid-template-columns: minmax(0, 1fr); position: sticky; inset-block-start: calc(var(--bar-height) + var(--space-16)); }
 }
@@ -1079,7 +1171,7 @@ main:focus { outline: none; }
     .landing-section-head,
     .landing-widget-slot,
     .landing .topic-list > li,
-    .landing-pair,
+    .landing .lesson-guide,
     .landing-closing {
       animation: landing-reveal linear backwards;
       animation-timeline: view();

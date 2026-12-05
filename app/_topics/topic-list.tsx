@@ -16,7 +16,7 @@ export default function TopicList({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         <li key={topicEntry.slug}>
           <article className="topic-card">
             <p className="eyebrow">Topic {topicEntry.number}</p>
-            <Heading className="topic-card-title">
+            <Heading>
               <Link className="topic-card-link" href={topicHref(topicEntry)}>{topicEntry.title}</Link>
             </Heading>
             <p className="topic-card-description">{topicEntry.description}</p>

@@ -11,10 +11,10 @@ export default function NotFound() {
   return (
     <SitePage>
       <div className="page-shell page-content not-found">
-        <div>
+        <div className="not-found-intro">
           <p className="eyebrow">Error 404</p>
           <h1>We can’t find that page</h1>
-          <p className="not-found-lede">The address may be mistyped, or the page may have moved. Nothing is lost: every Topic and Lesson is one step from here.</p>
+          <p className="prose">The address may be mistyped, or the page may have moved. Nothing is lost: every Topic and Lesson is one step from here.</p>
           <div className="not-found-actions">
             <Link className="button primary" href={TOPICS_HREF}>Browse the Topics</Link>
             <Link className="button" href={HOME_HREF}>Go to the home page</Link>
