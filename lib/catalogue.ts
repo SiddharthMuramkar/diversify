@@ -206,7 +206,7 @@ const content: readonly TopicContent[] = [
         id: 'where-cash-goes',
         slug: 'where-cash-goes',
         title: "Where does a company's cash go?",
-        status: 'In progress',
+        status: 'Available',
         minutes: 25,
         goals: [
           'Find cash spent on assets that help the business in future years',

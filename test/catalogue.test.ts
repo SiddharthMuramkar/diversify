@@ -159,32 +159,29 @@ test('the next Available Lesson skips previews and never points backwards', () =
   }
 });
 
-test('the first six accounting Lessons are Available and lead along the path', () => {
-  const accounts = findLesson('numbers-and-stats', 'company-accounts');
-  const sale = findLesson('numbers-and-stats', 'when-a-sale-counts');
-  const profit = findLesson('numbers-and-stats', 'reading-profit');
-  const assets = findLesson('numbers-and-stats', 'what-a-company-owns');
-  const liabilities = findLesson('numbers-and-stats', 'what-a-company-owes');
-  const cash = findLesson('numbers-and-stats', 'profit-and-cash');
-  assert.ok(accounts && sale && profit && assets && liabilities && cash);
-  assert.equal(accounts.status, 'Available');
-  assert.equal(sale.status, 'Available');
-  assert.equal(nextAvailableLesson(accounts)?.id, sale.id);
-  assert.equal(profit.status, 'Available');
-  assert.equal(nextAvailableLesson(sale)?.id, profit.id);
-  assert.equal(assets.status, 'Available');
-  assert.equal(nextAvailableLesson(profit)?.id, assets.id);
-  assert.equal(liabilities.status, 'Available');
-  assert.equal(previousAndNext(liabilities).previous?.id, assets.id);
-  assert.equal(nextAvailableLesson(assets)?.id, liabilities.id);
-  assert.equal(cash.status, 'Available');
-  assert.equal(nextAvailableLesson(liabilities)?.id, cash.id);
-  assert.equal(nextAvailableLesson(cash)?.id, 'present-value');
+test('the Available accounting Lessons lead along the path', () => {
+  const accountingPath = [
+    'company-accounts',
+    'when-a-sale-counts',
+    'reading-profit',
+    'what-a-company-owns',
+    'what-a-company-owes',
+    'profit-and-cash',
+    'where-cash-goes',
+  ];
+
+  accountingPath.forEach((id, index) => {
+    const lesson = findLesson('numbers-and-stats', id);
+    assert.ok(lesson, id);
+    assert.equal(lesson.status, 'Available', id);
+    assert.equal(previousAndNext(lesson).previous?.id, accountingPath[index - 1], id);
+    assert.equal(nextAvailableLesson(lesson)?.id, accountingPath[index + 1] ?? 'present-value', id);
+  });
 });
 
 test('each Topic counts how many of its Lessons are Available', () => {
   assert.deepEqual(listTopics().map((entry) => [entry.title, availableLessonCount(entry)]), [
-    ['Numbers and stats', 6],
+    ['Numbers and stats', 7],
     ['Basics of finance', 1],
     ['Corporate finance and valuation', 0],
     ['Diversification', 0],
